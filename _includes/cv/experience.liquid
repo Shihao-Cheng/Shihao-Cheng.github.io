@@ -17,11 +17,28 @@
             {% if entry.end_date %}{{ entry.end_date }}{% elsif entry.endDate %}{{ entry.endDate }}{% endif %}
           {% endcapture %}
 
+          {% assign start_date = start_date | strip %}
+          {% assign end_date = end_date | strip %}
           {% if start_date != '' %}
-            {% comment %} Extract year only from dates like "1933-01-01" or just use "1933" as is {% endcomment %}
-            {% assign startDate = start_date | split: '-' | first %}
-            {% assign endDate = end_date | split: '-' | first | default: 'Present' %}
-            {% assign date = startDate | append: ' - ' | append: endDate %}
+            {% assign start_parts = start_date | split: '-' %}
+            {% assign end_parts = end_date | split: '-' %}
+            {% if start_parts.size == 2 %}
+              {% assign startDate = start_date | append: '-01' | date: '%b %Y' %}
+            {% elsif start_parts.size > 2 %}
+              {% assign startDate = start_date | date: '%b %Y' %}
+            {% else %}
+              {% assign startDate = start_date %}
+            {% endif %}
+            {% if end_date == '' or end_date == 'Present' or end_date == 'present' %}
+              {% assign endDate = 'Present' %}
+            {% elsif end_parts.size == 2 %}
+              {% assign endDate = end_date | append: '-01' | date: '%b %Y' %}
+            {% elsif end_parts.size > 2 %}
+              {% assign endDate = end_date | date: '%b %Y' %}
+            {% else %}
+              {% assign endDate = end_date %}
+            {% endif %}
+            {% assign date = startDate | append: ' – ' | append: endDate %}
           {% else %}
             {% assign date = '' %}
           {% endif %}
@@ -36,6 +53,7 @@
               {% capture location %}
                 {% if entry.location %}{{ entry.location }}{% endif %}
               {% endcapture %}
+              {% assign location = location | strip %}
               {% if location != '' %}
                 <tr>
                   <td>

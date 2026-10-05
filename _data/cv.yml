@@ -47,15 +47,24 @@ cv:
           - "Provincial Outstanding Graduate, 2024 (Top 1%)."
 
     Experience:
-      - company: Tencent Hunyuan
-        position: Research Intern
-        location: Remote / Beijing, China
+      - company: JD.com
+        position: Research Intern, Project Tech Genius Team (TGT)
         start_date: 2026-09
         end_date: Present
-        summary: "Research on agentic video world modeling that synergizes reasoning and generation."
+        url: https://www.jd.com/
         highlights:
-          - Streaming audio-visual generation with semantic-temporal alignment.
-          - Hierarchical World State Memory for long-range consistency.
+          - Exploring highly controllable, real-time interactive avatars for JD digital-human livestreaming and the JoyAI app.
+          - Targeting reference-conditioned streaming generation with online control of appearance, motion, and scenes.
+
+      - company: Tencent Hunyuan
+        position: Research Intern
+        location: Shenzhen, China
+        start_date: 2026-04
+        end_date: 2026-09
+        url: https://hunyuan.tencent.com/
+        highlights:
+          - Developed Anamora for reference-grounded streaming audio-video generation (ICLR 2027, under review).
+          - Developed SceneGen for temporally controlled multi-shot audio-video generation (ICLR 2027, under review).
 
     Awards:
       - title: National Scholarship

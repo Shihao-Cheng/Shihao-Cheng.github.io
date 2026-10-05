@@ -11,8 +11,8 @@ profile:
   more_info: >
     <div class="hero-card">
       <div class="hero-card-label">NOW</div>
-      <div class="hero-card-title">Research Intern @ Tencent Hunyuan</div>
-      <div class="hero-card-body">Streaming joint audio-video generation.</div>
+      <div class="hero-card-title">Research Intern @ JD.com</div>
+      <div class="hero-card-body">Project Tech Genius Team (TGT) · controllable, real-time interactive avatars.</div>
     </div>
     <div class="hero-card">
       <div class="hero-card-label">OPEN TO</div>
@@ -42,7 +42,7 @@ latest_posts:
 
 Hi! I am Shihao Cheng (程世豪), an M.S. student at [Wuhan University](https://www.whu.edu.cn/) advised by Prof. [Zhigang Tu](http://tuzhigang.cn) (expected graduation: June 2027). I received my B.S. degree in Information Engineering from the [Harbin Institute of Technology](https://www.hit.edu.cn/) in 2024, graduating ranked 1st out of 29 in my class.
 
-Currently, I am a Research Intern at [Tencent Hunyuan](https://hunyuan.tencent.com/), focusing on **streaming joint audio-video generation**. My research focuses on multimodal generation and agentic systems, with a long-term interest in building real-time multimodal generative agents that produce coherent, controllable, and interactive content in response to evolving user intent.
+Currently, I am a Research Intern with the **Project Tech Genius Team (TGT)** at [JD.com](https://www.jd.com/), exploring **highly controllable, real-time interactive avatars** for JD digital-human livestreaming and the JoyAI app. Previously, I worked on streaming joint audio-video generation at [Tencent Hunyuan](https://hunyuan.tencent.com/). My research focuses on multimodal generation and agentic systems, with a long-term interest in building coherent, controllable generative agents that respond to evolving user intent.
 
 My work has been published in top-tier venues including **CVPR 2026 (Highlight)**, **ECCV 2026**, and **T-CSVT**.
 
