@@ -58,7 +58,7 @@ cv:
         end_date: 2026-09
         url: https://hunyuan.tencent.com/
         highlights:
-          - Developed a real-time avatar system that jointly generates synchronized audio and video.
+          - Developed a real-time avatar model that jointly generates synchronized audio and video using multiple reference images.
           - Built a multi-shot video generation model with control over the timing of shot transitions.
 
     Awards:
