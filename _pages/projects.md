@@ -11,8 +11,8 @@ nav_order: 3
   <div>
     <div class="project-org">JD.com <time datetime="2026">2026</time></div>
     <h2>Real-time avatars for JD Live and JoyAI</h2>
-    <p>Our team deployed an R2AV system for interactive virtual hosts on <a href="https://zhibo.jd.com/">JD Live</a> and <a href="https://joyai.com/">JoyAI</a>. Hosts can respond to viewers and switch products in real time while maintaining a consistent appearance and moving naturally.</p>
-    <p><strong>Entity state memory.</strong> After switching from a bottle to a box, a host can lower the box out of view and bring it back in the same hand.</p>
+    <p>Our team deployed an R2AV system for interactive avatars on <a href="https://zhibo.jd.com/">JD Live</a> and <a href="https://joyai.com/">JoyAI</a>. The avatars can respond to viewers and switch products in real time while maintaining a consistent appearance and moving naturally.</p>
+    <p><strong>Entity state memory.</strong> After switching from a bottle to a box, an avatar can lower the box out of view and bring it back in the same hand.</p>
   </div>
   <figure>
     <img src="{{ '/assets/img/projects/jd-live.jpg' | relative_url | bust_file_cache }}" width="1400" height="682" alt="JoyAI on the blue-lit stage at JDDiscovery 2026" />

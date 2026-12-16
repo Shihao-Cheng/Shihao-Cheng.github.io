@@ -35,12 +35,15 @@ latest_posts:
 
 I study **multimodal generation and agentic systems**. With _Unison_, we synchronize speech, sound effects, and motion in generated videos. In _InteractiveAvatar_, we use visual memory to preserve a speaker’s appearance as the avatar responds to new instructions in real time.
 
-I am a research intern at [JD.com](https://www.jd.com/), where I develop [virtual hosts](/projects/#jd-live) for [JD Live](https://zhibo.jd.com/) and [JoyAI](https://joyai.com/). Previously, I worked on streaming audio-visual generation at [Tencent Hunyuan](https://hunyuan.tencent.com/). My publications include a **CVPR 2026 Highlight**, two **ECCV 2026** papers, and an article in **IEEE T-CSVT**.
+I am a research intern at [JD.com](https://www.jd.com/), where I develop [interactive avatars](/projects/#jd-live) for [JD Live](https://zhibo.jd.com/) and [JoyAI](https://joyai.com/). Previously, I worked on streaming audio-visual generation at [Tencent Hunyuan](https://hunyuan.tencent.com/). My publications include a **CVPR 2026 Highlight**, two **ECCV 2026** papers, and an article in **IEEE T-CSVT**.
 
 I am advised by Prof. [Zhigang Tu](http://tuzhigang.cn) at [Wuhan University](https://www.whu.edu.cn/) and expect to graduate in June 2027. I earned my B.S. from [Harbin Institute of Technology](https://www.hit.edu.cn/) in 2024.
 
 <div class="hero-actions">
-  <a class="hero-btn hero-btn-primary" href="{{ '/assets/pdf/Shihao_Cheng_CV.pdf' | relative_url | bust_file_cache }}" target="_blank" rel="noopener">
+  <a class="hero-btn hero-btn-primary" href="{{ '/publications/' | relative_url }}">
+    <i class="fa-solid fa-book-open" aria-hidden="true"></i> Publications
+  </a>
+  <a class="hero-btn" href="{{ '/assets/pdf/Shihao_Cheng_CV.pdf' | relative_url | bust_file_cache }}" target="_blank" rel="noopener">
     <i class="fa-solid fa-file-lines"></i> CV
   </a>
   <a class="hero-btn" href="https://scholar.google.com/citations?user=1DqpYF0AAAAJ" target="_blank" rel="noopener">

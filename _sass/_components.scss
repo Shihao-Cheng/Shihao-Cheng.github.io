@@ -613,8 +613,8 @@ ul.task-list input[type="checkbox"] {
 // Hero action button row
 .hero-actions {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: clamp(0.6rem, 1.25vw, 0.9rem);
+  grid-template-columns: minmax(max-content, 1.25fr) repeat(5, minmax(max-content, 1fr));
+  gap: clamp(0.4rem, 1vw, 0.65rem);
   padding-bottom: 0.2rem;
   margin: 1rem 0 0;
   align-items: center;
@@ -624,40 +624,25 @@ ul.task-list input[type="checkbox"] {
   display: inline-flex;
   justify-content: center;
   align-items: center;
-  gap: 0.45em;
+  gap: 0.4em;
   white-space: nowrap;
-  min-height: 34px;
+  min-height: 29px;
   line-height: 1;
   padding: 0 0.35rem;
   border-radius: 999px;
   border: 1px solid var(--global-divider-color, #d0d0d0);
   background: transparent;
   color: var(--global-text-color, #333);
-  font-size: 0.8rem;
+  font-size: 0.76rem;
   font-weight: 600;
   text-decoration: none !important;
-  transition: all 0.2s ease;
-
-  &:hover {
-    border-color: #d9588a;
-    color: #d9588a;
-    background: rgba(217, 88, 138, 0.06);
-  }
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s;
 
   i {
     font-size: 0.95em;
-  }
-}
-
-.hero-btn-primary {
-  background: #d9588a !important;
-  border-color: #d9588a !important;
-  color: #fff !important;
-
-  &:hover {
-    background: #c84279 !important;
-    border-color: #c84279 !important;
-    color: #fff !important;
   }
 }
 
@@ -821,21 +806,25 @@ $kebii-text: var(--global-text-color);
   opacity: 0.85;
 }
 
-// Primary action (CV)
-.hero-btn:hover {
-  border-color: $kebii-hover !important;
-  color: $kebii-hover !important;
-  background: rgba(240, 146, 40, 0.08) !important;
+// Only Publications uses a filled button.
+.post .hero-btn:not(.hero-btn-primary) {
+  &:hover,
+  &:focus {
+    border-color: currentColor;
+    color: $kebii-link;
+  }
 }
 
-.hero-btn-primary {
-  background: #176fc5 !important;
-  border-color: $kebii-link !important;
+.post .hero-btn-primary {
+  background: #176fc5;
+  border-color: #176fc5;
+  color: #fff;
 
-  &:hover {
-    background: $kebii-hover !important;
-    border-color: $kebii-hover !important;
-    color: #fff !important;
+  &:hover,
+  &:focus {
+    background: #11599c;
+    border-color: #11599c;
+    color: #fff;
   }
 }
 
@@ -1181,12 +1170,21 @@ html[data-theme="dark"] .about-intro {
   }
 }
 
+@media (max-width: 575px) {
+  .hero-actions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+}
+
 @media (max-width: 479px) {
   .hero-btn {
-    font-size: clamp(0.75rem, 3.5vw, 0.84rem);
+    font-size: clamp(0.75rem, 3.3vw, 0.8rem);
+  }
+}
 
-    i {
-      display: none;
-    }
+@media (max-width: 359px) {
+  .hero-btn i {
+    display: none;
   }
 }
