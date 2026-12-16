@@ -5,4 +5,4 @@ inline: true
 related_posts: false
 ---
 
-🎬 Started as a Research Intern at **Tencent Hunyuan**, working on agentic streaming video generation and world models.
+🎬 I joined **Tencent Hunyuan** as a research intern to study streaming audio-visual generation and world models.

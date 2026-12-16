@@ -368,6 +368,17 @@ ul.task-list input[type="checkbox"] {
 
 // Selected Publications — pink-pill venue badge under thumbnail, highlighted self-author, pill link buttons
 .publications {
+  .publication-summary {
+    display: none;
+  }
+
+  &.publications-index .publication-summary {
+    display: block;
+    margin: 0.35rem 0 0.45rem;
+    font-size: 0.94rem;
+    line-height: 1.5;
+  }
+
   ol.bibliography {
     list-style: none;
     padding-left: 0;
@@ -709,6 +720,7 @@ ul.task-list input[type="checkbox"] {
 
   .exp-role {
     font-size: 0.92rem;
+    text-wrap: balance;
 
     strong {
       color: #d9588a;
@@ -717,6 +729,7 @@ ul.task-list input[type="checkbox"] {
 
   .exp-detail {
     font-size: 0.88rem;
+    text-wrap: pretty;
     opacity: 0.85;
   }
 }

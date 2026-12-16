@@ -5,4 +5,4 @@ inline: true
 related_posts: false
 ---
 
-🎬 Joined **JD.com’s Project Tech Genius Team (TGT)** as a Research Intern, working on controllable, real-time interactive avatars.
+🎬 I joined **JD.com’s Project Tech Genius Team (TGT)** as a research intern to develop real-time interactive avatars.

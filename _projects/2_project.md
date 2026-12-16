@@ -7,13 +7,9 @@ importance: 2
 category: research
 ---
 
-**InteractiveAvatar** is a real-time streaming video generator for **intent-aware**, **visually consistent** digital humans.
+**InteractiveAvatar** generates video as speech arrives. The avatar responds to new instructions in real time.
 
-The two bottlenecks it tackles:
+- **Responding to intent.** A language model interprets the conversation and guides the avatar’s gestures.
+- **Preserving visual identity.** Short- and long-term visual memory helps the avatar maintain a consistent appearance and setting across a conversation.
 
-- **Understanding-interaction gap** — avatars react to surface cues but miss user intent.
-- **Long-term semantic drift** — quality and identity degrade as streams grow infinitely long.
-
-We design a **long-short term token memory** that anchors identity, scene, and intent across arbitrary horizons, enabling stable streaming generation.
-
-> **ECCV 2026**.
+> Co-Author · **ECCV 2026**

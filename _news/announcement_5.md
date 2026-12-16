@@ -5,4 +5,4 @@ inline: true
 related_posts: false
 ---
 
-🎓 Started M.S. studies at Wuhan University, advised by Prof. Zhigang Tu.
+🎓 I began my master’s studies at Wuhan University under the supervision of Prof. Zhigang Tu.

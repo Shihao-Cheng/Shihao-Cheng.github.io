@@ -170,6 +170,8 @@
       {% capture entrytype %}<em>{{ entry.journal }}</em>{% endcapture %}
     {% elsif entry.abbr == 'ECCV 2026' %}
       {% capture entrytype %}<em>European Conference on Computer Vision (ECCV)</em>{% endcapture %}
+    {% elsif entry.abbr == 'CVPR 2026' %}
+      {% capture entrytype %}<em>{{ entry.booktitle | remove_first: 'Proceedings of the ' }}</em>{% endcapture %}
     {% elsif proceedings contains entry.type %}
       {% capture entrytype %}<em>In {{ entry.booktitle }}</em>{% endcapture %}
     {% elsif thesis contains entry.type %}
@@ -201,9 +203,12 @@
         {%- if entry.jif %} · {{ entry.jif }}{% endif %}
       </div>
     {% endif %}
-    <div class="periodical">
-      {{ entry.note | strip }}
-    </div>
+    {% if entry.note %}
+      <div class="periodical">{{ entry.note | strip }}</div>
+    {% endif %}
+    {% if entry.abstract %}
+      <p class="publication-summary">{{ entry.abstract }}</p>
+    {% endif %}
 
     <!-- Links/Buttons -->
     <div class="links">
@@ -400,13 +405,6 @@
       <!-- Hidden Award block -->
       <div class="award hidden d-print-inline">
         <p>{{ entry.award | markdownify }}</p>
-      </div>
-    {% endif %}
-
-    {% if entry.abstract %}
-      <!-- Hidden abstract block -->
-      <div class="abstract hidden">
-        <p>{{ entry.abstract }}</p>
       </div>
     {% endif %}
 

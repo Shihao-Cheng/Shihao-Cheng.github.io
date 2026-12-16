@@ -1,22 +1,22 @@
 ---
 layout: page
 title: Remotely Operated Vehicle (ROV)
-description: Physical Prototyping & Sim-to-Real Design for Embodied Robotic Systems
+description: Underwater robotics, hull design, and onboard object detection
 img: assets/img/projects/rov.png
 video: assets/video/rov_demo.mp4
 importance: 1
 category: hardware
 ---
 
-**Remotely Operated Vehicle (ROV)** — End-to-end hardware-software co-design of an underwater robot achieving 100% 3D-printed fabrication and comprehensive hull structure simulation.
+I led the hardware and software design of a remotely operated underwater vehicle, from the initial CAD model to electronics integration and onboard software.
 
-### Physical Prototyping & Sim-to-Real Design
+### Hull design and fabrication
 
-Led the complete design-to-deployment pipeline: CAD modeling → 3D printing → electronics integration → software deployment. Achieved full **3D-printed fabrication** of the pressure hull and structural components, with comprehensive **CFD/FEA simulation** bridging the sim-to-real gap for embodied robotic systems.
+We simulated water flow around the hull and analyzed how the structure responds to pressure using computational fluid dynamics and finite element analysis. We then 3D-printed the pressure hull and structural components.
 
-### Edge Perception
+### Onboard perception
 
-Deployed real-time **YOLO object detection on NVIDIA Jetson Nano**, enabling low-latency visual awareness for autonomous underwater interaction.
+I deployed **YOLO** on an **NVIDIA Jetson Nano** to detect objects in real time from the underwater camera feed.
 
 <div class="row mt-4">
   <div class="col-sm-6">

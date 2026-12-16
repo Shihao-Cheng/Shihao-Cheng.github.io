@@ -5,4 +5,4 @@ inline: true
 related_posts: false
 ---
 
-🎉 [**GeoMMAgent**](https://geo-mm-agi.github.io) was accepted by **CVPR 2026** as a **Highlight**!
+🎉 Our paper on [**GeoMMBench and GeoMMAgent**](https://geo-mm-agi.github.io) was selected as a **CVPR 2026 Highlight**!

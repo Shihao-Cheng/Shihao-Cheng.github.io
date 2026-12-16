@@ -34,7 +34,7 @@ examples:
   </header>
   <section>
     <h2>How do you recognize an action in the dark?</h2>
-    <p>Brightening each frame separately can make a dim room flicker, masking the small movement of a hand lifting a drink. OwlSight learns to adjust brightness and recognize actions together.</p>
+    <p>Brightening each frame separately can make a dim room flicker, masking the small movement of a hand lifting a drink. OwlSight learns to adjust brightness and recognize human actions in a single model.</p>
     <fieldset class="owl-examples">
       <legend class="sr-only">Choose an action from ARID1.5</legend>
       {% for example in page.examples %}
@@ -71,7 +71,7 @@ examples:
       <a href="{{ temporal }}" target="_blank" rel="noopener" aria-label="Open the frame difference comparison at full size">
         <img src="{{ temporal }}" width="2170" height="483" loading="lazy" alt="Three pairs of video frames and frame differences. The wall appears bright in the top difference maps. In the bottom maps the moving person stands out more clearly." />
       </a>
-      <figcaption>Each frame is paired with its difference map, <strong>without</strong> the temporal constraint above and <strong>with</strong> it below. <a href="https://arxiv.org/pdf/2503.23266#page=8">Fig. 5</a></figcaption>
+      <figcaption>Each frame appears beside its difference map. The top row shows results <strong>without</strong> the temporal constraint and the bottom row shows results <strong>with</strong> it. <a href="https://arxiv.org/pdf/2503.23266#page=8">Fig. 5</a></figcaption>
     </figure>
     <h3>How OwlSight uses light</h3>
     <p>The <strong>time-consistency module</strong> captures motion across frames. The <strong>luminance adaptation module</strong> then adjusts brightness based on the distribution of light in the clip. The <strong>reflect augmentation module</strong> feeds these lighting cues into the action classifier at multiple stages.</p>
@@ -93,7 +93,7 @@ examples:
     </dl>
     <p class="owl-source">Top-1 accuracy across four benchmarks, as reported in the <a href="https://doi.org/10.1109/TCSVT.2025.3632359">journal paper</a>.</p>
     <h3>Dark-101</h3>
-    <p>We collected 21,030 low-light videos covering 101 actions to test recognition across a wider range of activities. <span class="owl-status">Dark-101 dataset in preparation.</span></p>
+    <p>We collected 21,030 low-light videos spanning 101 action categories. <span class="owl-status">We are preparing the dataset for release.</span></p>
   </section>
   <section>
     <h2 id="citation">BibTeX</h2>

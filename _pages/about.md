@@ -2,15 +2,15 @@
 layout: about
 title: home
 permalink: /
-subtitle: <span class="hero-tagline">MULTIMODAL · AUDIO-VIDEO GENERATION · STREAMING WORLD MODELS</span>
+subtitle: <span class="hero-tagline">Multimodal Generation · Interactive Avatars · World Models</span>
 
 profile:
   image: prof_pic.png
   image_circular: true # crops the image to make it circular
   more_info: >
     <div class="hero-card">
-      <div class="hero-card-label">OPEN TO</div>
-      <div class="hero-card-title">Ph.D. · Fall 2027</div>
+      <div class="hero-card-label">FALL 2027</div>
+      <div class="hero-card-title">Seeking a Ph.D. position</div>
       <div class="hero-card-body"><a href="mailto:shihaocheng@whu.edu.cn">shihaocheng@whu.edu.cn</a></div>
     </div>
 
@@ -33,11 +33,11 @@ latest_posts:
 
 <p class="hero-affiliation">M.S. student in Communication and Information Systems, Wuhan University</p>
 
-I study **multimodal generation and agentic systems**. My research focuses on synchronizing speech, sound effects, and motion, and on keeping avatars visually consistent as they respond to instructions in real time.
+I study **multimodal generation and agentic systems**. With _Unison_, we synchronize speech, sound effects, and motion in generated videos. In _InteractiveAvatar_, we use visual memory to preserve a speaker’s appearance as the avatar responds to new instructions in real time.
 
-As a research intern at [JD.com](https://www.jd.com/), I develop [interactive avatars](/projects/#jd-live) for [JD Live](https://zhibo.jd.com/) and [JoyAI](https://joyai.com/). I previously worked on streaming audio and video generation at [Tencent Hunyuan](https://hunyuan.tencent.com/). My papers have appeared at **CVPR 2026 (Highlight)** and **ECCV 2026**, and in **IEEE T-CSVT**.
+I am a research intern at [JD.com](https://www.jd.com/), where I develop [virtual hosts](/projects/#jd-live) for [JD Live](https://zhibo.jd.com/) and [JoyAI](https://joyai.com/). Previously, I worked on streaming audio-visual generation at [Tencent Hunyuan](/projects/#tencent-hunyuan). My publications include a **CVPR 2026 Highlight**, two **ECCV 2026** papers, and an article in **IEEE T-CSVT**.
 
-I study under Prof. [Zhigang Tu](http://tuzhigang.cn) at [Wuhan University](https://www.whu.edu.cn/) and expect to graduate in June 2027. I received my B.S. from [Harbin Institute of Technology](https://www.hit.edu.cn/) in 2024.
+I am advised by Prof. [Zhigang Tu](http://tuzhigang.cn) at [Wuhan University](https://www.whu.edu.cn/) and expect to graduate in June 2027. I earned my B.S. from [Harbin Institute of Technology](https://www.hit.edu.cn/) in 2024.
 
 <div class="hero-actions">
   <a class="hero-btn hero-btn-primary" href="{{ '/assets/pdf/Shihao_Cheng_CV.pdf' | relative_url | bust_file_cache }}" target="_blank" rel="noopener">

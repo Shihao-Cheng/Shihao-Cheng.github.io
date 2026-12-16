@@ -13,7 +13,7 @@ cv:
 
   sections:
     Summary:
-      - I am a master’s student at LIESMARS, Wuhan University. I study multimodal understanding and generation, including joint audio and video generation, streaming world models, and action recognition in low light. My work has appeared at CVPR (Highlight) and ECCV, and in IEEE T-CSVT.
+      - I am a master’s student at LIESMARS, Wuhan University. I study multimodal generation and agentic systems, with a focus on audio-visual generation, interactive avatars, and world models. My publications include a CVPR 2026 Highlight, two ECCV 2026 papers, and an article in IEEE T-CSVT.
 
     Education:
       - institution: Wuhan University
@@ -35,21 +35,20 @@ cv:
         start_date: 2020-09
         end_date: 2024-06
         highlights:
-          - "Overall score of 92.1/100, ranked 1st out of 29 in my program."
+          - "Ranked 1st out of 29 in my program with an overall score of 92.1/100."
           - "National Scholarship 2023 (RMB 8,000, Top 1%)."
           - "Provincial Outstanding Graduate, 2024 (Top 1%)."
 
     Experience:
       - company: JD.com
         position: Research Intern, Project Tech Genius Team (TGT)
-        location: Beijing, China
         start_date: 2026-09
         end_date: present
         url: https://www.jd.com/
         highlights:
-          - Develop real-time motion controls for interactive avatars deployed on JD Live and JoyAI.
-          - Hosts respond to viewers and switch products in real time while maintaining a consistent appearance and smooth motion.
-          - Entity state memory preserves the identity of each product and which hand holds it, even when it leaves the frame.
+          - Developed a controllable R2AV system for interactive avatars deployed on JD Live and JoyAI.
+          - Enabled real-time interaction and product switching while preserving natural motion and a consistent appearance.
+          - Added entity state memory so hosts remember which hand holds each product, even when it moves out of view.
 
       - company: Tencent Hunyuan
         position: Research Intern
@@ -58,8 +57,18 @@ cv:
         end_date: 2026-09
         url: https://hunyuan.tencent.com/
         highlights:
-          - Adapted LTX-2.3 to jointly generate synchronized audio and video for real-time avatars using multiple reference images.
-          - Built a multi-shot video generation model with control over the timing of shot transitions.
+          - Adapted LTX-2.3 to generate synchronized audio and video from multiple reference images.
+          - Extended the R2AV pipeline to support real-time streaming for interactive avatars.
+          - Developed a separate model for multi-shot video generation.
+
+      - company: TeleAI
+        position: Research Intern
+        start_date: 2025-08
+        end_date: 2026-04
+        url: https://www.teleai.com.cn/
+        highlights:
+          - Developed Unison for synchronized motion, speech, and sound generation. Built a distributed training pipeline and curated 3 million audio-visual clips and 40 million audio segments totaling more than 110,000 hours.
+          - Co-developed InteractiveAvatar for real-time avatar generation with intent-aware responses and consistent visual identity over long sessions. The model was previously available in the TeleAI model gallery.
 
     Awards:
       - name: National Scholarship
@@ -83,21 +92,21 @@ cv:
           - Shihao Cheng (First Author)
         journal: ECCV 2026
         date: 2026
-        summary: "Resolved speech-SFX interference and motion-audio desynchronization in audio-video generation."
+        summary: "Unison synchronizes motion with speech and sound effects while reducing interference between the two audio streams."
 
       - title: "InteractiveAvatar: Real-Time Streaming Video Generation for Consistent and Intent-Aware Avatars"
         authors:
           - Shihao Cheng (Co-Author)
         journal: ECCV 2026
         date: 2026
-        summary: "Used visual memory to keep streaming avatars consistent as they respond to new instructions."
+        summary: "InteractiveAvatar uses visual memory to preserve an avatar’s appearance as it responds to new instructions in real time."
 
       - title: "GeoMMBench and GeoMMAgent: Toward Expert-Level Multimodal Intelligence in Geoscience and Remote Sensing"
         authors:
           - Shihao Cheng (Co-First Author)
         journal: CVPR 2026 (Highlight)
         date: 2026
-        summary: "Built the first expert-level multimodal benchmark and a multi-agent framework for interdisciplinary, multi-sensor remote-sensing scenarios."
+        summary: "We evaluated 36 multimodal models on GeoMMBench and developed GeoMMAgent to answer geoscience questions using retrieval and visual analysis."
 
       - title: "OwlSight: A Robust Illumination Adaptation Framework for Dark Video Human Action Recognition"
         authors:
@@ -105,7 +114,7 @@ cv:
         url: https://shihaocheng.com/owlsight/
         journal: IEEE T-CSVT, 2026 (2025 JIF 10.8)
         date: 2026
-        summary: "Trained a model to adjust brightness and recognize human actions jointly in low-light video."
+        summary: "OwlSight learns to adjust brightness and recognize human actions in low-light video, achieving 94.85% top-1 accuracy on ARID1.5."
 
     Skills:
       - name: Research
@@ -128,4 +137,4 @@ cv:
     Interests:
       - name: Research Topics
         icon: fa-solid fa-tag
-        summary: Joint audio and video generation, long-form streaming video, world models, multimodal alignment, video world modeling
+        summary: Audio-visual generation, real-time interactive avatars, world models, multimodal alignment, low-light action recognition

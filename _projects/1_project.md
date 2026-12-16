@@ -7,13 +7,9 @@ importance: 1
 category: research
 ---
 
-**Unison** is a unified framework for human-centric audio-video generation that jointly models **motion**, **speech**, and **ambient sound**.
+**Unison** generates video, speech, and sound effects together. We focus on two challenges in videos of people speaking or performing.
 
-Existing audio-video generators struggle with two long-standing problems:
+- **Balancing speech and sound effects.** Separate audio streams let the model preserve both a speaker’s voice and sounds in the surrounding scene.
+- **Synchronizing sound and motion.** During training, the less noisy modality guides the other, helping the model align visible actions with the sounds they produce.
 
-- **Speech–SFX interference** — speech and sound effects collapse into a single noisy stream.
-- **Motion–audio desynchronization** — visual motion drifts away from the audio it is supposed to drive.
-
-Unison resolves both via dedicated modality-aware tokenization and a harmonization objective, producing temporally aligned, semantically consistent multi-modal outputs.
-
-> First Author. **ECCV 2026**.
+> First Author · **ECCV 2026**

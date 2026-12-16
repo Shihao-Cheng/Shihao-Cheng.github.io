@@ -7,8 +7,8 @@ importance: 3
 category: research
 ---
 
-**GeoMMBench** is the first **expert-level multimodal benchmark** for interdisciplinary, multi-sensor geoscience and remote-sensing scenarios. It exposes the lack of rigorous evaluation in this domain.
+**GeoMMBench** tests how well multimodal models interpret data from different sensors and apply expert knowledge in geoscience and remote sensing. We evaluated 36 models to identify gaps in perception, domain knowledge, and reasoning.
 
-**GeoMMAgent** is the matching multi-agent architecture that decomposes complex geoscience queries into specialized expert agents, achieving strong performance on the benchmark.
+**GeoMMAgent** divides a complex question into smaller tasks. Specialized agents retrieve relevant information, interpret images, and combine the evidence to answer the question.
 
-> Co-First Author. **CVPR 2026 Highlight**.
+> Co-First Author · **CVPR 2026 Highlight**
