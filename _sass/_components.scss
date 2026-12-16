@@ -263,14 +263,9 @@ ul.task-list input[type="checkbox"] {
 // News — pink pill date + highlighted paper names
 .news {
   [data-news-rows] {
-    max-height: var(--news-height, 15rem);
+    max-height: 15rem;
     overflow-y: auto;
     scrollbar-gutter: stable;
-    margin-bottom: 1rem;
-
-    table {
-      margin-bottom: 0;
-    }
 
     &:focus-visible {
       outline: 2px solid var(--global-theme-color);

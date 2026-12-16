@@ -13,7 +13,7 @@
       {% endif %}
     {% endif %}
     <div
-      class="table-responsive"
+      class="table-responsive{% if visible_rows > 0 %} mb-3{% endif %}"
       {% if visible_rows > 0 %}
         data-news-rows="{{ visible_rows }}"
         role="region"
@@ -21,7 +21,7 @@
         tabindex="0"
       {% endif %}
     >
-      <table class="table table-sm table-borderless">
+      <table class="table table-sm table-borderless{% if visible_rows > 0 %} mb-0{% endif %}">
         {% for item in news limit: news_limit %}
           <tr>
             <th scope="row" style="width: 1%; white-space: nowrap">
@@ -49,7 +49,7 @@
           function fitNews() {
             const top = visible[0].getBoundingClientRect().top;
             const bottom = visible[visible.length - 1].getBoundingClientRect().bottom;
-            viewport.style.setProperty('--news-height', bottom - top + 'px');
+            viewport.style.maxHeight = bottom - top + 'px';
           }
 
           fitNews();
