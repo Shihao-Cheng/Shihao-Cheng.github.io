@@ -10,7 +10,11 @@ module Jekyll
       # Clean superscripts in author lists
       input = input.gsub(/^.*\bauthor\b *= *\{.*$\n/) { |line| line.gsub(/[*†‡§¶‖&^]/, '') }
 
-      return input
+      # Preserve model names when a bibliography style converts titles to sentence case.
+      input = input.gsub(/^\s*title\s*=.*$/) do |line|
+        line.gsub(/\b(Unison|InteractiveAvatar|GeoMMBench|GeoMMAgent|OwlSight)\b(?!\})/, '{\1}')
+      end
+      input.sub(/,\s*\}\s*\z/, "\n}")
     end
   end
 end

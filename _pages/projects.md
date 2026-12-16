@@ -11,8 +11,8 @@ nav_order: 3
   <div>
     <div class="project-org">JD.com <time datetime="2026">2026</time></div>
     <h2>Real-time avatars for JD Live and JoyAI</h2>
-    <p>I develop motion controls for the virtual hosts our team deployed on JD Live and <a href="https://joyai.com/">JoyAI</a>. Hosts can respond to viewers and switch products in real time while maintaining a consistent appearance and smooth motion.</p>
-    <p><strong>Entity state memory.</strong> The system tracks which product each hand holds. If a host swaps a bottle for a box and lowers it out of frame, the same hand brings the box back into view.</p>
+    <p>Our team deployed interactive virtual hosts on JD Live and <a href="https://joyai.com/">JoyAI</a>. They respond to viewers and switch products in real time while maintaining a consistent appearance and smooth motion.</p>
+    <p><strong>Entity state memory.</strong> Hosts remember which product they are holding and in which hand, even when the item moves out of view.</p>
   </div>
   <figure>
     <img src="{{ '/assets/img/projects/jd-live.jpg' | relative_url | bust_file_cache }}" width="1400" height="682" alt="JoyAI on the blue-lit stage at JDDiscovery 2026" />

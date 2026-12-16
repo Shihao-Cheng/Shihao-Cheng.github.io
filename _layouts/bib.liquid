@@ -168,6 +168,8 @@
     {% assign thesis = 'thesis,mastersthesis,phdthesis' | split: ',' %}
     {% if entry.type == 'article' %}
       {% capture entrytype %}<em>{{ entry.journal }}</em>{% endcapture %}
+    {% elsif entry.abbr == 'ECCV 2026' %}
+      {% capture entrytype %}<em>European Conference on Computer Vision (ECCV)</em>{% endcapture %}
     {% elsif proceedings contains entry.type %}
       {% capture entrytype %}<em>In {{ entry.booktitle }}</em>{% endcapture %}
     {% elsif thesis contains entry.type %}
@@ -186,9 +188,6 @@
     {% if entry.location %}
       {% capture entrytype %}{{ entrytype }}{{ ", " }}{{ entry.location }}{% endcapture %}
     {% endif -%}
-    {% if entry.additional_info %}
-      {% capture entrytype %}{{ entrytype }} {{ entry.additional_info | markdownify | remove: '<p>' | remove: '</p>' }}{% endcapture %}
-    {% endif %}
     {% capture hook_exists %}{% file_exists _includes/hook/bib.liquid %}{% endcapture %}
     {% if hook_exists == 'true' %}
       {% include hook/bib.liquid %}
@@ -198,6 +197,7 @@
     {% if entrytype_text != '' %}
       <div class="periodical">
         {{ periodical | strip -}}
+        {%- if entry.additional_info %} · {{ entry.additional_info | markdownify | remove: '<p>' | remove: '</p>' | strip }}{% endif %}
         {%- if entry.jif %} · {{ entry.jif }}{% endif %}
       </div>
     {% endif %}
@@ -212,7 +212,7 @@
           {%- if entry.award_name %}{{ entry.award_name }}{% else %}Awarded{% endif -%}
         </a>
       {% endif %}
-      {% if entry.doi and entry.html == null %}
+      {% if entry.doi and entry.html == null and entry.arxiv == null %}
         <a href="https://doi.org/{{ entry.doi }}" class="btn btn-sm z-depth-0" role="button">DOI</a>
       {% endif %}
       {% if entry.arxiv %}

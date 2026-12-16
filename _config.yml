@@ -326,6 +326,7 @@ filtered_bibtex_keywords:
     html,
     inspirehep_id,
     jif,
+    keywords,
     pdf,
     pmid,
     poster,

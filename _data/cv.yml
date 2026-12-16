@@ -1,34 +1,28 @@
 cv:
   name: Shihao Cheng
-  label: M.S., Wuhan University
+  headline: M.S. student, Wuhan University
   email: shihaocheng@whu.edu.cn
   phone: "+86 19819662573"
-  url: https://github.com/Shihao-Cheng
-  image: ""
-  summary: M.S. student at LIESMARS, Wuhan University. Research interests focus on multimodal understanding and generation, with works on audio-video joint generation, streaming video world models, and dark-video understanding. Published at CVPR (Highlight), ECCV, and T-CSVT.
+  website: https://github.com/Shihao-Cheng
 
   social_networks:
     - network: GitHub
       username: Shihao-Cheng
 
-  address:
-    street: Faculty of Information Science, Wuhan University
-    city: Wuhan
-    region: Hubei
-    postalCode: "430072"
-    countryCode: CN
+  location: Faculty of Information Science, Wuhan University, Wuhan, Hubei 430072, China
 
   sections:
+    Summary:
+      - I am a master’s student at LIESMARS, Wuhan University. I study multimodal understanding and generation, including joint audio and video generation, streaming world models, and action recognition in low light. My work has appeared at CVPR (Highlight) and ECCV, and in IEEE T-CSVT.
+
     Education:
       - institution: Wuhan University
         location: Wuhan, Hubei, China
         url: https://www.whu.edu.cn/
         area: Communication and Information Systems
-        studyType: M.S.
+        degree: M.S.
         start_date: 2024-09
         end_date: 2027-06
-        score: ""
-        courses: ""
         highlights:
           - Advised by Prof. Zhigang Tu at LIESMARS.
           - Research focus on multimodal understanding and generation.
@@ -37,12 +31,11 @@ cv:
         location: Harbin, Heilongjiang, China
         url: https://www.hit.edu.cn/
         area: Information Engineering
-        studyType: B.S.
+        degree: B.S.
         start_date: 2020-09
         end_date: 2024-06
-        score: "92.1 / 100"
         highlights:
-          - "Ranked 1st out of 29 in my program."
+          - "Overall score of 92.1/100, ranked 1st out of 29 in my program."
           - "National Scholarship 2023 (RMB 8,000, Top 1%)."
           - "Provincial Outstanding Graduate, 2024 (Top 1%)."
 
@@ -51,12 +44,12 @@ cv:
         position: Research Intern, Project Tech Genius Team (TGT)
         location: Beijing, China
         start_date: 2026-09
-        end_date: Present
+        end_date: present
         url: https://www.jd.com/
         highlights:
           - Develop real-time motion controls for interactive avatars deployed on JD Live and JoyAI.
-          - Use visual references to keep the host’s appearance and motion consistent as the host responds to viewers and switches products.
-          - Use entity state memory to track each product and the hand holding it, even when the item leaves the frame.
+          - Hosts respond to viewers and switch products in real time while maintaining a consistent appearance and smooth motion.
+          - Entity state memory preserves the identity of each product and which hand holds it, even when it leaves the frame.
 
       - company: Tencent Hunyuan
         position: Research Intern
@@ -69,17 +62,17 @@ cv:
           - Developed SceneGen for temporally controlled multi-shot audio-video generation (ICLR 2027, under review).
 
     Awards:
-      - title: National Scholarship
+      - name: National Scholarship
         date: 2026
         awarder: Ministry of Education of the People's Republic of China
         summary: "RMB 20,000. Top 1% of master’s students."
 
-      - title: National Scholarship
+      - name: National Scholarship
         date: 2023
         awarder: Ministry of Education of the People's Republic of China
         summary: "RMB 8,000. Top 1%."
 
-      - title: Provincial Outstanding Graduate
+      - name: Provincial Outstanding Graduate
         date: 2024
         awarder: Heilongjiang Province
         summary: "Top 1%."
@@ -88,42 +81,42 @@ cv:
       - title: "Unison: Harmonizing Motion, Speech, and Sound for Human-Centric Audio-Video Generation"
         authors:
           - Shihao Cheng (First Author)
-        publisher: ECCV 2026
-        releaseDate: 2026
+        journal: ECCV 2026
+        date: 2026
         summary: "Resolved speech-SFX interference and motion-audio desynchronization in audio-video generation."
 
       - title: "InteractiveAvatar: Real-Time Streaming Video Generation for Consistent and Intent-Aware Avatars"
         authors:
           - Shihao Cheng (Co-Author)
-        publisher: ECCV 2026
-        releaseDate: 2026
+        journal: ECCV 2026
+        date: 2026
         summary: "Used visual memory to keep streaming avatars consistent as they respond to new instructions."
 
       - title: "GeoMMBench and GeoMMAgent: Toward Expert-Level Multimodal Intelligence in Geoscience and Remote Sensing"
         authors:
           - Shihao Cheng (Co-First Author)
-        publisher: CVPR 2026 (Highlight)
-        releaseDate: 2026
+        journal: CVPR 2026 (Highlight)
+        date: 2026
         summary: "Built the first expert-level multimodal benchmark and a multi-agent framework for interdisciplinary, multi-sensor remote-sensing scenarios."
 
       - title: "OwlSight: A Robust Illumination Adaptation Framework for Dark Video Human Action Recognition"
         authors:
           - Shihao Cheng (First Author)
-        url: /owlsight/
-        publisher: IEEE T-CSVT, 2026 (2025 JIF 10.8)
-        releaseDate: 2026
+        url: https://shihaocheng.com/owlsight/
+        journal: IEEE T-CSVT, 2026 (2025 JIF 10.8)
+        date: 2026
         summary: "Trained a model to adjust brightness and recognize human actions jointly in low-light video."
 
     Skills:
       - name: Research
         level: Advanced
         icon: fa-solid fa-flask
-        keywords: "Multimodal Generation, Audio-Video Generation, Streaming Video, World Models, MLLMs, Video Understanding"
+        summary: Multimodal generation, audio-video generation, streaming video, world models, MLLMs, video understanding
 
       - name: Programming
         level: Advanced
         icon: fa-solid fa-code
-        keywords: "Python, PyTorch, CUDA, Deep Learning Frameworks"
+        summary: Python, PyTorch, CUDA, deep learning frameworks
 
     Languages:
       - name: Chinese
@@ -135,4 +128,4 @@ cv:
     Interests:
       - name: Research Topics
         icon: fa-solid fa-tag
-        keywords: "Audio-Video Joint Generation, Streaming Long-Video Generation, World Models, Multimodal Alignment, Video World Modeling"
+        summary: Joint audio and video generation, long-form streaming video, world models, multimodal alignment, video world modeling
