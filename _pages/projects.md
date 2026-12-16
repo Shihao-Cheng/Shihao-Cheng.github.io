@@ -1,139 +1,50 @@
 ---
 layout: page
 title: projects
+heading: Projects
 permalink: /projects/
 nav: true
 nav_order: 3
 ---
 
-<div class="boat-project">
-  <div class="boat-meta">
-    <h2 class="boat-date">2022</h2>
+<section class="project-entry" id="jd-live">
+  <div>
+    <div class="project-org">JD.com <time datetime="2026">2026</time></div>
+    <h2>Real-time avatars for JD Live and JoyAI</h2>
+    <p>I develop real-time controls for virtual hosts to move and present products on camera. Our team deployed the system on JD Live and JoyAI.</p>
+    <p><strong>Product continuity.</strong> When a host lowers a product out of view and lifts it again, the avatar needs to show the same item in the same hand.</p>
   </div>
+  <figure>
+    <img src="{{ '/assets/img/projects/jd-live.jpg' | relative_url }}" width="844" height="594" alt="Two virtual hosts presenting a product in JD.com’s livestream showcase" />
+    <figcaption><a href="https://jdai.jd.com/portal">JD.com’s public avatar showcase</a></figcaption>
+  </figure>
+</section>
 
-  <div class="boat-card">
-    <div class="boat-card-header">
-      <h2 class="boat-title">Physical Embodiment in Embodied AI</h2>
-    </div>
+<section class="project-entry" id="interactive-avatar">
+  <div>
+    <div class="project-org">China Telecom · TeleAI <time datetime="2026">2026</time></div>
+    <h2>Speech-driven avatars for live conversations</h2>
+    <p><a href="https://sqymu.github.io/InteractiveAvatar/">InteractiveAvatar</a> generates video as speech arrives and adapts the avatar’s gestures to the conversation. China Telecom previously offered it through the <a href="https://console.teleai.com.cn/model-service-web/model-gallery">TeleAI model gallery</a>.</p>
+    <p><strong>Visual consistency.</strong> We compress earlier frames into visual tokens so the avatar can follow new instructions without its appearance drifting over time.</p>
+  </div>
+  <figure>
+    <img src="{{ '/assets/img/projects/teleai-showcase.jpg' | relative_url }}" width="580" height="448" loading="lazy" alt="Realistic and animated avatars from TeleAI’s public website" />
+    <figcaption><a href="https://www.teleai.com.cn/">TeleAI’s public avatar showcase</a></figcaption>
+  </figure>
+</section>
 
-    <div class="boat-desc">
-      <p>
-        <strong>Physical Prototyping &amp; Sim-to-Real Design:</strong> Led the end-to-end hardware-software co-design of a Remotely Operated
-        Vehicle (ROV), achieving 100% 3D-printed fabrication and comprehensive hull structure simulation to effectively bridge the sim-to-real
-        gap for embodied robotic systems.
-      </p>
-      <p>
-        <strong>Edge Perception:</strong> Deployed real-time YOLO object detection on NVIDIA Jetson Nano, enabling low-latency visual awareness for autonomous
-        interaction.
-      </p>
-    </div>
-
-    <video
-      class="boat-video"
-      controls
-      muted
-      loop
-      playsinline
-      preload="metadata"
-      poster="{{ '/assets/img/xzb.png' | relative_url }}"
-    >
+<section class="project-entry" id="underwater-rov">
+  <div>
+    <div class="project-org">Robotics <time datetime="2022">2022</time></div>
+    <h2>Remotely operated underwater vehicle</h2>
+    <p>I led the hardware and software design of a remotely operated vehicle (ROV). We simulated the hull and 3D-printed its structural parts.</p>
+    <p><strong>Onboard perception.</strong> I deployed YOLO on an NVIDIA Jetson Nano so the robot could detect objects in real time.</p>
+  </div>
+  <figure>
+    <video controls muted playsinline preload="none" poster="{{ '/assets/img/xzb.png' | relative_url }}" aria-label="Underwater robot demonstration">
       <source src="{{ '/assets/video/xzb.mp4' | relative_url }}" type="video/mp4" />
-      Your browser does not support the video tag.
+      <a href="{{ '/assets/video/xzb.mp4' | relative_url }}">Watch the underwater robot demo</a>
     </video>
-
-    <div class="boat-gallery">
-      <img src="{{ '/assets/img/xzb3.png' | relative_url }}" alt="Boat photo 1" loading="lazy" />
-      <img src="{{ '/assets/img/xzb2.png' | relative_url }}" alt="Boat photo 2" loading="lazy" />
-      <img src="{{ '/assets/img/xzb.png' | relative_url }}" alt="Boat photo 3" loading="lazy" />
-    </div>
-
-  </div>
-</div>
-
-<style>
-  .post-title {
-    text-transform: capitalize;
-  }
-
-  .post-description {
-    display: none;
-  }
-
-  .boat-project {
-    max-width: 760px;
-    margin: 1.5rem auto;
-  }
-
-  .boat-card {
-    width: 100%;
-    padding: 1.25rem 1.25rem 1.5rem;
-    border: 1px solid var(--global-divider-color, #e0e0e0);
-    border-radius: 14px;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
-    background: var(--global-card-bg-color, #fff);
-  }
-
-  .boat-card-header {
-    margin-bottom: 0.4rem;
-  }
-
-  .boat-title {
-    margin: 0;
-    font-size: 1.4rem;
-    font-weight: 700;
-  }
-
-  .boat-meta {
-    border-top: 1px solid var(--global-divider-color, #e0e0e0);
-    text-align: right;
-    padding-top: 0.6rem;
-    margin: 0 0 0.8rem;
-  }
-
-  .boat-date {
-    margin: 0;
-    line-height: 1;
-    color: #8a8a8a;
-  }
-
-  .boat-desc {
-    margin-bottom: 1rem;
-    font-size: 0.95rem;
-    line-height: 1.6;
-  }
-
-  .boat-desc p {
-    margin: 0 0 0.6rem;
-  }
-
-  .boat-desc p:last-child {
-    margin-bottom: 0;
-  }
-
-  .boat-video {
-    width: 100%;
-    border-radius: 10px;
-    display: block;
-    background: #000;
-  }
-
-  .boat-gallery {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.6rem;
-    margin-top: 0.9rem;
-  }
-
-  .boat-gallery img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 8px;
-  }
-
-  @media (max-width: 576px) {
-    .boat-gallery {
-      grid-template-columns: 1fr;
-    }
-  }
-</style>
+    <figcaption><a href="{{ '/assets/video/xzb.mp4' | relative_url }}">Open the full video</a></figcaption>
+  </figure>
+</section>

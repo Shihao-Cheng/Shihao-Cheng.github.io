@@ -33,3 +33,16 @@ footer.sticky-bottom {
     text-align: center;
   }
 }
+
+// Keep the full height of a small screen available for reading and video.
+@media (max-width: 767px) {
+  body.fixed-top-nav {
+    padding-bottom: 0;
+  }
+
+  footer.fixed-bottom {
+    position: static;
+    margin-top: 2rem;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}

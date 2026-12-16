@@ -188,3 +188,54 @@
     color: var(--global-hover-color);
   }
 }
+
+// Three primary links fit in a single row on phones.
+@media (max-width: 575px) {
+  #navbar {
+    padding: 0 0.65rem;
+
+    .navbar-brand,
+    .navbar-toggler {
+      display: none;
+    }
+
+    #navbarNav {
+      display: flex;
+    }
+
+    .navbar-nav {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .nav-item .nav-link {
+      font-size: clamp(0.875rem, 4vw, 1rem);
+      padding: 0.78rem 0.1rem;
+    }
+
+    .nav-item.active .nav-link {
+      color: #1169bf;
+    }
+
+    #search-toggle .nav-link {
+      font-size: 0;
+      padding: 0;
+
+      i {
+        font-size: 1rem;
+      }
+    }
+
+    #light-toggle,
+    #search-toggle {
+      min-width: 2.25rem;
+      min-height: 44px;
+    }
+  }
+
+  html[data-theme="dark"] #navbar .nav-item.active .nav-link {
+    color: #82beff;
+  }
+}

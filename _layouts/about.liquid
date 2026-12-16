@@ -2,37 +2,32 @@
 layout: default
 ---
 <div class="post">
-  {% comment %}
-    The default about-page header (auto title + subtitle) is hidden in favor of a custom hero
-    that lives inside the markdown content (h1 with .hero-name etc.). Keep an empty header
-    to preserve any layout offsets from the parent default layout.
-  {% endcomment %}
-
   <article>
-    {% if page.profile %}
-      <div class="profile float-{% if page.profile.align == 'left' %}left{% else %}right{% endif %}">
-        {% if page.profile.image %}
-          {% assign profile_image_path = page.profile.image | prepend: 'assets/img/' %}
-          {% if page.profile.image_circular %}
-            {% assign profile_image_class = 'img-fluid z-depth-1 rounded-circle' %}
-          {% else %}
-            {% assign profile_image_class = 'img-fluid z-depth-1
-      rounded' %}
+    <div class="about-intro">
+      {% if page.profile %}
+        <div class="profile">
+          {% if page.profile.image %}
+            {% assign portrait_alt = site.first_name | append: ' ' | append: site.last_name %}
+            {% assign profile_image_path = page.profile.image | prepend: 'assets/img/' %}
+            {% if page.profile.image_circular %}
+              {% assign profile_image_class = 'img-fluid z-depth-1 rounded-circle' %}
+            {% else %}
+              {% assign profile_image_class = 'img-fluid z-depth-1 rounded' %}
+            {% endif %}
+            {% capture sizes %}(min-width: 930px) 198px, (min-width: 768px) 22vw, 110px{% endcapture %}
+            {%
+              include figure.liquid loading="eager" path=profile_image_path class=profile_image_class sizes=sizes alt=portrait_alt
+              cache_bust=true
+            %}
           {% endif %}
-          {% capture sizes %}(min-width: {{ site.max_width }}) {{ site.max_width | minus: 30 | times: 0.3}}px, (min-width: 576px)
-      30vw, 95vw"{% endcapture %}
-          {%
-            include figure.liquid loading="eager" path=profile_image_path class=profile_image_class sizes=sizes alt=page.profile.image
-            cache_bust=true
-          %}
-        {% endif %}
-        {% if page.profile.more_info %}
-          <div class="more-info">{{ page.profile.more_info }}</div>
-        {% endif %}
-      </div>
-    {% endif %}
+          {% if page.profile.more_info %}
+            <div class="more-info">{{ page.profile.more_info }}</div>
+          {% endif %}
+        </div>
+      {% endif %}
 
-    <div class="clearfix">{{ content }}</div>
+      <div class="about-bio">{{ content }}</div>
+    </div>
 
     <!-- News -->
     {% if page.announcements and page.announcements.enabled %}
@@ -77,39 +72,3 @@ layout: default
     {% endif %}
   </article>
 </div>
-
-<script>
-  // Align the bottom of the hero action row with the bottom of the profile column.
-  // Two-way: if profile is taller, push actions down; if actions is taller, push profile down.
-  (function alignHeroActionsToProfile() {
-    function run() {
-      if (window.innerWidth < 768) return;
-      var profile = document.querySelector('.post > article > .profile');
-      var clearfix = document.querySelector('.post > article > .clearfix');
-      var actions = clearfix && clearfix.querySelector('.hero-actions');
-      if (!profile || !actions) return;
-      // Reset previous adjustments
-      actions.style.marginTop = '';
-      profile.style.marginBottom = '';
-      var profileBottom = profile.getBoundingClientRect().bottom;
-      var actionsBottom = actions.getBoundingClientRect().bottom;
-      var diff = profileBottom - actionsBottom;
-      if (diff > 2) {
-        // Profile is taller: push actions down
-        var current = parseFloat(getComputedStyle(actions).marginTop) || 0;
-        actions.style.marginTop = current + diff + 'px';
-      } else if (diff < -2) {
-        // Actions row is taller: push profile down
-        var currentMb = parseFloat(getComputedStyle(profile).marginBottom) || 0;
-        profile.style.marginBottom = currentMb + -diff + 'px';
-      }
-    }
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', run);
-    } else {
-      run();
-    }
-    window.addEventListener('load', run);
-    window.addEventListener('resize', run);
-  })();
-</script>

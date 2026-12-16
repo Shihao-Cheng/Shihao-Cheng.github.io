@@ -373,8 +373,8 @@ ul.task-list input[type="checkbox"] {
     padding-left: 0;
 
     > li {
-      margin: 0 -1rem;
-      padding: 1.2rem 1rem;
+      margin: 0 -15px;
+      padding: 1.2rem 15px;
       border-bottom: 1px solid rgba(0, 0, 0, 0.06);
       border-radius: 12px;
       transition:
@@ -525,47 +525,76 @@ ul.task-list input[type="checkbox"] {
   margin-bottom: 1.2rem;
 }
 
-// Cards stacked under the avatar (NOW / OPEN TO blocks)
-.profile .more-info {
-  // override the earlier "smaller contact lines" rules — we now stack cards
-  font-size: 1rem;
-  line-height: 1.5;
+.about-intro {
+  display: grid;
+  grid-template-columns: max(174px, 22%) minmax(0, 1fr);
+  align-items: start;
+  gap: 1.25rem;
+  margin-bottom: 1.25rem;
+
+  .profile {
+    width: 100%;
+
+    figure {
+      margin: 0;
+    }
+
+    .more-info {
+      margin: 0.8rem 0 0;
+      font-family: inherit;
+    }
+  }
 
   .hero-card {
-    background: rgba(217, 88, 138, 0.06);
-    border: 1px solid rgba(217, 88, 138, 0.18);
-    border-radius: 12px;
-    padding: 0.5rem 0.7rem;
-    margin-top: 0.55rem;
-    text-align: left;
+    background: rgba(23, 114, 208, 0.05);
+    border: 1px solid rgba(23, 114, 208, 0.18);
+    border-radius: 10px;
+    padding: 0.55rem 0.65rem;
+    line-height: 1.4;
+  }
 
-    .hero-card-label {
-      font-family: monospace;
-      font-size: 0.6rem;
-      letter-spacing: 0.12em;
-      color: #d9588a;
-      font-weight: 700;
-      margin-bottom: 0.15rem;
-    }
+  .hero-card-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    color: #1169bf;
+    font-weight: 700;
+  }
 
-    .hero-card-title {
-      font-size: 0.78rem;
-      font-weight: 700;
-      margin-bottom: 0.15rem;
-      line-height: 1.25;
-    }
+  .hero-card-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin: 0.1rem 0;
+  }
 
-    .hero-card-body {
-      font-size: 0.68rem;
-      line-height: 1.4;
-      opacity: 0.8;
-      overflow-wrap: anywhere;
+  .hero-card-body {
+    font-size: 0.78rem;
+    overflow-wrap: anywhere;
+  }
+}
 
-      a {
-        color: #d9588a;
-        overflow-wrap: anywhere;
-        word-break: break-all;
+@media (max-width: 767px) {
+  .about-intro {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+
+    .profile {
+      display: grid;
+      grid-template-columns: min(30%, 110px) minmax(0, 1fr);
+      align-items: center;
+      gap: 1rem;
+
+      .more-info {
+        margin: 0;
       }
+    }
+
+    h1 {
+      font-size: clamp(1.58rem, 7.5vw, 2.2rem);
+      line-height: 1.28;
+    }
+
+    .hero-affiliation {
+      margin: 0 0 0.9rem;
     }
   }
 }
@@ -574,8 +603,9 @@ ul.task-list input[type="checkbox"] {
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.55rem;
-  margin: 1.5rem 0 0.5rem;
+  gap: 0.4rem;
+  padding-bottom: 0.2rem;
+  margin: 1rem 0 0;
   align-items: center;
 }
 
@@ -583,12 +613,15 @@ ul.task-list input[type="checkbox"] {
   display: inline-flex;
   align-items: center;
   gap: 0.45em;
-  padding: 0.45rem 1rem;
+  white-space: nowrap;
+  min-height: 32px;
+  line-height: 1;
+  padding: 0 0.7rem;
   border-radius: 999px;
   border: 1px solid var(--global-divider-color, #d0d0d0);
   background: transparent;
   color: var(--global-text-color, #333);
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 600;
   text-decoration: none !important;
   transition: all 0.2s ease;
@@ -613,34 +646,6 @@ ul.task-list input[type="checkbox"] {
     background: #c84279 !important;
     border-color: #c84279 !important;
     color: #fff !important;
-  }
-}
-
-.hero-btn-visitors {
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid #d9588a;
-  background: #fff;
-
-  .hero-btn-visitors-label {
-    background: #d9588a;
-    color: #fff;
-    padding: 0.45rem 0.8rem;
-    font-family: monospace;
-    font-size: 0.72rem;
-    letter-spacing: 0.1em;
-    font-weight: 700;
-  }
-
-  img {
-    height: 1.55rem;
-    margin: 0 0.7rem 0 0.4rem;
-    align-self: center;
-  }
-
-  &:hover {
-    background: #fff;
-    color: #d9588a;
   }
 }
 
@@ -762,165 +767,6 @@ html[data-theme="dark"] .exp-row .exp-meta {
 }
 
 // =============================================================
-// Hero overrides — tighter profile column + smaller action buttons (single row)
-// =============================================================
-@media (min-width: 768px) {
-  .profile {
-    width: 24% !important; // was 30% — make the avatar/card column narrower
-
-    .more-info {
-      .hero-card {
-        padding: 0.55rem 0.7rem;
-        margin-top: 0.55rem;
-
-        .hero-card-label {
-          font-size: 0.62rem;
-          letter-spacing: 0.12em;
-          margin-bottom: 0.15rem;
-        }
-
-        .hero-card-title {
-          font-size: 0.82rem;
-          line-height: 1.25;
-          margin-bottom: 0.15rem;
-        }
-
-        .hero-card-body {
-          font-size: 0.7rem;
-          line-height: 1.35;
-        }
-      }
-    }
-  }
-}
-
-// Action button row — small enough so 6 buttons fit one line
-.hero-actions {
-  flex-wrap: nowrap;
-  gap: 0.4rem;
-  overflow-x: auto;
-  padding-bottom: 0.2rem;
-  -webkit-overflow-scrolling: touch;
-
-  // Hide scrollbar (still scrollable on small screens)
-  scrollbar-width: none;
-  &::-webkit-scrollbar {
-    display: none;
-  }
-}
-
-.hero-btn {
-  padding: 0.32rem 0.7rem;
-  font-size: 0.72rem;
-  flex: 0 0 auto;
-  white-space: nowrap;
-
-  i {
-    font-size: 0.85em;
-  }
-}
-
-.hero-btn-visitors {
-  .hero-btn-visitors-label {
-    padding: 0.32rem 0.55rem;
-    font-size: 0.62rem;
-  }
-
-  img {
-    height: 1.2rem;
-    margin: 0 0.55rem 0 0.3rem;
-  }
-}
-
-// Allow wrap on narrow phones
-@media (max-width: 575px) {
-  .hero-actions {
-    flex-wrap: wrap;
-    overflow-x: visible;
-  }
-}
-
-// =============================================================
-// Hero — second-pass shrink: tighter profile + perfectly aligned visitors button
-// =============================================================
-@media (min-width: 768px) {
-  .profile {
-    width: 22% !important;
-    max-width: 215px;
-
-    .more-info {
-      .hero-card {
-        padding: 0.4rem 0.6rem;
-        margin-top: 0.4rem;
-
-        .hero-card-label {
-          font-size: 0.58rem;
-          letter-spacing: 0.1em;
-          margin-bottom: 0.12rem;
-        }
-        .hero-card-title {
-          font-size: 0.78rem;
-          line-height: 1.2;
-          margin-bottom: 0.12rem;
-        }
-        .hero-card-body {
-          font-size: 0.66rem;
-          line-height: 1.35;
-        }
-      }
-    }
-  }
-}
-
-// Force every action button (including VISITORS) to share the same height
-.hero-actions .hero-btn {
-  height: 28px;
-  padding: 0 0.7rem;
-  font-size: 0.7rem;
-  display: inline-flex;
-  align-items: center;
-  line-height: 1;
-}
-
-// VISITORS — same height, both halves centered
-.hero-btn-visitors {
-  padding: 0 !important;
-  height: 28px;
-  display: inline-flex;
-  align-items: stretch;
-  overflow: hidden;
-  background: #fff !important;
-  border: 1px solid #d9588a !important;
-  color: #d9588a !important;
-
-  .hero-btn-visitors-label {
-    display: inline-flex;
-    align-items: center;
-    padding: 0 0.55rem;
-    font-size: 0.6rem;
-    letter-spacing: 0.08em;
-    height: 100%;
-    background: #d9588a;
-    color: #fff;
-    font-family: monospace;
-    font-weight: 700;
-  }
-
-  img {
-    height: 100%;
-    margin: 0 0.6rem 0 0.35rem;
-    align-self: center;
-    display: block;
-    object-fit: contain;
-  }
-
-  &:hover {
-    background: #fff !important;
-    color: #d9588a !important;
-  }
-}
-
-// =============================================================
 // Kebii-style theme override — replace pink accents with blue/orange
 // (https://kebii.github.io/, link #1772d0, hover #f09228, highlight #ffffd0)
 // =============================================================
@@ -961,20 +807,7 @@ $kebii-text: #222;
   opacity: 0.85;
 }
 
-// NOW / OPEN cards: blue-tinted
-.profile .more-info .hero-card {
-  background: rgba(23, 114, 208, 0.05) !important;
-  border: 1px solid rgba(23, 114, 208, 0.18) !important;
-
-  .hero-card-label {
-    color: $kebii-link !important;
-  }
-  .hero-card-body a {
-    color: $kebii-link !important;
-  }
-}
-
-// Action buttons — primary (Publications) blue
+// Primary action (CV)
 .hero-btn:hover {
   border-color: $kebii-hover !important;
   color: $kebii-hover !important;
@@ -989,24 +822,6 @@ $kebii-text: #222;
     background: $kebii-hover !important;
     border-color: $kebii-hover !important;
     color: #fff !important;
-  }
-}
-
-// VISITORS pill — blue label, white count, orange hover
-.hero-btn-visitors {
-  border-color: $kebii-link !important;
-  color: $kebii-link !important;
-
-  .hero-btn-visitors-label {
-    background: $kebii-link !important;
-  }
-
-  &:hover {
-    border-color: $kebii-hover !important;
-    color: $kebii-hover !important;
-    .hero-btn-visitors-label {
-      background: $kebii-hover !important;
-    }
   }
 }
 
@@ -1264,46 +1079,79 @@ html[data-theme="dark"] .page-footer-note {
   color: rgba(255, 255, 255, 0.6);
 }
 
-// =============================================================
-// Final pass: align hero action row with the bottom of the profile column.
-// Trick: give the content column a min-height matching the avatar+cards block,
-// and push hero-actions to the bottom with margin-top: auto via flex.
-// =============================================================
-.post > article > .clearfix {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
+@media (max-width: 767px) {
+  .container.mt-5[role="main"] {
+    margin-top: 1.2rem !important;
+  }
 
   .hero-actions {
-    margin-top: auto;
-    padding-top: 0.5rem;
+    gap: 0.5rem 0.4rem;
+  }
+
+  .hero-btn {
+    min-height: 36px;
+    padding: 0 0.6rem;
+    font-size: 0.8rem;
+  }
+
+  .post-title {
+    font-size: 2rem;
+  }
+
+  .post h2 {
+    font-size: 1.45rem;
+  }
+
+  .publications {
+    margin-top: 1rem;
+
+    h2.bibliography {
+      padding-top: 0.6rem;
+      margin: 1rem 0 0.2rem;
+    }
+
+    ol.bibliography > li {
+      padding-block: 1rem;
+
+      &:hover .title,
+      &:hover .preview {
+        transform: none;
+      }
+    }
+
+    ol.bibliography li .links a.btn {
+      min-height: 36px;
+      padding: 0.45rem 0.75rem;
+    }
+  }
+
+  .news table td.news-content {
+    font-size: 0.94rem;
+    padding-right: 0;
+    line-height: 1.45;
   }
 }
 
-@media (min-width: 768px) {
-  // Match the right-side content block to the height of the floated profile column.
-  // Profile col has avatar (~150px) + 2 cards (~80px each + 10px gap) ≈ ~330px.
-  .post > article > .clearfix {
-    min-height: 320px;
+html[data-theme="dark"] .about-intro {
+  .hero-card-label,
+  a:not(.hero-btn-primary) {
+    color: #82beff;
   }
 }
 
-// =============================================================
-// Hide auto-generated "Shihao Cheng" title and tagline at the top of the about page;
-// the proper hero (H1 with markup) lives inside the markdown content.
-// =============================================================
-body[data-page-layout="about"] .post > .post-header,
-.layout-about .post > .post-header {
-  display: none;
-}
-
-// =============================================================
-// Bottom-align attempt: REVERTED. Float-based al-folio layout doesn't play well
-// with cross-column flex; adding text on the right side of the hero instead.
-// =============================================================
-@media (min-width: 768px) {
-  // Light tweak only: ensure the action row sits a bit below the bio paragraph.
+@media (max-width: 479px) {
   .hero-actions {
-    margin-top: 1.2rem;
+    gap: 0.32rem;
+
+    .hero-btn {
+      flex: 1 0 auto;
+      justify-content: center;
+      font-size: clamp(0.76rem, 3.5vw, 0.84rem);
+      padding-inline: 0.27rem;
+
+      i {
+        display: none;
+      }
+    }
   }
 }
