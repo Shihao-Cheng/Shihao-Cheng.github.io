@@ -6,6 +6,11 @@
   {% for entry in entries %}
     <li class="list-group-item">
       <div class="row">
+        {% capture pub_role %}
+          {% if entry.authors.size == 1 and entry.authors.first contains 'Author)' %}
+            <strong>{{ entry.authors.first | split: '(' | last | remove: ')' | escape }}</strong> ·
+          {% endif %}
+        {% endcapture %}
         {% capture pub_date %}
           {% if entry.releaseDate %}{{ entry.releaseDate }}{% elsif entry.date %}{{ entry.date }}{% endif %}
         {% endcapture %}
@@ -35,6 +40,7 @@
 
             {% if entry.publisher or entry.journal %}
               <h6 class="ml-1 ml-md-4" style="font-size: 0.95rem">
+                {{ pub_role -}}
                 <em>{{ entry.journal | default: entry.publisher }}</em>
               </h6>
             {% endif %}
@@ -55,6 +61,7 @@
 
             {% if entry.publisher or entry.journal %}
               <h6 class="ml-1 ml-md-4" style="font-size: 0.95rem">
+                {{ pub_role -}}
                 <em>{{ entry.journal | default: entry.publisher }}</em>
               </h6>
             {% endif %}

@@ -58,8 +58,8 @@ cv:
         end_date: 2026-09
         url: https://hunyuan.tencent.com/
         highlights:
-          - Developed Anamora for reference-grounded streaming audio-video generation (ICLR 2027, under review).
-          - Developed SceneGen for temporally controlled multi-shot audio-video generation (ICLR 2027, under review).
+          - Developed a real-time avatar system that jointly generates synchronized audio and video.
+          - Built a multi-shot video generation model with control over the timing of shot transitions.
 
     Awards:
       - name: National Scholarship

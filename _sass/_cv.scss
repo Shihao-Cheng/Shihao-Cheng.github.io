@@ -2,6 +2,10 @@
  * CV shared styles
  *****************************/
 
+.cv ul.items > li::marker {
+  content: "➢  ";
+}
+
 div.container-link-button {
   margin-right: 0.5rem;
 }
