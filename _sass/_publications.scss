@@ -99,7 +99,7 @@
       }
 
       .links {
-        a.btn {
+        .btn {
           color: var(--global-text-color);
           border: 1px solid var(--global-text-color);
           padding-left: 1rem;
@@ -151,6 +151,9 @@
 
         pre {
           font-size: 1em;
+          white-space: pre-wrap;
+          overflow-wrap: anywhere;
+          text-align: left;
           line-height: 1.4em;
           padding: 10px;
         }

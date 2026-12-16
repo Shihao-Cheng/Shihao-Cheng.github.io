@@ -5,4 +5,4 @@ inline: true
 related_posts: false
 ---
 
-🎉 [**OwlSight**](https://ieeexplore.ieee.org/abstract/document/11250624) was accepted by **IEEE T-CSVT** (IF 11.1).
+🎉 [**OwlSight**](/owlsight/) was accepted by **IEEE T-CSVT** (2025 JIF 10.8).

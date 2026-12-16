@@ -3,6 +3,7 @@ import { highlightSearchTerm } from "./highlight-search-term.js";
 document.addEventListener("DOMContentLoaded", function () {
   // actual bibsearch logic
   const filterItems = (searchTerm) => {
+    searchTerm = searchTerm.trim().toLowerCase();
     document.querySelectorAll(".bibliography, .unloaded").forEach((element) => element.classList.remove("unloaded"));
 
     // highlight-search-term
@@ -50,18 +51,18 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   };
 
+  let timeoutId;
   const updateInputField = () => {
+    clearTimeout(timeoutId);
     const hashValue = decodeURIComponent(window.location.hash.substring(1)); // Remove the '#' character
     document.getElementById("bibsearch").value = hashValue;
     filterItems(hashValue);
   };
 
-  // Sensitive search. Only start searching if there's been no input for 300 ms
-  let timeoutId;
+  // Wait for a short pause before searching.
   document.getElementById("bibsearch").addEventListener("input", function () {
     clearTimeout(timeoutId); // Clear the previous timeout
-    const searchTerm = this.value.toLowerCase();
-    timeoutId = setTimeout(filterItems(searchTerm), 300);
+    timeoutId = setTimeout(() => filterItems(this.value), 180);
   });
 
   window.addEventListener("hashchange", updateInputField); // Update the filter when the hash changes

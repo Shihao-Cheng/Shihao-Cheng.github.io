@@ -79,7 +79,7 @@ ninja.data = [
     {%- endfor -%}
   {%- endif -%}
   {%- for collection in site.collections -%}
-    {%- if collection.label != 'posts' -%}
+    {%- if collection.label == 'projects' or collection.label == 'news' -%}
       {%- for item in collection.docs -%}
         {
           {%- if item.inline -%}
@@ -91,11 +91,13 @@ ninja.data = [
           title: '{{ title | escape | emojify | truncatewords: 13 }}',
           description: "{{ item.description | strip_html | strip_newlines | escape | strip }}",
           section: "{{ collection.label | capitalize }}",
-          {%- unless item.inline -%}
-            handler: () => {
+          handler: () => {
+            {%- if item.inline -%}
+              window.location.href = "{{ '/news/' | relative_url }}";
+            {%- else -%}
               window.location.href = "{{ item.url | relative_url }}";
-            },
-          {%- endunless -%}
+            {%- endif -%}
+          },
         },
       {%- endfor -%}
     {%- endif -%}

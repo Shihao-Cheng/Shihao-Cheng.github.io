@@ -40,21 +40,23 @@ cv:
         studyType: B.S.
         start_date: 2020-09
         end_date: 2024-06
-        score: "92.3 / 100"
+        score: "92.1 / 100"
         highlights:
-          - "Class Rank: 1 / 29."
-          - "National Scholarship 2023 (¥8,000 RMB, Top 1%)."
+          - "Ranked 1st out of 29 in my program."
+          - "National Scholarship 2023 (RMB 8,000, Top 1%)."
           - "Provincial Outstanding Graduate, 2024 (Top 1%)."
 
     Experience:
       - company: JD.com
         position: Research Intern, Project Tech Genius Team (TGT)
+        location: Beijing, China
         start_date: 2026-09
         end_date: Present
         url: https://www.jd.com/
         highlights:
-          - Exploring highly controllable, real-time interactive avatars for JD digital-human livestreaming and the JoyAI app.
-          - Targeting reference-conditioned streaming generation with online control of appearance, motion, and scenes.
+          - Develop real-time motion controls for interactive avatars deployed on JD Live and JoyAI.
+          - Use visual references to keep the host’s appearance and motion consistent as the host responds to viewers and switches products.
+          - Use entity state memory to track each product and the hand holding it, even when the item leaves the frame.
 
       - company: Tencent Hunyuan
         position: Research Intern
@@ -68,9 +70,14 @@ cv:
 
     Awards:
       - title: National Scholarship
+        date: 2026
+        awarder: Ministry of Education of the People's Republic of China
+        summary: "RMB 20,000. Top 1% of master’s students."
+
+      - title: National Scholarship
         date: 2023
         awarder: Ministry of Education of the People's Republic of China
-        summary: "¥8,000 RMB. Top 1%."
+        summary: "RMB 8,000. Top 1%."
 
       - title: Provincial Outstanding Graduate
         date: 2024
@@ -87,10 +94,10 @@ cv:
 
       - title: "InteractiveAvatar: Real-Time Streaming Video Generation for Consistent and Intent-Aware Avatars"
         authors:
-          - Shihao Cheng
+          - Shihao Cheng (Co-Author)
         publisher: ECCV 2026
         releaseDate: 2026
-        summary: "Resolved understanding interaction and long-term semantic drift in infinite-length video generation."
+        summary: "Used visual memory to keep streaming avatars consistent as they respond to new instructions."
 
       - title: "GeoMMBench and GeoMMAgent: Toward Expert-Level Multimodal Intelligence in Geoscience and Remote Sensing"
         authors:
@@ -102,9 +109,10 @@ cv:
       - title: "OwlSight: A Robust Illumination Adaptation Framework for Dark Video Human Action Recognition"
         authors:
           - Shihao Cheng (First Author)
-        publisher: IEEE T-CSVT, 2025 (IF 11.1)
-        releaseDate: 2025
-        summary: "Resolved inefficient brightness utilization in joint low-light enhancement and action recognition."
+        url: /owlsight/
+        publisher: IEEE T-CSVT, 2026 (2025 JIF 10.8)
+        releaseDate: 2026
+        summary: "Trained a model to adjust brightness and recognize human actions jointly in low-light video."
 
     Skills:
       - name: Research

@@ -3,17 +3,20 @@ $(document).ready(function () {
   $("a.abstract").click(function () {
     $(this).parent().parent().find(".abstract.hidden").toggleClass("open");
     $(this).parent().parent().find(".award.hidden.open").toggleClass("open");
-    $(this).parent().parent().find(".bibtex.hidden.open").toggleClass("open");
+    $(this).siblings("button.bibtex").attr("aria-expanded", "false");
+    $(this).parent().parent().find(".bibtex.hidden.open").removeClass("open");
   });
   $("a.award").click(function () {
     $(this).parent().parent().find(".abstract.hidden.open").toggleClass("open");
     $(this).parent().parent().find(".award.hidden").toggleClass("open");
-    $(this).parent().parent().find(".bibtex.hidden.open").toggleClass("open");
+    $(this).siblings("button.bibtex").attr("aria-expanded", "false");
+    $(this).parent().parent().find(".bibtex.hidden.open").removeClass("open");
   });
-  $("a.bibtex").click(function () {
+  $("button.bibtex").click(function () {
     $(this).parent().parent().find(".abstract.hidden.open").toggleClass("open");
     $(this).parent().parent().find(".award.hidden.open").toggleClass("open");
-    $(this).parent().parent().find(".bibtex.hidden").toggleClass("open");
+    const citation = document.getElementById(this.getAttribute("aria-controls"));
+    this.setAttribute("aria-expanded", citation.classList.toggle("open"));
   });
   $("a").removeClass("waves-effect waves-light");
 

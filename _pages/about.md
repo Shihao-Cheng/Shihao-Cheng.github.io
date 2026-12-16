@@ -33,14 +33,14 @@ latest_posts:
 
 <p class="hero-affiliation">M.S. student in Communication and Information Systems, Wuhan University</p>
 
-I study **multimodal generation and agentic systems**. I work on synchronizing speech, sound and motion, and on keeping an avatar’s appearance consistent as it responds to new instructions in real time.
+I study **multimodal generation and agentic systems**. My research focuses on synchronizing speech, sound effects, and motion, and on keeping avatars visually consistent as they respond to instructions in real time.
 
-As a research intern at [JD.com](https://www.jd.com/), I work on interactive avatars for [JD Live and JoyAI](/projects/#jd-live). Previously, I worked on streaming audio-video generation at [Tencent Hunyuan](https://hunyuan.tencent.com/). My work has appeared at **CVPR 2026 (Highlight)** and **ECCV 2026**, and in **IEEE T-CSVT**.
+As a research intern at [JD.com](https://www.jd.com/), I develop interactive avatars for [JD Live and JoyAI](/projects/#jd-live). I previously worked on streaming audio and video generation at [Tencent Hunyuan](https://hunyuan.tencent.com/). My papers have appeared at **CVPR 2026 (Highlight)** and **ECCV 2026**, and in **IEEE T-CSVT**.
 
-I am advised by Prof. [Zhigang Tu](http://tuzhigang.cn) at [Wuhan University](https://www.whu.edu.cn/) and expect to graduate in June 2027. I received my B.S. from [Harbin Institute of Technology](https://www.hit.edu.cn/) in 2024.
+I study under Prof. [Zhigang Tu](http://tuzhigang.cn) at [Wuhan University](https://www.whu.edu.cn/) and expect to graduate in June 2027. I received my B.S. from [Harbin Institute of Technology](https://www.hit.edu.cn/) in 2024.
 
 <div class="hero-actions">
-  <a class="hero-btn hero-btn-primary" href="/assets/pdf/Shihao_Cheng_CV.pdf" target="_blank" rel="noopener">
+  <a class="hero-btn hero-btn-primary" href="{{ '/assets/pdf/Shihao_Cheng_CV.pdf' | relative_url | bust_file_cache }}" target="_blank" rel="noopener">
     <i class="fa-solid fa-file-lines"></i> CV
   </a>
   <a class="hero-btn" href="https://scholar.google.com/citations?user=1DqpYF0AAAAJ" target="_blank" rel="noopener">

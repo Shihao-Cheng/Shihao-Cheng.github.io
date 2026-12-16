@@ -27,7 +27,7 @@
       {% endif %}
       {% if entry.preview %}
         {% if entry.preview contains '://' %}
-          <img class="preview z-depth-1 rounded" src="{{ entry.preview }}">
+          <img class="preview z-depth-1 rounded" src="{{ entry.preview }}" alt="{{ entry.title | escape }}">
         {% else %}
           {% assign entry_path = entry.preview | prepend: '/assets/img/publication_preview/' %}
           {%
@@ -38,7 +38,7 @@
             class="preview z-depth-1 rounded"
             zoomable=true
             avoid_scaling=true
-            alt=entry.preview
+            alt=entry.title
           %}
         {% endif %}
       {% endif %}
@@ -46,13 +46,13 @@
   {% endif %}
 
   <!-- Entry bib key -->
-  <div id="{{ entry.key }}" class="{% if site.enable_publication_thumbnails %}col-sm-8{% else %}col-sm-10{% endif %}">
+  <div id="{{ entry.key }}" class="{% if site.enable_publication_thumbnails %}col-sm-10{% else %}col-sm-12{% endif %}">
     <!-- Title -->
     <div class="title">
       {%- if entry.title_url -%}
         <a href="{{ entry.title_url }}">{{ entry.title }}</a>
       {%- elsif entry.arxiv -%}
-        <a href="http://arxiv.org/abs/{{ entry.arxiv }}">{{ entry.title }}</a>
+        <a href="https://arxiv.org/abs/{{ entry.arxiv }}">{{ entry.title }}</a>
       {%- elsif entry.html -%}
         <a href="{{ entry.html }}">{{ entry.title }}</a>
       {%- else -%}
@@ -197,7 +197,8 @@
     {% capture periodical %}{{ entrytype }}{% if entrytype_text != "" and entryyear != "" %}, {% endif %}{{ entryyear }}{% endcapture %}
     {% if entrytype_text != '' %}
       <div class="periodical">
-        {{ periodical | strip }}
+        {{ periodical | strip -}}
+        {%- if entry.jif %} · {{ entry.jif }}{% endif %}
       </div>
     {% endif %}
     <div class="periodical">
@@ -215,7 +216,7 @@
         <a href="https://doi.org/{{ entry.doi }}" class="btn btn-sm z-depth-0" role="button">DOI</a>
       {% endif %}
       {% if entry.arxiv %}
-        <a href="http://arxiv.org/abs/{{ entry.arxiv }}" class="btn btn-sm z-depth-0" role="button">Paper</a>
+        <a href="https://arxiv.org/abs/{{ entry.arxiv }}" class="btn btn-sm z-depth-0" role="button">Paper</a>
       {% endif %}
       {% if entry.hal %}
         <a href="https://hal.science/{{ entry.hal }}" class="btn btn-sm z-depth-0" role="button">HAL</a>
@@ -228,10 +229,10 @@
         {% endif %}
       {% endif %}
       {% if entry.bibtex_show %}
-        <a class="bibtex btn btn-sm z-depth-0" role="button">Bib</a>
+        <button type="button" class="bibtex btn btn-sm z-depth-0" aria-expanded="false" aria-controls="bib-{{ entry.key }}">Bib</button>
       {% endif %}
       {% if entry.project_page %}
-        <a href="{{ entry.project_page }}" class="btn btn-sm z-depth-0" role="button">Project Page</a>
+        <a href="{{ entry.project_page | relative_url }}" class="btn btn-sm z-depth-0" role="button">Project Page</a>
       {% endif %}
       {% if entry.pdf %}
         {% if entry.pdf contains '://' %}
@@ -411,7 +412,7 @@
 
     {% if entry.bibtex_show %}
       <!-- Hidden bibtex block -->
-      <div class="bibtex hidden">
+      <div id="bib-{{ entry.key }}" class="bibtex hidden">
         {% highlight bibtex %}
         {{- entry.bibtex | hideCustomBibtex -}}
       {% endhighlight %}

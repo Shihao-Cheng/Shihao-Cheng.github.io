@@ -471,7 +471,7 @@ ul.task-list input[type="checkbox"] {
   }
 
   // Link buttons → pill outline style
-  .links a.btn {
+  .links .btn {
     border: 1px solid var(--global-divider-color, #d0d0d0);
     border-radius: 999px;
     padding: 0.18rem 0.85rem;
@@ -601,9 +601,9 @@ ul.task-list input[type="checkbox"] {
 
 // Hero action button row
 .hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(0.6rem, 1.25vw, 0.9rem);
   padding-bottom: 0.2rem;
   margin: 1rem 0 0;
   align-items: center;
@@ -611,12 +611,13 @@ ul.task-list input[type="checkbox"] {
 
 .hero-btn {
   display: inline-flex;
+  justify-content: center;
   align-items: center;
   gap: 0.45em;
   white-space: nowrap;
-  min-height: 32px;
+  min-height: 34px;
   line-height: 1;
-  padding: 0 0.7rem;
+  padding: 0 0.35rem;
   border-radius: 999px;
   border: 1px solid var(--global-divider-color, #d0d0d0);
   background: transparent;
@@ -770,10 +771,10 @@ html[data-theme="dark"] .exp-row .exp-meta {
 // Kebii-style theme override — replace pink accents with blue/orange
 // (https://kebii.github.io/, link #1772d0, hover #f09228, highlight #ffffd0)
 // =============================================================
-$kebii-link: #1772d0;
+$kebii-link: var(--global-theme-color);
 $kebii-hover: #f09228;
 $kebii-highlight: #ffffd0;
-$kebii-text: #222;
+$kebii-text: var(--global-text-color);
 
 // Global links
 .post,
@@ -815,7 +816,7 @@ $kebii-text: #222;
 }
 
 .hero-btn-primary {
-  background: $kebii-link !important;
+  background: #176fc5 !important;
   border-color: $kebii-link !important;
 
   &:hover {
@@ -861,14 +862,23 @@ $kebii-text: #222;
     font-weight: 700;
   }
 
-  .links a.btn {
+  .links .btn {
     border-color: $kebii-link !important;
     color: $kebii-link !important;
     background: transparent !important;
 
+    &:focus-visible {
+      outline: 2px solid var(--global-theme-color);
+      outline-offset: 2px;
+    }
+
     // Yellow star for the GitHub-stars badge
     .fa-star {
       color: #f5b400;
+    }
+
+    .repo-stars-count {
+      color: inherit;
     }
 
     // Compact pill for the star-count badge
@@ -881,7 +891,7 @@ $kebii-text: #222;
     &:hover {
       border-color: $kebii-link !important;
       color: #fff !important;
-      background: $kebii-link !important;
+      background: #176fc5 !important;
 
       .fa-star {
         color: #ffd54a;
@@ -993,7 +1003,7 @@ $kebii-text: #222;
   margin: 0.1rem 0 0.5rem;
   padding: 0.15rem 0.55rem;
   background: rgba(23, 114, 208, 0.12);
-  color: #1772d0;
+  color: var(--global-theme-color);
   border-radius: 4px;
   font-family: monospace;
   font-size: 0.72rem;
@@ -1085,13 +1095,28 @@ html[data-theme="dark"] .page-footer-note {
   }
 
   .hero-actions {
-    gap: 0.5rem 0.4rem;
+    gap: clamp(0.23rem, 1.4vw, 0.6rem);
   }
 
   .hero-btn {
     min-height: 36px;
-    padding: 0 0.6rem;
+    padding-inline: 0.15rem;
     font-size: 0.8rem;
+  }
+
+  .exp-row .exp-logo {
+    flex-basis: 46px !important;
+    width: 46px !important;
+    height: 46px !important;
+  }
+
+  .exp-row {
+    gap: 0.65rem;
+  }
+
+  .exp-row:hover,
+  .awards-list li:hover {
+    transform: none;
   }
 
   .post-title {
@@ -1119,7 +1144,11 @@ html[data-theme="dark"] .page-footer-note {
       }
     }
 
-    ol.bibliography li .links a.btn {
+    .col.col-sm-2.abbr figure {
+      max-width: 13rem;
+    }
+
+    ol.bibliography li .links .btn {
       min-height: 36px;
       padding: 0.45rem 0.75rem;
     }
@@ -1140,18 +1169,11 @@ html[data-theme="dark"] .about-intro {
 }
 
 @media (max-width: 479px) {
-  .hero-actions {
-    gap: 0.32rem;
+  .hero-btn {
+    font-size: clamp(0.75rem, 3.5vw, 0.84rem);
 
-    .hero-btn {
-      flex: 1 0 auto;
-      justify-content: center;
-      font-size: clamp(0.76rem, 3.5vw, 0.84rem);
-      padding-inline: 0.27rem;
-
-      i {
-        display: none;
-      }
+    i {
+      display: none;
     }
   }
 }

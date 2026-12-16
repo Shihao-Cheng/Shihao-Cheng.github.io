@@ -7,7 +7,7 @@ importance: 5
 category: system
 ---
 
-As a Research Intern at **Tencent Hunyuan**, I work on **agentic video world modeling** that synergizes reasoning and generation:
+As a research intern at **Tencent Hunyuan**, I worked on **agentic video world models** that combine reasoning with video generation.
 
 - **Streaming audio-visual generation** with semantic and temporal alignment.
 - **Hierarchical World State Memory** for long-horizon consistency.
