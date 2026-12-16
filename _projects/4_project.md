@@ -6,39 +6,94 @@ description: OwlSight learns to adjust brightness and recognize human actions in
 img: assets/img/publication_preview/owlsight.png
 importance: 4
 category: research
+examples:
+  - id: drink
+    label: Drinking
+    scene: A man lifts a can to his mouth
+    observation: As the can reaches the man’s mouth, OwlSight highlights the area around his hand and face. The DTCM response is more scattered.
+  - id: pick
+    label: Picking up
+    scene: A man reaches up toward a shelf
+    observation: The outstretched arm is hard to see against the shelf. OwlSight highlights the reach, while DTCM also responds to the surrounding room.
+  - id: stand
+    label: Standing up
+    scene: A seated person leans forward and stands up
+    observation: As the person rises, OwlSight highlights the head and upper body. DTCM also highlights parts of the stationary background.
 ---
 
 <article class="owl-paper">
   <header>
     <p class="owl-venue">IEEE T-CSVT · April 2026 · 2025 JIF 10.8</p>
     <h1>OwlSight <span>A Robust Illumination Adaptation Framework for Dark Video Human Action Recognition</span></h1>
-    <p class="owl-byline"><a href="{{ '/' | relative_url }}">Shihao Cheng</a>, Jinlu Zhang, Yue Liu, Aoran Xiao, and Zhigang Tu</p>
+    <p class="owl-byline"><a href="{{ '/' | relative_url }}">Shihao Cheng</a>, <span>Jinlu Zhang</span>, <span>Yue Liu</span>, <span>Aoran Xiao</span>, and <span>Zhigang Tu</span></p>
     <div class="owl-links">
       <a class="hero-btn hero-btn-primary" href="https://ieeexplore.ieee.org/document/11250624"><i class="fa-solid fa-file-lines" aria-hidden="true"></i> Paper</a>
+      <a class="hero-btn" href="https://arxiv.org/abs/2503.23266"><i class="fa-regular fa-file-pdf" aria-hidden="true"></i> Preprint</a>
       <a class="hero-btn" href="#citation"><i class="fa-solid fa-quote-left" aria-hidden="true"></i> BibTeX</a>
-      <span class="owl-status">Dark-101 dataset in preparation</span>
     </div>
   </header>
   <section>
-    <h2>Recognizing motion in low light</h2>
-    <p>A person’s movements can be hard to see in a dimly lit scene. OwlSight learns to adjust brightness and recognize actions together, so the classifier can use lighting cues throughout the video.</p>
+    <h2>How do you recognize an action in the dark?</h2>
+    <p>Brightening each frame separately can make a dim room flicker, masking the small movement of a hand lifting a drink. OwlSight learns to adjust brightness and recognize actions together.</p>
+    <fieldset class="owl-examples">
+      <legend class="sr-only">Choose an action from ARID1.5</legend>
+      {% for example in page.examples %}
+      <input class="sr-only" type="radio" name="owl-action" id="owl-{{ example.id }}" aria-controls="example-{{ example.id }}"{% if forloop.first %} checked{% endif %} />
+      <label for="owl-{{ example.id }}">{{ example.label }}</label>
+      {% endfor %}
+      {% for example in page.examples %}
+      {% assign image = '/assets/img/projects/owlsight/' | append: example.id | relative_url %}
+      <figure id="example-{{ example.id }}" class="owl-example" aria-label="{{ example.scene }}">
+        <div class="owl-strip">
+          <div class="owl-frames">
+            {% for frame in (1..3) %}
+            <img src="{{ image }}-{{ frame }}.jpg" width="224" height="224" alt="{{ example.scene }}, frame {{ frame }} of 3" />
+            {% endfor %}
+            <span>Video frames</span>
+          </div>
+          <div class="owl-maps">
+            <img src="{{ image }}-dtcm.jpg" width="224" height="224" alt="DTCM heatmap for {{ example.label | downcase }}" />
+            <img src="{{ image }}-ours.jpg" width="224" height="224" alt="OwlSight heatmap for {{ example.label | downcase }}" />
+            <span>DTCM</span><strong>OwlSight</strong>
+          </div>
+        </div>
+        <figcaption>{{ example.observation }}</figcaption>
+      </figure>
+      {% endfor %}
+    </fieldset>
+    <p class="owl-source">Warmer colors in each Grad-CAM map show which regions contributed most to the prediction. <a href="https://arxiv.org/pdf/2503.23266#page=13">ARID1.5 · Fig. 8</a></p>
+  </section>
+  <section>
+    <h2>Separating motion from flicker</h2>
+    <p>The wall behind the crouching person stays still, yet it lights up in the top row of difference maps. By comparing frame-to-frame color changes before and after enhancement, we reduce this flicker. In the bottom row, the person’s outline is easier to distinguish.</p>
+    <figure>
+      {% assign temporal = '/assets/img/projects/owlsight/temporal-constraint.jpg' | relative_url %}
+      <a href="{{ temporal }}" target="_blank" rel="noopener" aria-label="Open the frame difference comparison at full size">
+        <img src="{{ temporal }}" width="2170" height="483" loading="lazy" alt="Three pairs of video frames and frame differences. The wall appears bright in the top difference maps. In the bottom maps the moving person stands out more clearly." />
+      </a>
+      <figcaption>Each frame is paired with its difference map, <strong>without</strong> the temporal constraint above and <strong>with</strong> it below. <a href="https://arxiv.org/pdf/2503.23266#page=8">Fig. 5</a></figcaption>
+    </figure>
+    <h3>How OwlSight uses light</h3>
+    <p>The <strong>time-consistency module</strong> captures motion across frames. The <strong>luminance adaptation module</strong> then adjusts brightness based on the distribution of light in the clip. The <strong>reflect augmentation module</strong> feeds these lighting cues into the action classifier at multiple stages.</p>
     <figure>
       <a href="{{ '/assets/img/publication_preview/owlsight.png' | relative_url }}" target="_blank" rel="noopener" aria-label="Open the full-resolution OwlSight architecture diagram in a new tab">
-        <img src="{{ '/assets/img/publication_preview/owlsight.png' | relative_url }}" width="1486" height="808" alt="Dark frames pass through the time-consistency and luminance adaptation modules. The reflect augmentation module uses the enhanced video to classify the action." />
+        <img src="{{ '/assets/img/publication_preview/owlsight.png' | relative_url }}" width="1486" height="808" loading="lazy" alt="Dark frames pass through the time-consistency and luminance adaptation modules. The reflect augmentation module uses the enhanced video to classify the action." />
       </a>
       <figcaption>OwlSight architecture · <a href="{{ '/assets/img/publication_preview/owlsight.png' | relative_url }}">View full size</a></figcaption>
     </figure>
-    <p>The <strong>time-consistency module</strong> tracks changes across frames. The <strong>luminance adaptation module</strong> adjusts brightness to match the lighting in each clip. The <strong>reflect augmentation module</strong> passes lighting cues to the action classifier at several stages.</p>
   </section>
   <section>
-    <h2>Recognition accuracy</h2>
-    <p>Top-1 accuracy measures how often the model’s first prediction matches the action in the video. The journal paper reports results on four benchmarks, including Dark-101, our dataset of 101 action categories.</p>
-    <dl class="owl-results">
+    <h2>Action recognition results</h2>
+    <p>On ARID1.5, OwlSight achieved <strong>94.85% top-1 accuracy</strong>, a gain of <strong>5.36 percentage points</strong> over Dark-DSAR (89.49%), the strongest baseline in <a href="https://arxiv.org/pdf/2503.23266#page=7">Table 2</a>.</p>
+    <dl class="owl-results" aria-label="Top-1 accuracy by dataset">
       <div><dt>ARID</dt><dd>99.27%</dd></div>
       <div><dt>ARID1.5</dt><dd>94.85%</dd></div>
       <div><dt>Dark-48</dt><dd>48.24%</dd></div>
       <div><dt>Dark-101</dt><dd>53.85%</dd></div>
     </dl>
+    <p class="owl-source">Top-1 accuracy across four benchmarks, as reported in the <a href="https://doi.org/10.1109/TCSVT.2025.3632359">journal paper</a>.</p>
+    <h3>Dark-101</h3>
+    <p>We collected 21,030 low-light videos covering 101 actions to test recognition across a wider range of activities. <span class="owl-status">Dark-101 dataset in preparation.</span></p>
   </section>
   <section>
     <h2 id="citation">BibTeX</h2>

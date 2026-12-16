@@ -35,7 +35,7 @@ latest_posts:
 
 I study **multimodal generation and agentic systems**. My research focuses on synchronizing speech, sound effects, and motion, and on keeping avatars visually consistent as they respond to instructions in real time.
 
-As a research intern at [JD.com](https://www.jd.com/), I develop interactive avatars for [JD Live and JoyAI](/projects/#jd-live). I previously worked on streaming audio and video generation at [Tencent Hunyuan](https://hunyuan.tencent.com/). My papers have appeared at **CVPR 2026 (Highlight)** and **ECCV 2026**, and in **IEEE T-CSVT**.
+As a research intern at [JD.com](https://www.jd.com/), I develop [interactive avatars](/projects/#jd-live) for [JD Live](https://zhibo.jd.com/) and [JoyAI](https://joyai.com/). I previously worked on streaming audio and video generation at [Tencent Hunyuan](https://hunyuan.tencent.com/). My papers have appeared at **CVPR 2026 (Highlight)** and **ECCV 2026**, and in **IEEE T-CSVT**.
 
 I study under Prof. [Zhigang Tu](http://tuzhigang.cn) at [Wuhan University](https://www.whu.edu.cn/) and expect to graduate in June 2027. I received my B.S. from [Harbin Institute of Technology](https://www.hit.edu.cn/) in 2024.
 

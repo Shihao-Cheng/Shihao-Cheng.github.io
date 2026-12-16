@@ -145,11 +145,21 @@ html[data-theme="dark"] .project-entry {
   }
 }
 
+// Keep the footer below the full-width figures on the paper page.
+body:has(.owl-paper) {
+  padding-bottom: 0;
+
+  footer.fixed-bottom {
+    position: static;
+    margin-top: 2rem;
+  }
+}
+
 // OwlSight research project
 .owl-paper {
-  max-width: 50rem;
+  max-width: 53rem;
   margin: 0 auto;
-  line-height: 1.65;
+  line-height: 1.6;
   overflow-wrap: anywhere;
 
   header {
@@ -183,6 +193,11 @@ html[data-theme="dark"] .project-entry {
   .owl-byline {
     text-wrap: balance;
 
+    a,
+    span {
+      white-space: nowrap;
+    }
+
     a {
       font-weight: 600;
     }
@@ -202,21 +217,28 @@ html[data-theme="dark"] .project-entry {
     }
   }
 
-  .owl-status,
+  .owl-source,
   figcaption {
     font-size: 0.88rem;
-    text-align: center;
   }
 
   .owl-status {
-    opacity: 0.8;
-    border-left: 1px solid var(--global-divider-color);
-    padding-left: 1rem;
-    margin-left: 0.25rem;
+    font-weight: 600;
   }
 
   section {
-    margin: 1.8rem 0 0;
+    margin: 1.75rem 0 0;
+
+    & + section {
+      padding-top: 1.7rem;
+      border-top: 1px solid var(--global-divider-color);
+    }
+  }
+
+  h3 {
+    font-size: 1.18rem;
+    font-weight: 600;
+    margin-top: 1.5rem;
   }
 
   h2 {
@@ -240,7 +262,102 @@ html[data-theme="dark"] .project-entry {
   }
 
   figcaption {
+    text-align: center;
     margin-top: 0.45rem;
+  }
+
+  .owl-examples {
+    padding: 0;
+    margin: 0;
+    border: 0;
+    min-width: 0;
+    text-align: center;
+    font-size: 0;
+
+    label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      width: min(33.33%, 9rem);
+      font-size: 0.94rem;
+      font-weight: 500;
+      cursor: pointer;
+      margin: 0;
+      border-bottom: 2px solid var(--global-divider-color);
+    }
+
+    label:hover,
+    input:checked + label {
+      color: var(--global-theme-color);
+      border-color: currentColor;
+    }
+
+    input:focus-visible + label {
+      outline: 2px solid var(--global-theme-color);
+      outline-offset: 2px;
+    }
+  }
+
+  .owl-example {
+    display: none;
+    margin: 1.1rem 0 0.3rem;
+    font-size: 1rem;
+
+    img {
+      min-width: 0;
+      padding: 0;
+      cursor: auto;
+      background: transparent;
+    }
+
+    figcaption {
+      font-size: 1rem;
+      margin-top: 0.75rem;
+      text-align: left;
+    }
+  }
+
+  @each $action in drink, pick, stand {
+    #owl-#{$action}:checked ~ #example-#{$action} {
+      display: block;
+    }
+  }
+
+  .owl-strip,
+  .owl-frames,
+  .owl-maps {
+    display: grid;
+    gap: 0.38rem;
+    font-size: 0.88rem;
+    font-weight: 500;
+    text-align: center;
+  }
+
+  .owl-strip {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 1.1rem;
+  }
+
+  .owl-frames {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    span {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .owl-maps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    strong {
+      color: var(--global-theme-color);
+    }
+  }
+
+  .owl-source {
+    margin: 0;
+    line-height: 1.5;
   }
 
   .owl-results {
@@ -282,11 +399,27 @@ html[data-theme="dark"] .project-entry {
   }
 
   @media (max-width: 575px) {
-    .owl-status {
-      flex-basis: 100%;
-      margin: 0;
-      padding: 0;
-      border: 0;
+    .owl-links {
+      gap: 0.45rem;
+
+      a {
+        padding-inline: 0.85rem;
+        min-height: 42px;
+      }
+    }
+
+    .owl-examples label {
+      font-size: 0.86rem;
+    }
+
+    .owl-strip {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.65rem;
+    }
+
+    .owl-maps {
+      width: 76%;
+      margin: auto;
     }
 
     .owl-results {

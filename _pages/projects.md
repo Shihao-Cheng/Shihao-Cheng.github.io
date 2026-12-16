@@ -11,7 +11,7 @@ nav_order: 3
   <div>
     <div class="project-org">JD.com <time datetime="2026">2026</time></div>
     <h2>Real-time avatars for JD Live and JoyAI</h2>
-    <p>Our team deployed interactive virtual hosts on JD Live and <a href="https://joyai.com/">JoyAI</a>. They respond to viewers and switch products in real time while maintaining a consistent appearance and smooth motion.</p>
+    <p>Our team deployed interactive virtual hosts on <a href="https://zhibo.jd.com/">JD Live</a> and <a href="https://joyai.com/">JoyAI</a>. They respond to viewers and switch products in real time while maintaining a consistent appearance and smooth motion.</p>
     <p><strong>Entity state memory.</strong> Hosts remember which product they are holding and in which hand, even when the item moves out of view.</p>
   </div>
   <figure>
