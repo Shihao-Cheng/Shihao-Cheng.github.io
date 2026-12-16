@@ -1,19 +1,27 @@
 <div class="news">
-  {% if site.news != blank %}
-    {% assign news_size = site.news | size %}
+  {% if site.news.size > 0 %}
+    {% assign news = site.news | reverse %}
+    {% assign news_limit = news.size %}
+    {% assign visible_rows = 0 %}
+    {% if include.limit and page.announcements.limit %}
+      {% if page.announcements.scrollable %}
+        {% if news.size > page.announcements.limit %}
+          {% assign visible_rows = page.announcements.limit %}
+        {% endif %}
+      {% else %}
+        {% assign news_limit = page.announcements.limit %}
+      {% endif %}
+    {% endif %}
     <div
       class="table-responsive"
-      {% if include.limit and page.announcements.scrollable and news_size > 3 %}
-        style="max-height: 60vw"
+      {% if visible_rows > 0 %}
+        data-news-rows="{{ visible_rows }}"
+        role="region"
+        aria-label="News, scroll for older updates"
+        tabindex="0"
       {% endif %}
     >
       <table class="table table-sm table-borderless">
-        {% assign news = site.news | reverse %}
-        {% if include.limit and page.announcements.limit %}
-          {% assign news_limit = page.announcements.limit %}
-        {% else %}
-          {% assign news_limit = news_size %}
-        {% endif %}
         {% for item in news limit: news_limit %}
           <tr>
             <th scope="row" style="width: 1%; white-space: nowrap">
@@ -30,6 +38,31 @@
         {% endfor %}
       </table>
     </div>
+    {% if visible_rows > 0 %}
+      <script>
+        (function () {
+          const viewport = document.currentScript.previousElementSibling;
+          const rows = viewport.querySelector('table').rows;
+          const visible = Array.from(rows).slice(0, Number(viewport.dataset.newsRows));
+
+          // Include wrapped lines, and keep the measurement independent of the scroll position.
+          function fitNews() {
+            const top = visible[0].getBoundingClientRect().top;
+            const bottom = visible[visible.length - 1].getBoundingClientRect().bottom;
+            viewport.style.setProperty('--news-height', bottom - top + 'px');
+          }
+
+          fitNews();
+          if ('ResizeObserver' in window) {
+            const observer = new ResizeObserver(fitNews);
+            visible.forEach((row) => observer.observe(row));
+          } else {
+            window.addEventListener('resize', fitNews);
+            window.addEventListener('load', fitNews);
+          }
+        })();
+      </script>
+    {% endif %}
   {% else %}
     <p>No news so far...</p>
   {% endif %}

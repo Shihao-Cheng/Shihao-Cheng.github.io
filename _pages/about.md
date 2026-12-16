@@ -27,8 +27,8 @@ social: false # custom action row below replaces default social icons
 
 announcements:
   enabled: true # includes a list of news items
-  scrollable: true # adds a vertical scroll bar if there are more than 3 news items
-  limit: 5 # leave blank to include all the news in the `_news` folder
+  scrollable: true # keep older news accessible by scrolling
+  limit: 5 # number of news items visible before scrolling
 
 latest_posts:
   enabled: false

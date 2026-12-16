@@ -262,6 +262,36 @@ ul.task-list input[type="checkbox"] {
 
 // News — pink pill date + highlighted paper names
 .news {
+  [data-news-rows] {
+    max-height: var(--news-height, 15rem);
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    margin-bottom: 1rem;
+
+    table {
+      margin-bottom: 0;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--global-theme-color);
+      outline-offset: 2px;
+    }
+
+    &::-webkit-scrollbar {
+      width: 7px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: rgba(23, 114, 208, 0.45);
+      border-radius: 1rem;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: rgba(23, 114, 208, 0.08);
+      border-radius: 1rem;
+    }
+  }
+
   th,
   td {
     padding-top: 0.18rem;
