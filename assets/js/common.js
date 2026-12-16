@@ -61,45 +61,62 @@ $(document).ready(function () {
     trigger: "hover",
   });
 
-  // fetch live GitHub star counts for publication "code" badges
-  const STAR_CACHE_TTL = 6 * 60 * 60 * 1000; // 6 hours
-  document.querySelectorAll(".repo-stars[data-repo]").forEach(function (el) {
-    const repo = el.getAttribute("data-repo");
+  // GitHub's anonymous API quota is shared by visitors on the same network.
+  const getStarCount = async (repo) => {
+    const sources = [
+      ["https://api.github.com/repos/" + repo, (data) => data.stargazers_count],
+      ["https://img.shields.io/github/stars/" + repo + ".json", (data) => data.message],
+    ];
+    for (const [url, getCount] of sources) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 4000);
+      try {
+        const response = await fetch(url, { cache: "no-cache", signal: controller.signal, referrerPolicy: "no-referrer" });
+        if (!response.ok) continue;
+        const count = getCount(await response.json());
+        if (/^\d+$/.test(String(count))) return Number(count);
+      } catch {
+        // Try the next source on a timeout, network error or invalid response.
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+    return null;
+  };
+
+  document.querySelectorAll(".repo-stars[data-repo]").forEach((el) => {
+    const repo = el.dataset.repo;
     const countEl = el.querySelector(".repo-stars-count");
     if (!repo || !countEl) return;
 
     const cacheKey = "gh-stars:" + repo;
-    let cached = null;
-    try {
-      cached = JSON.parse(localStorage.getItem(cacheKey));
-    } catch (e) {
-      cached = null;
-    }
-    if (cached && cached.ts && Date.now() - cached.ts < STAR_CACHE_TTL) {
-      countEl.textContent = cached.stars;
-      return;
-    }
+    const refresh = async () => {
+      if (document.hidden) return;
+      try {
+        const cached = JSON.parse(localStorage.getItem(cacheKey));
+        const age = Date.now() - cached?.ts;
+        if (age >= 0 && age < 60000 && Number.isSafeInteger(cached.stars) && cached.stars >= 0) {
+          countEl.textContent = cached.stars;
+          return;
+        }
+      } catch {
+        // Private browsing may disable storage.
+      }
+      const stars = await getStarCount(repo);
+      if (stars === null) {
+        countEl.textContent = "GitHub";
+        return;
+      }
+      countEl.textContent = stars;
+      try {
+        localStorage.setItem(cacheKey, JSON.stringify({ stars, ts: Date.now() }));
+      } catch {
+        // The fresh value is already visible.
+      }
+    };
 
-    fetch("https://api.github.com/repos/" + repo)
-      .then(function (response) {
-        return response.ok ? response.json() : null;
-      })
-      .then(function (data) {
-        if (data && typeof data.stargazers_count === "number") {
-          countEl.textContent = data.stargazers_count;
-          try {
-            localStorage.setItem(cacheKey, JSON.stringify({ stars: data.stargazers_count, ts: Date.now() }));
-          } catch (e) {
-            /* ignore storage errors */
-          }
-        } else if (cached && typeof cached.stars !== "undefined") {
-          countEl.textContent = cached.stars;
-        }
-      })
-      .catch(function () {
-        if (cached && typeof cached.stars !== "undefined") {
-          countEl.textContent = cached.stars;
-        }
-      });
+    refresh();
+    document.addEventListener("visibilitychange", refresh);
+    setInterval(refresh, 5 * 60 * 1000);
   });
 });

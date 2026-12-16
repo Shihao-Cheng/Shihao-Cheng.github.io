@@ -1,29 +1,21 @@
 import { highlightSearchTerm } from "./highlight-search-term.js";
 
 document.addEventListener("DOMContentLoaded", function () {
-  // actual bibsearch logic
-  const filterItems = (searchTerm) => {
-    searchTerm = searchTerm.trim().toLowerCase();
-    document.querySelectorAll(".bibliography, .unloaded").forEach((element) => element.classList.remove("unloaded"));
+  const input = document.getElementById("bibsearch");
+  if (!input) return;
+  // Author names may contain line breaks or span several inline elements.
+  const normalize = (text) => text.replace(/\s+/g, " ").trim().toLowerCase();
+  const selector = "ol.bibliography > li";
+  const papers = Array.from(document.querySelectorAll(selector), (element) => ({
+    element,
+    text: normalize(element.textContent),
+  }));
 
-    // highlight-search-term
-    if (CSS.highlights) {
-      const nonMatchingElements = highlightSearchTerm({ search: searchTerm, selector: ".bibliography > li" });
-      if (nonMatchingElements == null) {
-        return;
-      }
-      nonMatchingElements.forEach((element) => {
-        element.classList.add("unloaded");
-      });
-    } else {
-      // Simply add unloaded class to all non-matching items if Browser does not support CSS highlights
-      document.querySelectorAll(".bibliography > li").forEach((element, index) => {
-        const text = element.innerText.toLowerCase();
-        if (text.indexOf(searchTerm) == -1) {
-          element.classList.add("unloaded");
-        }
-      });
-    }
+  const filterItems = (value) => {
+    const searchTerm = normalize(value);
+    document.querySelectorAll(".bibliography.unloaded").forEach((element) => element.classList.remove("unloaded"));
+    papers.forEach(({ element, text }) => element.classList.toggle("unloaded", !text.includes(searchTerm)));
+    if (CSS.highlights) highlightSearchTerm({ search: searchTerm, selector });
 
     document.querySelectorAll("h2.bibliography").forEach(function (element) {
       let iterator = element.nextElementSibling; // get next sibling element after h2, which can be h3 or ol
@@ -55,12 +47,12 @@ document.addEventListener("DOMContentLoaded", function () {
   const updateInputField = () => {
     clearTimeout(timeoutId);
     const hashValue = decodeURIComponent(window.location.hash.substring(1)); // Remove the '#' character
-    document.getElementById("bibsearch").value = hashValue;
+    input.value = hashValue;
     filterItems(hashValue);
   };
 
   // Wait for a short pause before searching.
-  document.getElementById("bibsearch").addEventListener("input", function () {
+  input.addEventListener("input", function () {
     clearTimeout(timeoutId); // Clear the previous timeout
     timeoutId = setTimeout(() => filterItems(this.value), 180);
   });

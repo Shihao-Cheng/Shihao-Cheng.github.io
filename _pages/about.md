@@ -35,7 +35,7 @@ latest_posts:
 
 I study **multimodal generation and agentic systems**. With _Unison_, we synchronize speech, sound effects, and motion in generated videos. In _InteractiveAvatar_, we use visual memory to preserve a speaker’s appearance as the avatar responds to new instructions in real time.
 
-I am a research intern at [JD.com](https://www.jd.com/), where I develop [virtual hosts](/projects/#jd-live) for [JD Live](https://zhibo.jd.com/) and [JoyAI](https://joyai.com/). Previously, I worked on streaming audio-visual generation at [Tencent Hunyuan](/projects/#tencent-hunyuan). My publications include a **CVPR 2026 Highlight**, two **ECCV 2026** papers, and an article in **IEEE T-CSVT**.
+I am a research intern at [JD.com](https://www.jd.com/), where I develop [virtual hosts](/projects/#jd-live) for [JD Live](https://zhibo.jd.com/) and [JoyAI](https://joyai.com/). Previously, I worked on streaming audio-visual generation at [Tencent Hunyuan](https://hunyuan.tencent.com/). My publications include a **CVPR 2026 Highlight**, two **ECCV 2026** papers, and an article in **IEEE T-CSVT**.
 
 I am advised by Prof. [Zhigang Tu](http://tuzhigang.cn) at [Wuhan University](https://www.whu.edu.cn/) and expect to graduate in June 2027. I earned my B.S. from [Harbin Institute of Technology](https://www.hit.edu.cn/) in 2024.
 

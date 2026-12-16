@@ -1,5 +1,6 @@
 ---
 layout: page
+published: false
 title: Streaming audio-visual generation at Tencent Hunyuan
 description: Multi-reference generation with LTX-2.3 and real-time R2AV streaming.
 img: assets/img/publication_preview/hunyuan.png
