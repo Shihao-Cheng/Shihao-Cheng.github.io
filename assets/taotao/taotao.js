@@ -844,8 +844,8 @@
   function closeShelf() {
     shelf.removeAttribute("data-open");
   }
-  // The camera was fixed in the source video. Move the crop along that path,
-  // leaving the shelf anchored to the page. The extra height clears the tail.
+  // Each crop has [x progress, y progress]. Airborne segments also record
+  // the silhouette's center, measured from the crop top in launcher widths.
   const jumps = {
     up: [
       [0, 0],
@@ -866,46 +866,46 @@
       [0.22925, 0],
       [0.23913, 0],
       [0.25099, 0],
-      [0.26285, 0],
-      [0.27668, 0.01261],
-      [0.29051, 0.03784],
-      [0.30435, 0.06847],
-      [0.31621, 0.10631],
-      [0.33202, 0.14955],
-      [0.34387, 0.19279],
-      [0.35771, 0.23243],
-      [0.37154, 0.27748],
-      [0.3834, 0.31532],
-      [0.39723, 0.35856],
-      [0.40909, 0.4],
-      [0.42095, 0.43964],
-      [0.43281, 0.47568],
-      [0.44664, 0.51351],
-      [0.4585, 0.53874],
-      [0.47036, 0.56757],
-      [0.48221, 0.6018],
-      [0.49605, 0.63063],
-      [0.50988, 0.65405],
-      [0.52372, 0.67748],
-      [0.53557, 0.7009],
-      [0.55138, 0.72252],
-      [0.57115, 0.74955],
-      [0.58696, 0.77297],
-      [0.59881, 0.79279],
-      [0.61067, 0.81261],
-      [0.62451, 0.83243],
-      [0.63439, 0.85045],
-      [0.64427, 0.86847],
-      [0.65415, 0.88108],
-      [0.66403, 0.8973],
-      [0.67194, 0.91171],
-      [0.67984, 0.92432],
-      [0.68972, 0.93874],
-      [0.6996, 0.95135],
-      [0.70751, 0.96577],
-      [0.71344, 0.97658],
-      [0.72134, 0.98739],
-      [0.72925, 1],
+      [0.26285, 0, 0.757],
+      [0.27668, 0.01261, 0.717],
+      [0.29051, 0.03784, 0.706],
+      [0.30435, 0.06847, 0.693],
+      [0.31621, 0.10631, 0.697],
+      [0.33202, 0.14955, 0.707],
+      [0.34387, 0.19279, 0.718],
+      [0.35771, 0.23243, 0.729],
+      [0.37154, 0.27748, 0.743],
+      [0.3834, 0.31532, 0.754],
+      [0.39723, 0.35856, 0.768],
+      [0.40909, 0.4, 0.787],
+      [0.42095, 0.43964, 0.803],
+      [0.43281, 0.47568, 0.816],
+      [0.44664, 0.51351, 0.828],
+      [0.4585, 0.53874, 0.827],
+      [0.47036, 0.56757, 0.835],
+      [0.48221, 0.6018, 0.853],
+      [0.49605, 0.63063, 0.857],
+      [0.50988, 0.65405, 0.863],
+      [0.52372, 0.67748, 0.869],
+      [0.53557, 0.7009, 0.879],
+      [0.55138, 0.72252, 0.885],
+      [0.57115, 0.74955, 0.885],
+      [0.58696, 0.77297, 0.9],
+      [0.59881, 0.79279, 0.911],
+      [0.61067, 0.81261, 0.926],
+      [0.62451, 0.83243, 0.939],
+      [0.63439, 0.85045, 0.953],
+      [0.64427, 0.86847, 0.969],
+      [0.65415, 0.88108, 0.977],
+      [0.66403, 0.8973, 0.991],
+      [0.67194, 0.91171, 1.004],
+      [0.67984, 0.92432, 1.016],
+      [0.68972, 0.93874, 1.031],
+      [0.6996, 0.95135, 1.044],
+      [0.70751, 0.96577, 1.061],
+      [0.71344, 0.97658, 1.073],
+      [0.72134, 0.98739, 1.085],
+      [0.72925, 1, 1.1],
       [0.73715, 1],
       [0.74704, 1],
       [0.7668, 1],
@@ -940,27 +940,27 @@
       [0.08893, 0],
       [0.10079, 0],
       [0.1166, 0],
-      [0.13439, 0],
-      [0.15613, 0.00541],
-      [0.17984, 0.01802],
-      [0.20356, 0.03964],
-      [0.2332, 0.07387],
-      [0.2668, 0.10631],
-      [0.3004, 0.14054],
-      [0.33597, 0.17477],
-      [0.37352, 0.21261],
-      [0.41107, 0.25766],
-      [0.44664, 0.30631],
-      [0.47826, 0.36036],
-      [0.51581, 0.42162],
-      [0.55336, 0.48649],
-      [0.59289, 0.55495],
-      [0.63439, 0.63063],
-      [0.67391, 0.71532],
-      [0.71344, 0.80541],
-      [0.74704, 0.91351],
-      [0.77668, 0.98378],
-      [0.79842, 1],
+      [0.13439, 0, 1.116],
+      [0.15613, 0.00541, 1.113],
+      [0.17984, 0.01802, 1.099],
+      [0.20356, 0.03964, 1.07],
+      [0.2332, 0.07387, 1.028],
+      [0.2668, 0.10631, 0.991],
+      [0.3004, 0.14054, 0.954],
+      [0.33597, 0.17477, 0.925],
+      [0.37352, 0.21261, 0.901],
+      [0.41107, 0.25766, 0.877],
+      [0.44664, 0.30631, 0.852],
+      [0.47826, 0.36036, 0.821],
+      [0.51581, 0.42162, 0.794],
+      [0.55336, 0.48649, 0.783],
+      [0.59289, 0.55495, 0.78],
+      [0.63439, 0.63063, 0.769],
+      [0.67391, 0.71532, 0.766],
+      [0.71344, 0.80541, 0.763],
+      [0.74704, 0.91351, 0.739],
+      [0.77668, 0.98378, 0.777],
+      [0.79842, 1, 0.858],
       [0.81028, 1],
       [0.81621, 1],
       [0.81818, 1],
@@ -1000,16 +1000,43 @@
     if (!chat) panel.hidden = true;
     const frames = up ? jumps.up : jumps.down;
     const sheet = up ? "h3-up" : "h3-down";
-    // Position and paint the same exposure. Keep one backing surface even
-    // at takeoff and touchdown, with room for both the ears and the tail.
-    let previous = -1;
-    await animate((frames.length * 1000) / 38, (_, ms) => {
-      const i = Math.min(frames.length - 1, Math.floor((ms * 38) / 1000));
-      if (previous === i) return;
-      previous = i;
-      const [x, y] = frames[i];
-      place({ x: start.x + (end.x - start.x) * x, y: start.y + (end.y - start.y) * y });
-      paint(sheet, i, right);
+    // Keep the 38 fps cadence at rest. Give large gaps between exposures
+    // more travel time, approaching a speed limit of 600 CSS pixels/s.
+    const cadence = 1000 / 38;
+    const speed = 600 / 1000;
+    const path = [];
+    let time = cadence / 2;
+    for (const [x, y, center = 0] of frames) {
+      const p = { x: start.x + (end.x - start.x) * x, y: start.y + (end.y - start.y) * y, offset: center * width };
+      const last = path.at(-1);
+      if (last) {
+        const dy = p.y === last.y ? 0 : p.y - last.y + p.offset - last.offset;
+        time += Math.hypot(cadence, (p.x - last.x) / speed, dy / speed);
+      }
+      path.push({ ...p, time });
+    }
+    let segment = 0,
+      previous = -1;
+    await animate(time + cadence / 2, (_, ms) => {
+      while (segment < path.length - 2 && ms >= path[segment + 1].time) segment++;
+      const a = path[segment],
+        b = path[segment + 1];
+      const t = limit((ms - a.time) / (b.time - a.time), 0, 1);
+      const i = t < 0.5 ? segment : segment + 1;
+      // Move the body on every display refresh, even when the pose holds.
+      // Account for posture inside the crop only while the paws are airborne.
+      const p = between(a, b, t);
+      if (a.y !== b.y) {
+        p.y += a.offset + (b.offset - a.offset) * t - path[i].offset;
+        // Compression on landing must not push the paws through the floor
+        // or lift them back up on the next exposure.
+        p.y = up ? limit(p.y, end.y, pos.y) : limit(p.y, pos.y, end.y);
+      }
+      place(p);
+      if (previous !== i) {
+        paint(sheet, i, right);
+        previous = i;
+      }
     });
   }
   async function jump(up, playful = false) {
