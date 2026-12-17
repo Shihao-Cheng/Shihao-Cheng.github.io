@@ -240,7 +240,7 @@
     input = get("input"),
     panel = get("#taotao-bubble"),
     link = get("#taotao-link");
-  const recall = document.getElementById("taotao-return");
+  const recalls = document.querySelectorAll("#taotao-recall, #taotao-return");
   const limit = (x, a, b) => Math.max(a, Math.min(b, x));
   const ease = (t) => t * t * (3 - 2 * t);
   const distance = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
@@ -312,7 +312,18 @@
   // One ground anchor across sheets. Use the same scale throughout each stride,
   // including foreshortened poses. Never stretch a still image to turn its head.
   const sizes = {
-    orbit: 320,
+    focus: 320,
+    seated: 129,
+    unfold: 267,
+    land: 239,
+    emerge: 316,
+    dash: 320,
+    lounge: 284,
+    crouched: 246,
+    high: 355,
+    reach: 355,
+    tap: 335,
+    exit: 310,
     bed: 318,
     gaze: 320,
     bat: 260,
@@ -320,26 +331,25 @@
     rise: 343,
     run: 322,
     swat: 360,
-    strike: 420,
-    alert: 125,
+
     groom: 143,
     rest: 302,
     gait: 305,
-    pivot: 305,
+
     catch: 306,
-    lift: 300,
-    drop: 303,
+    lift: 284,
+    drop: 252,
   };
   function draw(sheet, i, flip = false, dx = 0, dy = 0) {
     const img = sprites[sheet];
     if (!img) return;
-    const cols = sheet === "alert" || sheet === "orbit" ? 5 : 4;
-    const rows = cols === 5 || sheet === "strike" || sheet === "swat" ? 3 : 4;
+    const cols = sheet === "focus" || sheet === "seated" ? 5 : 4;
+    const rows = cols === 5 ? 5 : sheet === "exit" ? 8 : sheet === "swat" ? 3 : 4;
     const w = sizes[sheet],
       sw = img.width / cols,
       sh = img.height / rows,
       h = (w * sh) / sw;
-    const feet = 338 + dy + (sheet === "swat" ? 26 : sheet === "strike" ? 6 : 0);
+    const feet = 338 + dy + (sheet === "swat" ? 26 : 0);
     ctx.save();
     ctx.translate(240, feet);
     if (flip) ctx.scale(-1, 1);
@@ -378,68 +388,196 @@
     });
   }
 
+  // Eye centres in atlas pixels for the 5 x 5 yaw / pitch poses.
+  // Keeping these landmarks aligned lets the eyes lead a slower neck turn.
+  const eyes = {
+    focus: [
+      [73, 56, 105, 62],
+      [89, 56, 125, 61],
+      [104, 57, 143, 58],
+      [125, 57, 160, 60],
+      [150, 56, 179, 60],
+      [74, 69, 108, 72],
+      [91, 69, 128, 71],
+      [104, 70, 143, 70],
+      [127, 69, 163, 71],
+      [150, 70, 179, 70],
+      [75, 80, 106, 83],
+      [90, 83, 128, 85],
+      [104, 87, 142, 87],
+      [128, 88, 164, 87],
+      [151, 88, 181, 88],
+      [76, 96, 106, 101],
+      [94, 98, 132, 100],
+      [105, 103, 144, 102],
+      [128, 102, 163, 100],
+      [150, 104, 181, 102],
+      [76, 111, 106, 119],
+      [96, 117, 131, 119],
+      [105, 120, 144, 120],
+      [128, 120, 164, 117],
+      [151, 124, 182, 121],
+    ],
+    seated: [
+      [48, 31, 76, 30],
+      [57, 29, 86, 28],
+      [60, 26, 92, 26],
+      [72, 28, 101, 29],
+      [87, 28, 111, 28],
+      [44, 43, 69, 45],
+      [52, 45, 81, 46],
+      [61, 41, 93, 42],
+      [72, 42, 101, 43],
+      [88, 41, 114, 42],
+      [39, 57, 64, 60],
+      [49, 58, 79, 60],
+      [59, 56, 91, 56],
+      [76, 56, 105, 56],
+      [96, 57, 121, 56],
+      [39, 71, 64, 74],
+      [48, 73, 78, 75],
+      [60, 71, 92, 71],
+      [76, 71, 105, 70],
+      [95, 71, 120, 69],
+      [35, 74, 63, 80],
+      [47, 77, 77, 81],
+      [59, 78, 91, 78],
+      [77, 79, 107, 76],
+      [95, 76, 122, 70],
+    ],
+  };
+  const head = document.createElement("canvas");
+  head.width = 308;
+  head.height = 220;
+  const layer = head.getContext("2d");
   let gazeX = 0,
     gazeY = 0,
-    cell = 7;
+    eyeX = 0,
+    eyeY = 0;
   function face() {
-    return { x: pos.x + width * (scene === "bed" ? 0.36 : 0.5), y: pos.y + height * (scene === "bed" ? 0.36 : 0.4) };
+    return { x: pos.x + width * (scene === "bed" ? 0.4 : 0.5), y: pos.y + height * (scene === "bed" ? 0.4 : 0.39) };
   }
   function nearby() {
     return cursor && distance(cursor, face()) < width * 1.55 && clock - cursor.time < 2700;
   }
+  function look(sheet, u, v) {
+    const img = sprites[sheet],
+      sw = img.width / 5,
+      sh = img.height / 5;
+    const bedPose = sheet === "focus";
+    // Interpolate along BOTH axes. Even on a diagonal, neighbouring poses
+    // enter and leave the mix at zero weight, without a dominant-axis switch.
+    const col = Math.min(3, Math.floor(u)),
+      row = Math.min(3, Math.floor(v)),
+      a = ease(u - col),
+      b = ease(v - row),
+      corner = row * 5 + col;
+    const neighbours = [
+      [corner, (1 - a) * (1 - b)],
+      [corner + 1, a * (1 - b)],
+      [corner + 5, (1 - a) * b],
+      [corner + 6, a * b],
+    ];
+    // Register the eye midpoints before blending, so a turn has just one gaze.
+    const centre = [0, 0, 0, 0];
+    for (const [i, weight] of neighbours) {
+      for (let k = 0; k < 4; k++) centre[k] += eyes[sheet][i][k] * weight;
+    }
+    const [lx, ly, rx, ry] = centre;
+    clear();
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    layer.clearRect(0, 0, head.width, head.height);
+    layer.save();
+    layer.globalCompositeOperation = "lighter";
+    for (const [i, weight] of neighbours) {
+      if (!weight) continue;
+      ctx.globalAlpha = weight;
+      draw(sheet, i);
+      const [x1, y1, x2, y2] = eyes[sheet][i];
+      layer.globalAlpha = weight;
+      layer.drawImage(img, (i % 5) * sw, Math.floor(i / 5) * sh, sw, sh, (lx + rx - x1 - x2) / 2, (ly + ry - y1 - y2) / 2, sw, sh);
+    }
+    ctx.restore();
+    layer.restore();
+    const offsetX = limit(eyeX - 0.36 * gazeX, -1, 1);
+    const offsetY = limit(eyeY - 0.36 * gazeY, -1, 1);
+    const r = bedPose ? 3.8 : 2.9;
+    for (const [x, y] of [
+      [lx, ly],
+      [rx, ry],
+    ]) {
+      const px = x + offsetX * r * 0.56,
+        py = y + offsetY * r * 0.34;
+      layer.beginPath();
+      layer.ellipse(px, py, r * 0.93, r * 1.15, 0, 0, 2 * Math.PI);
+      layer.fillStyle = "#211d1b";
+      layer.fill();
+      layer.beginPath();
+      layer.arc(px - 1.2, py - 1.8, r * 0.32, 0, 2 * Math.PI);
+      layer.fillStyle = "#fffefaeb";
+      layer.fill();
+    }
+    // Keep registration local to the eyes and muzzle. Ears, paws and the
+    // cushion use their original coordinates and never follow the pupils.
+    const w = sizes[sheet],
+      h = (w * sh) / sw;
+    const x = (lx + rx) / 2,
+      y = (ly + ry) / 2 + 3;
+    const mask = layer.createRadialGradient(x, y, bedPose ? 24 : 19, x, y, bedPose ? 44 : 35);
+    mask.addColorStop(0, "black");
+    mask.addColorStop(1, "transparent");
+    layer.globalCompositeOperation = "destination-in";
+    layer.fillStyle = mask;
+    layer.fillRect(0, 0, sw, sh);
+    layer.globalCompositeOperation = "source-over";
+    ctx.drawImage(head, 0, 0, sw, sh, 240 - w / 2, 338 - h, w, h);
+  }
   function watch(dt, force = false) {
-    const sheet = scene === "bed" ? "orbit" : "alert";
+    const sheet = scene === "bed" ? "focus" : "seated";
     if (!sprites[sheet]) return;
     const focus = nearby() && clock > quietUntil;
     const f = face(),
-      d = focus ? Math.max(width * 0.22, distance(cursor, f)) : 1;
-    const rate = 1 - Math.exp(-dt / (focus ? 105 : 220));
-    gazeX += ((focus ? (cursor.x - f.x) / d : 0) - gazeX) * rate;
-    gazeY += ((focus ? (cursor.y - f.y) / d : 0) - gazeY) * rate;
-    // Use a small dead band between adjacent angles so tiny tremors don't flicker.
-    const axis = (v, prior, max) => (Math.abs(v - prior) < 0.59 ? prior : limit(Math.round(v), 0, max));
-    const x = axis(2 + 2 * gazeX, cell % 5, 4),
-      y = axis(1 + gazeY, Math.floor(cell / 5), 2);
-    if (force || cell !== y * 5 + x) {
-      cell = y * 5 + x;
-      paint(sheet, cell);
-    }
+      x = focus ? cursor.x - f.x : 0,
+      y = focus ? cursor.y - f.y : 0;
+    // A finite focus distance avoids a 180-degree snap at the nose.
+    const d = Math.hypot(x, y, width * 0.28);
+    const eyesRate = 1 - Math.exp(-dt / 55),
+      headRate = 1 - Math.exp(-dt / (focus ? 150 : 245));
+    eyeX += (x / d - eyeX) * eyesRate;
+    eyeY += (y / d - eyeY) * eyesRate;
+    const px = gazeX,
+      py = gazeY;
+    gazeX += limit((eyeX * 2 - gazeX) * headRate, -dt * 0.009, dt * 0.009);
+    gazeY += limit((eyeY * 2 - gazeY) * headRate, -dt * 0.009, dt * 0.009);
     pose(focus ? "look" : scene === "bed" ? "home" : "sit");
+    if (!force && Math.abs(gazeX - px) + Math.abs(gazeY - py) < 0.00015) return;
+    look(sheet, gazeX + 2, gazeY + 2);
   }
   function rest() {
-    gazeX = gazeY = 0;
-    cell = 7;
-    if (!sprites[scene === "bed" ? "orbit" : "alert"]) {
+    eyeX = eyeY = gazeX = gazeY = 0;
+    if (!sprites[scene === "bed" ? "focus" : "seated"]) {
       canvas.hidden = true;
       home.hidden = false;
     }
     watch(0, true);
   }
 
-  // Keep the shoulders close to the centre as the long tail folds behind the cat.
-  function turn(i, flip) {
-    const offset = 85 * ease(limit((i - 5) / 8, 0, 1));
-    paint("pivot", i, flip, offset);
+  // One timing source for forward/reverse transitions and held endpoints.
+  function span(sheet, flip, reverse = false, frameMs = 46) {
+    return animate(frameMs * 16, (t) => {
+      const i = Math.min(15, Math.floor(t * 16));
+      paint(sheet, reverse ? 15 - i : i, flip);
+    });
   }
   function pivot(standing, flip) {
-    return animate(620, (t) => turn(Math.round(13 * (standing ? 1 - t : t)), flip));
+    return span("unfold", flip, !standing);
   }
   async function rise(up) {
-    await load("orbit", "rise", "alert");
-    await animate(1000, (_, ms) => {
-      const time = up ? ms : 1000 - ms;
-      // Register the first frame to the cushion and the last to the seated cat.
-      const i = limit(Math.floor((time - 90) / 47), 0, 15);
-      const t = limit((time - 795) / 205, 0, 1),
-        mix = limit(time / 90, 0, 1);
-      clear();
-      if (mix < 1) draw("orbit", 7);
-      ctx.globalAlpha = mix * (1 - t);
-      draw("rise", i, false, 0, -5 * t);
-      ctx.globalAlpha = t;
-      if (t > 0) draw("alert", 7);
-      ctx.globalAlpha = 1;
-    });
+    await load("focus", "rise", "emerge", "seated");
+    for (const sheet of up ? ["rise", "emerge"] : ["emerge", "rise"]) {
+      await span(sheet, false, !up, 39);
+    }
     setScene(up ? "floor" : "bed");
   }
   async function floor() {
@@ -450,8 +588,10 @@
     if (scene === "bed") return;
     if (scene === "fridge") await jump(false);
     if (distance(pos, bed) > 2) await walk(bed);
-    if (!pending) place(bed);
-    if (!pending) await rise(false);
+    if (!pending) {
+      place(bed);
+      await rise(false);
+    }
   }
   function prey() {
     if (!cursor) return pos;
@@ -460,7 +600,7 @@
   }
   const stepFrame = (travel) => Math.floor((12 * travel) / (width * 0.79)) % 12;
   async function walk(destination, following = false) {
-    await load("pivot", "gait", "alert");
+    await load("unfold", "gait", "seated");
     const first = following ? prey() : destination;
     let right = first.x > pos.x,
       travel = 0,
@@ -468,12 +608,12 @@
       elapsed = 0;
     const active = ["dawn", "dusk", "play"].includes(routine()[1]);
     const canRun = distance(first, pos) > width * 2.6 && Math.random() < (following ? 0.86 : active ? 0.68 : 0.43);
-    if (canRun) await loadSprite("run").catch(() => {});
+    if (canRun) await load("dash", "run").catch(() => {});
     await pivot(true, right);
     const walkSpeed = width * 1.32;
-    const maxSpeed = canRun && sprites.run ? width * 3.1 : walkSpeed;
+    const maxSpeed = canRun && sprites.run && sprites.dash ? width * 3.1 : walkSpeed;
     const accel = width * 5;
-    let sprint = 0,
+    let runningTime = 0,
       turnTime = 0;
     await animate(Math.max(14000, 1000 * (distance(first, pos) / walkSpeed + 2)), (_, t) => {
       const dt = (t - elapsed) / 1000;
@@ -486,9 +626,9 @@
       velocity += limit(target - velocity, -accel * dt, accel * dt);
       if (turnBack || turnTime > 0) {
         turnTime += dt;
-        const f = limit(turnTime / 0.56, 0, 1);
-        if (f < 0.5) turn(Math.round(f * 26), right);
-        else turn(Math.round((1 - f) * 26), !right);
+        const f = limit(turnTime / 0.98, 0, 1);
+        if (f < 0.5) paint("unfold", Math.round(15 - f * 30), right);
+        else paint("unfold", Math.round((f - 0.5) * 30), !right);
         if (f === 1) {
           right = !right;
           turnTime = 0;
@@ -497,13 +637,15 @@
         return;
       }
       const ds = Math.min(left, velocity * dt);
-      travel += ds;
       place(between(pos, goal, ds / left));
-      if (velocity > walkSpeed * 1.18) {
-        sprint += ds;
-        paint("run", Math.floor((sprint / (width * 2.15)) * 16) % 16, right);
+      if (maxSpeed > walkSpeed && velocity > walkSpeed * 0.84) {
+        runningTime += dt;
+        // Match the extension of the first bound to the gallop cycle.
+        if (runningTime < 0.55) paint("dash", Math.min(15, Math.floor((runningTime * 16) / 0.55)), right);
+        else paint("run", Math.floor(3 + (runningTime - 0.55) * 22) % 16, right);
       } else {
-        sprint = 0;
+        runningTime = 0;
+        travel += ds;
         paint("gait", stepFrame(travel), right);
       }
     });
@@ -527,11 +669,11 @@
   async function chase() {
     const start = { ...pos },
       origin = scene;
-    await load("catch", "gait", "pivot", "alert");
+    await load("catch", "gait", "unfold", "seated");
     await floor();
     if (!pending) await walk(null, true);
     if (!pending) {
-      await animate(540, () => paint("alert", 7));
+      await animate(540, () => paint("seated", 12));
       pose("walk");
       if (origin === "bed") await returnHome();
       else {
@@ -564,7 +706,7 @@
   }
   async function jump(up) {
     if (up === (scene === "fridge")) return;
-    await load("fridge", "lift", "drop", "pivot", "alert", "gait");
+    await load("fridge", "lift", "drop", "unfold", "seated", "gait", "land");
     if (up) {
       await floor();
       const target = fit(pos.x, Math.max(pos.y, width * 1.6 + 18));
@@ -582,7 +724,7 @@
       const takeoff = up ? 360 : 230,
         airtime = up ? 475 : 490;
       const arc = Math.abs(end.y - start.y) * 0.46;
-      await animate(takeoff + airtime + 225, (_, ms) => {
+      await animate(takeoff + airtime + (up ? 225 : 0), (_, ms) => {
         const t = limit((ms - takeoff) / airtime, 0, 1);
         const p = between(start, end, t);
         p.y -= 4 * arc * t * (1 - t);
@@ -591,13 +733,14 @@
         const frame = ms < takeoff ? (launch * ms) / takeoff : t < 1 ? launch + (12 - launch) * t : 12 + (4 * (ms - takeoff - airtime)) / 225;
         paint(sheet, Math.min(15, Math.floor(frame)), right);
       });
+      if (!up) await span("land", right, false, 42);
       await pivot(false, right);
     }
     place(end);
     setScene(up ? "fridge" : "floor");
     if (!up) {
       fridge.style.opacity = 0;
-      if (!reduce.matches) await animate(190, () => paint("alert", 7));
+      if (!reduce.matches) await animate(190, () => paint("seated", 12));
       fridge.hidden = true;
     }
   }
@@ -609,41 +752,30 @@
     const row = y < -0.2 ? 0 : y > 0.18 ? 12 : Math.abs(x) < 0.2 ? 4 : 8;
     return { row, flip: x > 0.1 };
   }
-  function swipe({ row, flip }) {
-    const down = row === 12;
-    const frames = down
-      ? [
-          [0, 75],
-          [1, 60],
-          [2, 75],
-          [3, 80],
-          [4, 60],
-          [5, 55],
-          [6, 120],
-          [7, 100],
-        ]
-      : [
-          [row, 160],
-          [row + 1, 90],
-          [row + 2, 135],
-          [row + 3, 100],
-        ];
-    if (Math.random() < 0.36)
-      frames.push(
-        ...(down
-          ? [
-              [8, 70],
-              [9, 125],
-              [10, 80],
-            ]
-          : [
-              [row + 1, 110],
-              [row + 2, 130],
-              [row + 3, 90],
-            ])
+  async function swat({ row, flip }) {
+    const sheet = { 0: "high", 4: "tap", 8: "reach", 12: "swat" }[row];
+    await loadSprite(sheet);
+    if (sheet === "swat")
+      return sequence(
+        sheet,
+        [
+          [0, 56],
+          [1, 56],
+          [2, 54],
+          [3, 50],
+          [4, 47],
+          [5, 45],
+          [6, 58],
+          [7, 54],
+          [8, 50],
+          [9, 52],
+          [10, 53],
+          [11, 78],
+        ],
+        flip
       );
-    frames.push([down ? 11 : row, 380]);
-    return { sheet: down ? "swat" : "strike", frames, flip };
+    await span(sheet, flip, false, 44);
+    if (Math.random() < 0.3 && !pending) await span(sheet, flip, false, 36);
   }
   const preference = "taotao.hidden";
   function isHidden() {
@@ -661,9 +793,11 @@
       /* Private storage may be disabled. */
     }
   }
+  let animationId;
   function hide() {
+    cancelAnimationFrame(animationId);
     root.hidden = true;
-    if (recall) recall.hidden = false;
+    for (const button of recalls) button.hidden = false;
     fridge.hidden = true;
     clearTimeout(timer);
     cursor = null;
@@ -678,11 +812,11 @@
       return;
     }
     pose("leave");
-    say("See you! Call me back from the footer.", 1200);
+    say("See you! Tap the paw to call me back.", 1200);
     const right = pos.x < innerWidth / 2 - width / 2;
     try {
-      await Promise.race([load("groom", "gait", "pivot"), new Promise((r) => setTimeout(r, 850))]);
-      if (!sprites.groom || !sprites.gait || !sprites.pivot) return;
+      await Promise.race([loadSprite("exit").catch(() => {}), new Promise((r) => setTimeout(r, 1100))]);
+      const walkOut = !!sprites.exit;
       const original = document.createElement("canvas");
       original.width = canvas.width;
       original.height = canvas.height;
@@ -735,15 +869,17 @@
         ctx.beginPath();
         ctx.rect(x, 0, 480 - x, 352);
         ctx.clip();
-        if (t < 480) {
+        if (!walkOut) {
+          ctx.drawImage(original, -390 * ease(limit((t - 560) / 1070, 0, 1)), 0);
+        } else if (t < 480) {
           ctx.globalAlpha = limit(t / 160, 0, 1);
-          draw("groom", [0, 8, 9, 12, 13, 12, 11, 10][Math.floor(t / 60)], false, -t * 0.12);
+          draw("exit", Math.floor(t / 60), false, -t * 0.12);
         } else if (t < 870) {
           const f = (t - 480) / 390;
-          draw("pivot", Math.round(12 * (1 - f)), false, 4 * (1 - f));
+          draw("exit", 8 + Math.floor(12 * f), false, 4 * (1 - f));
         } else {
           const d = 310 * limit((t - 870) / 825, 0, 1);
-          draw("gait", stepFrame((d * width) / 320), false, -d);
+          draw("exit", 20 + stepFrame((d * width) / 320), false, -d);
         }
         ctx.restore();
         if (!fridge.hidden) fridge.style.opacity = 1 - limit((t - 1400) / 520, 0, 1);
@@ -838,7 +974,7 @@
   async function toys(action) {
     const tap = action === "peanut",
       sheet = tap ? "bat" : "nudge";
-    await load(sheet, "gait", "pivot", "alert");
+    await load(sheet, "gait", "unfold", "seated", ...(tap ? ["crouched"] : []));
     await floor();
     pose(action);
     const right = pos.x + width / 2 < innerWidth / 2;
@@ -847,11 +983,11 @@
         const ms = t - 690;
         if (ms < 0) {
           clear();
-          draw("alert", ms < -400 ? 7 : ms < -300 ? 6 : ms < -200 ? 5 : 10, right);
+          draw("seated", ms < -400 ? 12 : ms < -300 ? 11 : ms < -200 ? 10 : 15, right);
           return;
         }
         if (ms > 2450) {
-          paint("alert", ms < 2670 ? 10 : ms < 2760 ? 11 : ms < 2830 ? 12 : 7, right);
+          paint("seated", ms < 2670 ? 15 : ms < 2760 ? 16 : ms < 2830 ? 17 : 12, right);
           return;
         }
         const i = limit(Math.floor((ms - 270) / 54), 0, 15);
@@ -865,7 +1001,7 @@
         bottle(ms);
         const presence = ctx.globalAlpha;
         ctx.globalAlpha = 1 - presence;
-        if (presence < 1) draw("alert", 10, false, 40 * presence);
+        if (presence < 1) draw("seated", 15, false, 40 * presence);
         ctx.globalAlpha = presence;
         draw("nudge", i, false, -6);
         ctx.restore();
@@ -877,6 +1013,7 @@
       end = fit(pos.x + advance, pos.y);
     const hop = (Math.abs(end.x - start.x) * 320) / width;
     await pivot(true, right);
+    await span("crouched", right, false, 39);
     await animate(3020, (_, ms) => {
       const travel = ease(limit((ms - 1150) / 615, 0, 1));
       place(between(start, end, travel));
@@ -899,6 +1036,7 @@
       else draw("bat", limit(Math.floor((phase - 210) / 51), 0, 15), false, 7);
       ctx.restore();
     });
+    await span("crouched", right, true, 39);
     await pivot(false, right);
   }
   async function run(action, aim) {
@@ -907,9 +1045,7 @@
     if (action === "home") return returnHome();
     if (action === "swat") {
       if (scene === "bed") {
-        const { sheet, frames, flip } = swipe(aim);
-        await loadSprite(sheet);
-        await sequence(sheet, frames, flip);
+        await swat(aim);
       } else if (scene === "fridge") {
         await loadSprite("groom");
         await sequence(
@@ -934,7 +1070,7 @@
       await floor();
       if (action === "walk") return walk(destination());
       const right = pos.x < innerWidth / 2 - width / 2;
-      await load("pivot", "catch");
+      await load("unfold", "catch");
       await pivot(true, right);
       await strike(right);
       return pivot(false, right);
@@ -944,7 +1080,12 @@
     if (["gaze", "bed"].includes(sheet)) await returnHome();
     else if (sheet !== "groom" || scene !== "fridge") await floor();
     pose(action);
+    if (sheet === "rest") {
+      await loadSprite("lounge");
+      await span("lounge", false);
+    }
     await sequence(sheet, frames, false, true);
+    if (sheet === "rest") await span("lounge", false, true);
   }
 
   async function play(action, aim) {
@@ -1078,10 +1219,12 @@
     play(action, aim);
   }
   get("#taotao-leave").addEventListener("click", () => request("leave"));
-  recall?.addEventListener("click", () => {
-    remember(false);
-    show();
-  });
+  for (const button of recalls)
+    button.addEventListener("click", () => {
+      remember(false);
+      show();
+      launcher.focus({ preventScroll: true });
+    });
   window.visualViewport?.addEventListener("resize", () => {
     if (chat) positionPanel();
   });
@@ -1175,7 +1318,7 @@
   });
   function update(now) {
     if (root.hidden) return;
-    requestAnimationFrame(update);
+    animationId = requestAnimationFrame(update);
     // Bound the simulation step to preserve the in-between poses after a slow frame.
     const dt = last ? Math.min(26, now - last) : 0;
     last = now;
@@ -1205,7 +1348,7 @@
       play("chase");
       return;
     }
-    if (cursor || cell !== 7) {
+    if (cursor || Math.abs(gazeX) + Math.abs(gazeY) > 0.002) {
       watch(dt);
       if (cursor && clock - cursor.time > 3800 && !armed) cursor = null;
     }
@@ -1219,7 +1362,7 @@
   }
   function show() {
     if (!root.hidden) return;
-    if (recall) recall.hidden = true;
+    for (const button of recalls) button.hidden = true;
     root.hidden = false;
     home.hidden = false;
     canvas.hidden = true;
@@ -1237,13 +1380,14 @@
     place(bed);
     schedule();
     last = 0;
-    requestAnimationFrame(update);
+    animationId = requestAnimationFrame(update);
     if (!reduce.matches) {
-      loadSprite("orbit")
+      loadSprite("focus")
         .then(() => {
           if (!busy && scene === "bed") rest();
         })
         .catch(() => {});
+      loadSprite("exit").catch(() => {});
       let welcome = true;
       try {
         welcome = !sessionStorage.getItem("taotao.welcome");

@@ -294,3 +294,35 @@ html body #taotao #taotao-open canvas,
 html body #taotao #taotao-fridge {
   transition-property: opacity !important;
 }
+
+/* No extra gap between search and theme while the paw is hidden. */
+#navbar .taotao-nav {
+  display: contents;
+}
+#taotao-recall {
+  align-self: center;
+  padding: 0;
+  border: 0;
+  color: var(--global-text-color);
+  background: transparent;
+  width: 2rem;
+  height: 2rem;
+}
+#taotao-recall:not([hidden]) {
+  display: grid;
+  place-items: center;
+}
+#taotao-recall:hover,
+#taotao-recall:focus-visible {
+  color: var(--global-hover-color);
+}
+#taotao-recall:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+@media (max-width: 575px) {
+  #taotao-recall {
+    height: 44px;
+    width: 2.25rem;
+  }
+}
