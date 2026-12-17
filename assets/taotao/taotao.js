@@ -410,23 +410,18 @@
     ],
   };
 
+  // Idle routines stay by the bed. Only taps and chat commands start trips.
   // Local start hour, routine, mean pause (seconds) and relative weights.
-  // Peaks around dawn and dusk are a design choice, not a fixed feeding schedule.
   const routines = [
     [0, "night", 14, { midnight: 9, doze: 9, snuggle: 6, knead: 3, ears: 1, sleep: 10, blink: 4, yawn: 6 }],
-    [5, "wake", 9, { snuggle: 3, knead: 5, nose: 3, yawn: 5, stretch: 7, blink: 3, peek: 3, walk: 2 }],
-    [6, "dawn", 6, { run: 4, tilt: 3, meow: 4, peanut: 5, bottle: 3, walk: 6, pounce: 6, jump: 4, stretch: 4, eyes: 3, scan: 2 }],
-    [8, "morning", 9, { run: 2, scratch: 3, nose: 3, ears: 4, peanut: 2, walk: 5, wash: 6, lick: 3, peek: 3, scan: 3, eyes: 2 }],
+    [5, "wake", 9, { snuggle: 3, knead: 5, nose: 3, yawn: 5, stretch: 7, blink: 3, peek: 3, patrol: 2 }],
+    [6, "dawn", 6, { tilt: 3, meow: 4, peanut: 5, bottle: 3, patrol: 4, pounce: 4, stretch: 4, eyes: 3, scan: 2 }],
+    [8, "morning", 9, { scratch: 3, nose: 3, ears: 4, peanut: 2, patrol: 3, wash: 6, lick: 3, peek: 3, scan: 3, eyes: 2 }],
     [11, "noon", 13, { doze: 4, scratch: 3, nose: 4, lick: 6, wash: 4, blink: 4, sleep: 5, yawn: 3 }],
     [13, "nap", 16, { snuggle: 4, doze: 4, knead: 4, ears: 2, sleep: 10, roll: 4, yawn: 3, blink: 5, stretch: 1 }],
-    [16, "afternoon", 9, { run: 2, tilt: 5, scratch: 3, peanut: 2, stretch: 5, walk: 6, roll: 3, scan: 3, peek: 3, wash: 2 }],
-    [18, "dusk", 5, { run: 5, ears: 3, meow: 4, tilt: 3, peanut: 5, bottle: 3, pounce: 7, jump: 6, walk: 6, eyes: 3, scan: 2, stretch: 2 }],
-    [
-      20,
-      "play",
-      7,
-      { run: 5, tilt: 5, meow: 3, ears: 4, knead: 2, peanut: 5, bottle: 3, roll: 4, pounce: 5, walk: 4, eyes: 4, peek: 3, jump: 2, wash: 2 },
-    ],
+    [16, "afternoon", 9, { tilt: 5, scratch: 3, peanut: 2, stretch: 5, patrol: 3, roll: 3, scan: 3, peek: 3, wash: 2 }],
+    [18, "dusk", 5, { ears: 3, meow: 4, tilt: 3, peanut: 5, bottle: 3, pounce: 4, patrol: 4, eyes: 3, scan: 2, stretch: 2 }],
+    [20, "play", 7, { tilt: 5, meow: 3, ears: 4, knead: 2, peanut: 5, bottle: 3, roll: 4, pounce: 4, patrol: 3, eyes: 4, peek: 3, wash: 2 }],
     [22, "bedtime", 10, { midnight: 7, doze: 6, snuggle: 4, knead: 5, nose: 3, lick: 5, yawn: 5, sleep: 6, blink: 4, roll: 2 }],
   ];
   function routine() {
@@ -464,6 +459,8 @@
   let cursor = null,
     armed = false,
     catchAt = 0,
+    chaseUntil = 0,
+    lastReaction,
     quietUntil = 0,
     previous,
     topic;
@@ -485,32 +482,44 @@
   }
   function schedule() {
     planned = null;
-    const delay = perched() ? (previous === "jump" ? 1.4 : 3.6) : routine()[2];
+    const delay = perched() ? (previous === "jump" ? 1.4 : 3.6) : awayFromBed() ? 3 : routine()[2];
     next = clock + delay * (720 + 560 * Math.random());
+  }
+  function awayFromBed() {
+    return scene === "floor" && distance(pos, bed) > width * 0.8;
+  }
+  function pick(choices) {
+    let n = Math.random() * choices.reduce((sum, [, w]) => sum + w, 0);
+    return choices.find(([, w]) => (n -= w) < 0)[0];
   }
   function choose() {
     if (perched()) {
       if (previous === "jump" && !navigator.connection?.saveData) return perchClips[Math.floor(Math.random() * perchClips.length)];
       return "down";
     }
-    const weights = routine()[3];
-    const choices = Object.entries(weights).filter(([a]) => a !== previous && (a !== "jump" || canJump()));
+    if (awayFromBed()) return "home";
+    const choices = Object.entries(routine()[3]).filter(([a]) => a !== previous);
     if (scene === "floor") {
       if (previous !== "watch") choices.push(["watch", 3]);
       choices.push(["home", 10]);
     }
-    let n = Math.random() * choices.reduce((sum, [, w]) => sum + w, 0);
-    return choices.find(([, w]) => (n -= w) < 0)?.[0] || "home";
+    return pick(choices);
   }
-  function destination(direction = 0, running = false) {
-    const vw = document.documentElement.clientWidth;
-    const links = [...document.querySelectorAll("a[href],button,input,[role=button]")]
+  function visibleLinks() {
+    return [...document.querySelectorAll("a[href],button,input,[role=button]")]
       .filter((el) => !root.contains(el))
       .map((el) => el.getBoundingClientRect())
       .filter((r) => r.width && r.bottom > 0 && r.top < innerHeight);
+  }
+  function blocksLink(p, links) {
+    return links.some((r) => p.x + width > r.left && p.x < r.right && p.y + height > r.top && p.y < r.bottom);
+  }
+  function destination(direction = 0, running = false) {
+    const vw = document.documentElement.clientWidth;
+    const links = visibleLinks();
     const options = Array.from({ length: 32 }, (_, i) => {
       const p = fit(i < 2 ? (i ? vw : 0) : Math.random() * vw, pos.y);
-      const blocked = links.some((r) => p.x + width > r.left && p.x < r.right && p.y + height > r.top && p.y < r.bottom);
+      const blocked = blocksLink(p, links);
       const clear = p.x + width < (vw - 900) / 2 || p.x > (vw + 900) / 2;
       const wrongWay = direction && Math.sign(p.x - pos.x) !== direction;
       const far = distance(p, pos) > Math.min(width * (running ? 3.3 : 1.9), vw * 0.38);
@@ -701,7 +710,8 @@
   async function returnHome() {
     if (scene === "bed") return;
     if (perched()) await jump(false);
-    if (distance(pos, bed) > 2) await walk(bed);
+    const travel = distance(pos, bed);
+    if (travel > 2) await walk(bed, false, travel > width * 2.6 ? "run" : "walk");
     if (!pending) {
       place(bed);
       await rise(false);
@@ -809,8 +819,10 @@
   // take-off through landing, even while the reader scrolls.
   function canJump() {
     const vw = document.documentElement.clientWidth;
+    // The height check is relative to the takeoff point, even in midair.
+    const floorY = shelf.hasAttribute("data-open") ? ledge.floor : pos.y + height;
     return (
-      (perched() ? ledge?.floor : pos.y + height) >= height + 24 + width * 1.35 &&
+      floorY >= height + 24 + width * 1.35 &&
       vw >= 1170 &&
       innerHeight >= 520 &&
       (vw - 930) / 2 >= width + 10 &&
@@ -1000,19 +1012,21 @@
       paint(sheet, i, right);
     });
   }
-  async function jump(up) {
+  async function jump(up, playful = false) {
     if (up === perched() || !canJump()) return;
     const film = filmReady(up ? "h3-up" : "h3-down");
     const stance = up ? "h3-judge" : "h3-settle";
     const prepared = filmReady(stance);
     await loadSprite("seated");
     if (up) {
-      if (!reduce.matches) await floor();
+      if (!reduce.matches && scene === "bed") await rise(true, playful);
       if (pending || !canJump()) return;
       ledge = { floor: pos.y + height, left: pos.x + width / 2 < innerWidth / 2, level: Math.random() < 0.5 ? 0.46 : 0.55 };
       const target = station().base;
-      if (!reduce.matches && distance(pos, target) > 1) await walk(target);
-      if (pending || !canJump()) return;
+      if (playful) shelf.setAttribute("data-open", "");
+      const approach = distance(pos, target);
+      if (!reduce.matches && approach > 1) await walk(target, false, playful && approach >= 1.55 * width ? "flee" : "auto");
+      if (pending || !canJump()) return closeShelf();
       shelf.setAttribute("data-open", "");
     }
     pose(up ? "jump" : "down");
@@ -1021,8 +1035,8 @@
       end = up ? top : base;
     const right = end.x > start.x;
     if (!reduce.matches) {
-      await pivot(true, right);
-      if (up && !pending && (await prepared)) await playFilm(stance, false, right, 26);
+      await pivot(true, right, playful);
+      if (up && !pending && (await prepared)) await playFilm(stance, false, right, playful ? 36 : 26);
       if (up && (!canJump() || pending)) {
         closeShelf();
         await pivot(false, right);
@@ -1068,7 +1082,24 @@
     const x = (event.clientX - r.left) / r.width - 0.5,
       y = (event.clientY - r.top) / r.height - 0.5;
     const row = y < -0.2 ? 0 : y > 0.18 ? 12 : Math.abs(x) < 0.2 ? 4 : 8;
-    return { row, flip: x > 0.1 };
+    return { row, flip: x > 0.1, direction: Math.abs(x) < 0.08 ? 0 : Math.sign(x) };
+  }
+  function reaction() {
+    if (reduce.matches) return "swat";
+    const choices = perched()
+      ? [
+          ["down", 55],
+          ["swat", 30],
+          ["listen", 15],
+        ]
+      : [
+          [canJump() ? "jump" : "pounce", 32],
+          ["walk", 23],
+          ["flee", 21],
+          ["swat", 24],
+        ];
+    lastReaction = pick(choices.filter(([action]) => action !== lastReaction));
+    return lastReaction;
   }
   async function swat({ row, flip }) {
     const response = { 0: "upward", 4: Math.random() < 0.5 ? "tap" : "quickbat", 8: flip ? "right" : "leftward", 12: "downward" }[row];
@@ -1231,29 +1262,55 @@
     await loadSprite("bat");
     return span("bat", right);
   }
-  async function flee(aim) {
-    const vw = document.documentElement.clientWidth;
-    const left = pos.x - width * 0.13,
-      right = vw - width * 1.13 - pos.x;
-    const goRight = left < width * 1.8 || (right > width * 1.8 && !aim.flip);
-    const goal = fit(pos.x + (goRight ? 1 : -1) * width * (2.8 + Math.random() * 1.8), pos.y);
+  // Walking investigates the tap, sprinting dodges it. Try the other side
+  // at an edge, and keep idle steps anchored to the bed to prevent drift.
+  function stepGoal(action, direction) {
+    const patrol = action === "patrol";
+    const sprint = action === "flee";
+    const origin = patrol ? bed : pos;
+    const links = visibleLinks();
+    const side = (direction || (Math.random() < 0.5 ? -1 : 1)) * (sprint ? -1 : 1);
+    const lengths = patrol ? [0.68] : sprint ? [2.8 + Math.random() * 1.8, 2, 1.6] : [1.2 + Math.random() * 0.9, 1.15, 0.8];
+    let fallback;
+    for (const length of lengths) {
+      for (const sign of [side, -side]) {
+        const goal = fit(origin.x + sign * width * length, pos.y);
+        const travel = Math.abs(goal.x - pos.x) / width;
+        if (travel < 0.6) continue;
+        if (!patrol && (!fallback || (sprint && travel >= 1.55 && !fallback.sprint))) {
+          fallback = { goal, sprint: sprint && travel >= 1.55, turnBack: blocksLink(goal, links) };
+        }
+        if ((!sprint || travel >= 1.55) && !blocksLink(goal, links)) return { goal, sprint };
+      }
+    }
+    return fallback;
+  }
+  async function excursion(action, aim) {
+    const patrol = action === "patrol";
+    if (patrol && distance(pos, bed) > width * 0.1) return returnHome();
+    const trip = stepGoal(action, aim?.direction);
+    if (!trip) return patrol ? run(scene === "bed" ? "peek" : "watch") : run("swat", aim);
+    const { goal, sprint, turnBack } = trip;
+    const start = pos;
     forgetCursor();
-    for (const name of ["h3-sprint", "h3-unfold"]) filmReady(name);
-    if (scene === "bed") await rise(true, true);
-    if (!pending) await walk(goal, false, "flee");
+    for (const name of [sprint ? "h3-sprint" : "h3-stride", "h3-unfold"]) filmReady(name);
+    if (scene === "bed") await rise(true, !patrol);
+    if (!pending) await walk(goal, false, sprint ? "flee" : "walk");
+    // If the whole row is busy, don't stop on top of a link.
+    if (turnBack && !pending) await walk(start, false, sprint ? "flee" : "walk");
     quietUntil = clock + 600;
   }
   async function run(action, aim) {
     if (action === "leave") return leave();
-    if (action === "jump" || action === "down") return jump(action === "jump");
+    if (action === "jump" || action === "down") return jump(action === "jump", aim?.tap);
     if (perchClips.includes(action)) {
       const image = await prepareMovie(action);
       if (image && perched() && !pending) await sequence(image, h3Frames, false, true);
       return;
     }
     if (action === "home") return returnHome();
-    if (action === "flee" && !perched()) return flee(aim);
-    if (action === "swat" || action === "flee") {
+    if (action === "patrol" || action === "flee" || (action === "walk" && aim?.tap)) return excursion(action, aim);
+    if (action === "swat") {
       if (scene === "bed") {
         await swat(aim);
       } else if (await playFilm("h3-bat", false, aim.flip, 32)) return;
@@ -1317,23 +1374,28 @@
     if (busy || chat || drag) {
       if (pending?.action !== "leave") pending = { action, aim };
       // A tap may interrupt a stationary clip, never a jump or a transition.
-      if (pending?.action === "swat" && track?.canSwat) {
+      if (pending?.action === "tap" && track?.canSwat) {
         track.resolve();
         track = null;
       }
       return;
     }
+    // Resolve queued taps at a safe pose, which may now be on the shelf.
+    const tapped = action === "tap";
+    if (tapped) action = reaction();
     busy = true;
-    pose(action);
     armed = false;
+    catchAt = 0;
+    chaseUntil = 0;
     try {
-      await run(action, aim);
-      if (chat && pending?.action === "swat") {
-        const tap = pending;
-        pending = null;
+      if (tapped && ["walk", "flee", "jump"].includes(action) && Math.random() < 0.35) {
         pose("swat");
-        await run("swat", tap.aim);
+        await run("swat", aim);
+        if (pending) return;
       }
+      pose(action);
+      await run(action, aim);
+      if (tapped && !perched() && !chat && !pending) chaseUntil = clock + 5000;
     } catch {
       // Still functional if an optional animation fails to load.
       if (action === "jump" && !perched()) closeShelf();
@@ -1420,6 +1482,7 @@
     }
     chat = open;
     holding = false;
+    chaseUntil = 0;
     catchAt = 0;
     armed = false;
     cursor = null;
@@ -1580,10 +1643,9 @@
   let skipClick = false,
     holding = false;
   function moveBed(p) {
-    if (scene === "bed") {
-      customBed = true;
-      bed = p;
-    }
+    chaseUntil = 0;
+    customBed = true;
+    bed = p;
     place(p);
   }
   launcher.addEventListener("pointerdown", (e) => {
@@ -1610,9 +1672,7 @@
         setChat(true);
         return;
       }
-      const aim = target(e);
-      const canFlee = !perched() && !busy && !reduce.matches && innerWidth > width * 2.7;
-      request(canFlee && Math.random() < 0.36 ? "flee" : "swat", aim);
+      request("tap", { ...target(e), tap: true });
     }
     skipClick = false;
   });
@@ -1624,8 +1684,8 @@
     schedule();
   });
 
-  // Let a passing cursor catch the eye first. A chase requires a close approach
-  // followed by a retreat. Circling a stationary cat never moves the bed.
+  // Hover always gets a look. Only a fresh approach and retreat shortly
+  // after a tap can start a chase.
   window.addEventListener(
     "pointermove",
     (e) => {
@@ -1645,7 +1705,7 @@
       }
       if (e.buttons) return;
       cursor = { x: e.clientX, y: e.clientY, time: clock };
-      if (busy || clock < quietUntil) return;
+      if (busy || clock < quietUntil || clock >= chaseUntil) return;
       const d = distance(face(), cursor);
       if (d < width * 0.93) {
         if (!armed) armed = { since: clock };
@@ -1659,6 +1719,7 @@
   );
   function forgetCursor() {
     cursor = null;
+    chaseUntil = 0;
     holding = false;
     armed = false;
     catchAt = 0;
@@ -1675,13 +1736,7 @@
     // Bound the simulation step to preserve the in-between poses after a slow frame.
     const dt = last ? Math.min(26, now - last) : 0;
     last = now;
-    if (
-      document.hidden ||
-      (chat && root.dataset.pose !== "swat" && pending?.action !== "swat") ||
-      drag ||
-      (holding && busy && root.dataset.pose !== "leave" && !pending)
-    )
-      return;
+    if (document.hidden || chat || drag || (holding && busy && root.dataset.pose !== "leave" && !pending)) return;
     clock += dt;
     if (track) {
       const t = pending?.action === "leave" ? track.duration : Math.min(clock - track.start, track.duration);
@@ -1701,7 +1756,7 @@
       return;
     }
     if (reduce.matches) return;
-    if (armed && clock - cursor.time > 3000) armed = false;
+    if (armed && (clock >= chaseUntil || clock - cursor.time > 3000)) armed = false;
     if (armed && catchAt && clock >= catchAt && distance(face(), cursor) > width * 2.4) {
       catchAt = 0;
       play("chase");

@@ -30,6 +30,7 @@
     nose: "Nearly got that last crumb.",
     ears: "Did you hear that too?",
     walk: "I’m on patrol.",
+    patrol: "I’m checking the space around my bed.",
     run: "I’m racing across the page!",
     flee: "Catch me if you can!",
     midnight: "One last yawn before bed.",
@@ -57,12 +58,12 @@
     night: "Late at night I usually curl my tail around me and doze.",
     wake: "Before sunrise I have a long stretch to wake up my paws.",
     dawn: "At dawn I pounce on my toy peanut and knock over the bottle before anyone wakes up.",
-    morning: "In the morning I patrol the page, wash my face and sometimes bat my toy peanut around.",
+    morning: "In the morning I wash my face, take a few steps by my bed and bat my toy peanut around.",
     noon: "Around lunchtime I groom my fur and take a break.",
     nap: "After lunch I nap, with the occasional roll onto my back.",
-    afternoon: "After my nap I stretch and go on patrol. Sometimes I give my toy peanut a little tap.",
-    dusk: "At dusk I chase my toy peanut, tip the bottle over and practice my jumps.",
-    play: "Evenings are for playing with you. You set the bottle up, I knock it down. Then we chase the peanut!",
+    afternoon: "After my nap I stretch and patrol the edge of my bed. Sometimes I give my toy peanut a little tap.",
+    dusk: "At dusk I play with my toy peanut and tip the bottle over. Tap me and I might jump!",
+    play: "Evenings are for playing with you. I bat my peanut around and knock over the bottle. Tap me and I might dash away!",
     bedtime: "Near bedtime I groom my fur and start yawning.",
   };
   // The server can suggest a topic, never a link, a command or HTML.
@@ -232,7 +233,8 @@
     if (/你(是|什么|啥).*猫|品种|\b(breed|kind of cat)\b/.test(q))
       return reply("I’m Taotao, a blue British Shorthair. My specialty is hunting cursors.");
     if (/谢谢|感谢|\b(thanks?|thank you)\b/.test(q)) return reply("You’re welcome. A head scratch will do!");
-    if (/陪.*玩|摸摸|撸猫|击掌|\b(play|pet you|high five)\b/.test(q)) return reply("Wiggle your cursor near me. Let’s see if I can catch it!");
+    if (/陪.*玩|摸摸|撸猫|击掌|\b(play|pet you|high five)\b/.test(q))
+      return reply("Tap me, then wiggle your cursor near my paws. Let’s see if I can catch it!");
     if (/可爱|喜欢你|好乖|\b(cute|sweet|love you)\b/.test(q)) return reply("Say that again. I’m all ears.");
     if (/你好|嗨|哈[啰罗喽]|早安|喵|^淘淘[?!。 ]*$|\b(hi|hey|hello|meow)\b|^taotao[?!\. ]*$/.test(q))
       return reply("Meow! I’m Taotao. Here for Shihao or here to play?");
