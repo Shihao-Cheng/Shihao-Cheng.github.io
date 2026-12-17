@@ -6,7 +6,7 @@
   const bubble = get("#taotao-text");
   const canvas = get("#taotao-open canvas");
   const ctx = canvas.getContext("2d");
-  const home = get("img");
+  const home = get("#taotao-open img");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   root.lang = "en";
   launcher.setAttribute("aria-label", "Pet Taotao. Drag or use arrow keys to move.");
@@ -32,6 +32,154 @@
     }
     return loads.get(index);
   }
+  // Each H3 sheet holds 107 frames at 24 fps, with the last cell empty.
+  // Keep only one of these larger decoded images in memory.
+  const fallback = { knead: "blink", tilt: "peek", ears: "blink", nose: "peek", scratch: "wash", meow: "watch" };
+  const perchClips = ["ledge", "listen", "tuck"];
+  const h3Sheets = [
+    ...perchClips,
+    ...Object.keys(fallback),
+    "yawn",
+    "eyes",
+    "peek",
+    "sleep",
+    "blink",
+    "lick",
+    "wash",
+    "watch",
+    "scan",
+    "stretch",
+    "roll",
+    "bottletap",
+    "peanuttap",
+  ];
+  const h3Cols = 9,
+    h3Rows = 12;
+  const h3Frames = Array.from({ length: 107 }, (_, i) => [i, 1000 / 24]);
+  let movie, planned;
+  function prepareMovie(action) {
+    if (!h3Sheets.includes(action) || reduce.matches || navigator.connection?.saveData) return null;
+    if (movie?.action !== action) {
+      const image = new Image();
+      image.src = new URL("h3-" + action + ".webp" + assetVersion, home.src).href;
+      const ready = image.decode().then(
+        () => (image.naturalWidth % h3Cols || image.naturalHeight % h3Rows ? null : image),
+        () => null
+      );
+      movie = { action, ready };
+    }
+    return movie.ready;
+  }
+  // Columns, rows and display width on the same 480 x 352 stage.
+  const films = {
+    "h3-emerge": [8, 8, 480],
+    "h3-unfold": [8, 6, 480],
+    "h3-tap": [6, 5, 320],
+    "h3-right": [6, 5, 320],
+    "h3-leftward": [6, 5, 480],
+    "h3-downward": [6, 5, 480],
+    "h3-upward": [6, 5, 480],
+    "h3-bat": [6, 5, 480],
+    "h3-strike": [8, 5, 480],
+    "h3-stride": [8, 7, 480],
+    "h3-judge": [6, 5, 480],
+    "h3-settle": [8, 5, 480],
+    "h3-up": [8, 6, 600],
+    "h3-down": [8, 6, 600],
+    "h3-sprint": [11, 5, 480],
+  };
+  async function filmReady(name) {
+    if (reduce.matches || navigator.connection?.saveData) return false;
+    try {
+      await loadSprite(name);
+      const [cols, rows] = films[name];
+      return sprites[name].naturalWidth % cols === 0 && sprites[name].naturalHeight % rows === 0;
+    } catch {
+      return false;
+    }
+  }
+  async function playFilm(name, reverse, flip, fps) {
+    if (!(await filmReady(name))) return false;
+    const [cols, rows] = films[name],
+      count = cols * rows;
+    await animate((1000 * count) / fps, (t) => {
+      const i = Math.min(count - 1, Math.floor(t * count));
+      paint(name, reverse ? count - 1 - i : i, flip);
+    });
+    return true;
+  }
+
+  // Distances are measured in bed widths from the planted paw, not elapsed time.
+  // Each cut preserves the contact phase at the join with the deceleration.
+  function gaitPlan(length, running) {
+    const plan = [];
+    let distance = 0;
+    const add = (frame, step) => {
+      plan.push([frame, distance]);
+      distance += step;
+    };
+    if (running) {
+      const start = [0.003, 0.01, 0.03, 0.068, 0.08, 0.11, 0.115, 0.12, 0.11, 0.13];
+      const end = [0.14, 0.14, 0.13, 0.14, 0.13, 0.11, 0.09, 0.085, 0.06, 0.032, 0.01, 0];
+      const desired = Math.max(0, (length - 1.8) / 0.13);
+      const cycles = Math.floor(desired / 33),
+        extra = desired % 33;
+      const tail = [0, 9, 16, 25, 33].reduce((a, b) => (Math.abs(b - extra) < Math.abs(a - extra) ? b : a));
+      start.forEach((step, i) => add(i, step));
+      for (let i = 0; i < cycles * 33 + tail; i++) add(10 + (i % 33), 0.13);
+      end.forEach((step, i) => add(43 + i, step));
+    } else {
+      const cycles = Math.max(0, Math.round((length - 0.7) / 0.606));
+      for (let i = 0; i < 16; i++) add(i, i < 3 ? 0.016 : 0.0245);
+      for (let i = 0; i < cycles * 25; i++) add(16 + (i % 25), 0.606 / 25);
+      for (let i = 0; i < 15; i++) add(41 + i, i >= 14 ? 0 : i > 11 ? 0.016 : 0.0245);
+    }
+    return plan.map(([i, x]) => [i, x / distance]);
+  }
+
+  async function videoWalk(destination, following, canRun) {
+    const sheet = canRun ? "h3-sprint" : "h3-stride";
+    if (!(await Promise.all([filmReady(sheet), filmReady("h3-unfold")])).every(Boolean)) return false;
+    let right = destination.x > pos.x;
+    await pivot(true, right);
+    // Recalculate a moving target each frame. Finish a turn from a planted pose.
+    for (let leg = 0; leg < (following ? 3 : 1) && !pending; leg++) {
+      const goal = following ? prey() : destination;
+      const length = distance(pos, goal) / width;
+      if (length < 0.035) break;
+      if (goal.x > pos.x !== right && Math.abs(goal.x - pos.x) > width * 0.1) {
+        await pivot(false, right);
+        right = !right;
+        await pivot(true, right);
+      }
+      const plan = gaitPlan(length, canRun);
+      const rate = canRun ? 24 : 30;
+      let progress = 0;
+      await animate((1000 * (plan.length - 1)) / rate, (t) => {
+        if (pending) return true;
+        const k = t * (plan.length - 1),
+          i = Math.min(plan.length - 2, Math.floor(k));
+        const fraction = plan[i][1] + (plan[i + 1][1] - plan[i][1]) * (k - i);
+        const next = following ? prey() : destination;
+        const behind = (right ? 1 : -1) * (next.x - pos.x) < -width * 0.16;
+        if (!behind || !following) {
+          const step = (fraction - progress) / Math.max(0.0001, 1 - progress);
+          const cap = following ? (width * length * (fraction - progress) * 1.45) / Math.max(1, distance(pos, next)) : 1;
+          place(between(pos, next, limit(step, 0, cap)));
+        }
+        progress = fraction;
+        paint(sheet, plan[Math.round(k)][0], right);
+      });
+      if (!following || distance(pos, prey()) < width * 0.45) break;
+    }
+    if (following && cursor && !pending && distance(pos, prey()) < width * 0.54) {
+      pose("pounce");
+      await strike(right);
+    }
+    await pivot(false, right);
+    return true;
+  }
+
   const clips = {
     eyes: [
       "bed",
@@ -219,25 +367,26 @@
   // Local start hour, routine, mean pause (seconds) and relative weights.
   // Peaks around dawn and dusk are a design choice, not a fixed feeding schedule.
   const routines = [
-    [0, "night", 20, { sleep: 14, blink: 4, yawn: 4, lick: 1 }],
-    [5, "wake", 9, { yawn: 5, stretch: 7, blink: 3, peek: 3, walk: 2 }],
-    [6, "dawn", 6, { peanut: 5, bottle: 3, walk: 6, pounce: 6, jump: 4, stretch: 4, eyes: 3, scan: 2 }],
-    [8, "morning", 9, { peanut: 2, walk: 5, wash: 6, lick: 3, peek: 3, scan: 3, eyes: 2 }],
-    [11, "noon", 13, { lick: 6, wash: 4, blink: 4, sleep: 5, yawn: 3 }],
-    [13, "nap", 16, { sleep: 10, roll: 4, yawn: 3, blink: 5, stretch: 1 }],
-    [16, "afternoon", 9, { peanut: 2, stretch: 5, walk: 6, roll: 3, scan: 3, peek: 3, wash: 2 }],
-    [18, "dusk", 5, { peanut: 5, bottle: 3, pounce: 7, jump: 6, walk: 6, eyes: 3, scan: 2, stretch: 2 }],
-    [20, "play", 7, { peanut: 5, bottle: 3, roll: 4, pounce: 5, walk: 4, eyes: 4, peek: 3, jump: 2, wash: 2 }],
-    [22, "bedtime", 13, { lick: 5, yawn: 5, sleep: 8, blink: 4, roll: 2 }],
+    [0, "night", 20, { knead: 3, ears: 2, sleep: 14, blink: 4, yawn: 4, lick: 1 }],
+    [5, "wake", 9, { knead: 5, nose: 3, yawn: 5, stretch: 7, blink: 3, peek: 3, walk: 2 }],
+    [6, "dawn", 6, { tilt: 3, meow: 4, peanut: 5, bottle: 3, walk: 6, pounce: 6, jump: 4, stretch: 4, eyes: 3, scan: 2 }],
+    [8, "morning", 9, { scratch: 3, nose: 3, ears: 4, peanut: 2, walk: 5, wash: 6, lick: 3, peek: 3, scan: 3, eyes: 2 }],
+    [11, "noon", 13, { scratch: 3, nose: 4, lick: 6, wash: 4, blink: 4, sleep: 5, yawn: 3 }],
+    [13, "nap", 16, { knead: 4, ears: 2, sleep: 10, roll: 4, yawn: 3, blink: 5, stretch: 1 }],
+    [16, "afternoon", 9, { tilt: 5, scratch: 3, peanut: 2, stretch: 5, walk: 6, roll: 3, scan: 3, peek: 3, wash: 2 }],
+    [18, "dusk", 5, { ears: 3, meow: 4, tilt: 3, peanut: 5, bottle: 3, pounce: 7, jump: 6, walk: 6, eyes: 3, scan: 2, stretch: 2 }],
+    [20, "play", 7, { tilt: 5, meow: 3, ears: 4, knead: 2, peanut: 5, bottle: 3, roll: 4, pounce: 5, walk: 4, eyes: 4, peek: 3, jump: 2, wash: 2 }],
+    [22, "bedtime", 13, { knead: 5, nose: 3, lick: 5, yawn: 5, sleep: 8, blink: 4, roll: 2 }],
   ];
   function routine() {
     const hour = new Date().getHours();
     return routines.findLast((r) => hour >= r[0]);
   }
-  const fridge = get("#taotao-fridge"),
-    toggle = get("#taotao-chat-toggle"),
+  const shelf = get("#taotao-perch");
+  const perched = (at = scene) => at === "shelf";
+  const toggle = get("#taotao-chat-toggle"),
     form = get("#taotao-chat"),
-    input = get("input"),
+    input = get("#taotao-chat input"),
     panel = get("#taotao-bubble"),
     link = get("#taotao-link");
   const recalls = document.querySelectorAll("#taotao-recall, #taotao-return");
@@ -249,8 +398,8 @@
   let scene = "bed",
     pos,
     bed,
-    landing,
-    perch,
+    customBed = false,
+    ledge,
     width,
     height;
   let clock = 0,
@@ -284,13 +433,21 @@
     if (!panel.hidden) positionPanel();
   }
   function schedule() {
-    next = clock + (scene === "fridge" ? 7 : routine()[2]) * (720 + 560 * Math.random());
+    planned = null;
+    const delay = perched() ? (previous === "jump" ? 1.4 : 3.6) : routine()[2];
+    next = clock + delay * (720 + 560 * Math.random());
   }
   function choose() {
-    if (scene === "fridge") return "down";
+    if (perched()) {
+      if (previous === "jump" && !navigator.connection?.saveData) return perchClips[Math.floor(Math.random() * perchClips.length)];
+      return "down";
+    }
     const weights = routine()[3];
-    const choices = Object.entries(weights).filter(([a]) => a !== previous && (a !== "jump" || innerHeight > height + width + 36));
-    if (scene === "floor") choices.push(["home", 10]);
+    const choices = Object.entries(weights).filter(([a]) => a !== previous && (a !== "jump" || canJump()));
+    if (scene === "floor") {
+      if (previous !== "watch") choices.push(["watch", 3]);
+      choices.push(["home", 10]);
+    }
     let n = Math.random() * choices.reduce((sum, [, w]) => sum + w, 0);
     return choices.find(([, w]) => (n -= w) < 0)?.[0] || "home";
   }
@@ -313,7 +470,7 @@
   // including foreshortened poses. Never stretch a still image to turn its head.
   const sizes = {
     focus: 320,
-    seated: 129,
+    seated: 156,
     unfold: 267,
     land: 239,
     emerge: 316,
@@ -341,17 +498,19 @@
     drop: 252,
   };
   function draw(sheet, i, flip = false, dx = 0, dy = 0) {
-    const img = sprites[sheet];
+    const video = typeof sheet !== "string";
+    const img = video ? sheet : sprites[sheet];
     if (!img) return;
-    const cols = sheet === "focus" || sheet === "seated" ? 5 : 4;
-    const rows = cols === 5 ? 5 : sheet === "exit" ? 8 : sheet === "swat" ? 3 : 4;
-    const w = sizes[sheet],
+    const film = !video && films[sheet];
+    const cols = film ? film[0] : video ? h3Cols : sheet === "focus" || sheet === "seated" ? 5 : 4;
+    const rows = film ? film[1] : video ? h3Rows : cols === 5 ? 5 : sheet === "exit" ? 8 : sheet === "swat" ? 3 : 4;
+    const w = film ? film[2] : video ? (img.naturalWidth / h3Cols === 330 ? 480 : sizes[scene === "bed" ? "focus" : "seated"]) : sizes[sheet],
       sw = img.width / cols,
       sh = img.height / rows,
       h = (w * sh) / sw;
-    const feet = 338 + dy + (sheet === "swat" ? 26 : 0);
+    const feet = (w === 600 ? 440 : w === 480 ? 352 : 338) + dy + (sheet === "swat" ? 26 : 0);
     ctx.save();
-    ctx.translate(240, feet);
+    ctx.translate(canvas.width / 2, feet);
     if (flip) ctx.scale(-1, 1);
     ctx.drawImage(img, (i % cols) * sw, Math.floor(i / cols) * sh, sw, sh, dx - w / 2, -h, w, h);
     ctx.restore();
@@ -372,11 +531,11 @@
       track = { duration, frame, resolve, start: clock };
     });
   }
-  async function sequence(sheet, frames, flip = false, stopOnTouch = false) {
-    // Preserve deliberate holds, play the transitions at about 20 poses/s.
+  function sequence(sheet, frames, flip = false, stopOnTouch = false) {
+    // Preserve deliberate holds and the original cadence of video frames.
     frames = frames.map(([i, ms]) => [i, ms >= 230 ? ms : Math.min(ms, 55)]);
     const length = frames.reduce((total, [, ms]) => total + ms, 0);
-    await animate(length, (_, t) => {
+    const finished = animate(length, (_, t) => {
       for (const [i, ms] of frames) {
         if (t < ms) {
           paint(sheet, i, flip);
@@ -386,76 +545,78 @@
       }
       if (stopOnTouch && (pending || (nearby() && cursor.time > track.start))) return true;
     });
+    track.canSwat = stopOnTouch && sheet !== "rest";
+    return finished;
   }
 
   // Eye centres in atlas pixels for the 5 x 5 yaw / pitch poses.
   // Keeping these landmarks aligned lets the eyes lead a slower neck turn.
   const eyes = {
     focus: [
-      [73, 56, 105, 62],
-      [89, 56, 125, 61],
-      [104, 57, 143, 58],
-      [125, 57, 160, 60],
-      [150, 56, 179, 60],
-      [74, 69, 108, 72],
-      [91, 69, 128, 71],
-      [104, 70, 143, 70],
-      [127, 69, 163, 71],
-      [150, 70, 179, 70],
-      [75, 80, 106, 83],
-      [90, 83, 128, 85],
-      [104, 87, 142, 87],
-      [128, 88, 164, 87],
-      [151, 88, 181, 88],
-      [76, 96, 106, 101],
-      [94, 98, 132, 100],
-      [105, 103, 144, 102],
-      [128, 102, 163, 100],
-      [150, 104, 181, 102],
-      [76, 111, 106, 119],
-      [96, 117, 131, 119],
-      [105, 120, 144, 120],
-      [128, 120, 164, 117],
-      [151, 124, 182, 121],
+      [56.3, 79.6, 81.1, 80.2],
+      [59.4, 81.7, 85.2, 82.3],
+      [72.5, 79.7, 100, 78.4],
+      [82.9, 79.2, 109, 78.7],
+      [88.1, 79.5, 112.3, 78.4],
+      [60.1, 82, 85.3, 82.8],
+      [63, 83.9, 89.4, 85],
+      [71.8, 84.2, 99.2, 83.2],
+      [80.5, 83.7, 106.3, 83.4],
+      [84.5, 81.5, 109.8, 80.7],
+      [58.8, 88.3, 82.8, 90.9],
+      [64.6, 88.8, 91.2, 90],
+      [71.3, 87.8, 99.2, 88.5],
+      [79.2, 89.4, 105.5, 88.3],
+      [86.9, 89.5, 112.4, 87.9],
+      [56.2, 89.9, 82.6, 93.2],
+      [65.1, 92.3, 91.5, 94.2],
+      [70.6, 92.9, 98.1, 94.2],
+      [77.2, 93.8, 104, 93.9],
+      [80.9, 96.1, 107.3, 96.2],
+      [58.1, 94.5, 82.3, 97.7],
+      [61.8, 94.5, 87.2, 95.9],
+      [70.5, 97.9, 97.9, 99],
+      [79.4, 98.1, 106.1, 97.8],
+      [84.8, 98.6, 109.9, 98.3],
     ],
     seated: [
-      [48, 31, 76, 30],
-      [57, 29, 86, 28],
-      [60, 26, 92, 26],
-      [72, 28, 101, 29],
-      [87, 28, 111, 28],
-      [44, 43, 69, 45],
-      [52, 45, 81, 46],
-      [61, 41, 93, 42],
-      [72, 42, 101, 43],
-      [88, 41, 114, 42],
-      [39, 57, 64, 60],
-      [49, 58, 79, 60],
-      [59, 56, 91, 56],
-      [76, 56, 105, 56],
-      [96, 57, 121, 56],
-      [39, 71, 64, 74],
-      [48, 73, 78, 75],
-      [60, 71, 92, 71],
-      [76, 71, 105, 70],
-      [95, 71, 120, 69],
-      [35, 74, 63, 80],
-      [47, 77, 77, 81],
-      [59, 78, 91, 78],
-      [77, 79, 107, 76],
-      [95, 76, 122, 70],
+      [51.8, 45.7, 72.2, 43],
+      [55.9, 44, 78.2, 44.3],
+      [60.9, 44.4, 82.4, 44.2],
+      [67.6, 45.1, 88.8, 43.3],
+      [71.9, 45.4, 92.5, 45],
+      [53.6, 46.6, 74.8, 46.2],
+      [56.5, 48.6, 78.2, 48.6],
+      [61.5, 48.9, 83.7, 49.2],
+      [68, 49.8, 89, 49.6],
+      [69.5, 48.4, 90.2, 47.9],
+      [48.2, 53.9, 69.8, 54.3],
+      [55.1, 54.1, 76.9, 55.3],
+      [61.1, 53.9, 83.6, 54.9],
+      [67.6, 53.5, 89.8, 55.3],
+      [73.2, 53.6, 94.1, 55.5],
+      [48.7, 57.5, 70.2, 57.3],
+      [56.5, 59.1, 77.4, 58.8],
+      [61.8, 58.1, 83.5, 59.1],
+      [67.2, 58.8, 88.5, 60.5],
+      [68.9, 59.9, 90.5, 61.7],
+      [50, 62.3, 71.1, 59.3],
+      [54.4, 60.3, 74.9, 59.4],
+      [62.3, 61.9, 84.2, 63],
+      [69.3, 61.9, 90.5, 63.6],
+      [73.4, 64.1, 92.7, 64.3],
     ],
   };
   const head = document.createElement("canvas");
-  head.width = 308;
-  head.height = 220;
+  head.width = 320;
+  head.height = 224;
   const layer = head.getContext("2d");
   let gazeX = 0,
     gazeY = 0,
     eyeX = 0,
     eyeY = 0;
   function face() {
-    return { x: pos.x + width * (scene === "bed" ? 0.4 : 0.5), y: pos.y + height * (scene === "bed" ? 0.4 : 0.39) };
+    return { x: pos.x + width * (scene === "bed" ? 0.266 : 0.502), y: pos.y + height * (scene === "bed" ? 0.394 : 0.259) };
   }
   function nearby() {
     return cursor && distance(cursor, face()) < width * 1.55 && clock - cursor.time < 2700;
@@ -502,7 +663,7 @@
     layer.restore();
     const offsetX = limit(eyeX - 0.36 * gazeX, -1, 1);
     const offsetY = limit(eyeY - 0.36 * gazeY, -1, 1);
-    const r = bedPose ? 3.8 : 2.9;
+    const r = bedPose ? 2.2 : 1.7;
     for (const [x, y] of [
       [lx, ly],
       [rx, ry],
@@ -514,7 +675,7 @@
       layer.fillStyle = "#211d1b";
       layer.fill();
       layer.beginPath();
-      layer.arc(px - 1.2, py - 1.8, r * 0.32, 0, 2 * Math.PI);
+      layer.arc(px - r * 0.37, py - r * 0.47, r * 0.32, 0, 2 * Math.PI);
       layer.fillStyle = "#fffefaeb";
       layer.fill();
     }
@@ -570,23 +731,30 @@
       paint(sheet, reverse ? 15 - i : i, flip);
     });
   }
-  function pivot(standing, flip) {
+  async function pivot(standing, flip) {
+    if (await playFilm("h3-unfold", !standing, flip, 32)) return;
+    await loadSprite("unfold");
     return span("unfold", flip, !standing);
   }
   async function rise(up) {
-    await load("focus", "rise", "emerge", "seated");
+    await load("focus", "seated");
+    if (await playFilm("h3-emerge", !up, false, 30)) {
+      setScene(up ? "floor" : "bed");
+      return;
+    }
+    await load("rise", "emerge");
     for (const sheet of up ? ["rise", "emerge"] : ["emerge", "rise"]) {
       await span(sheet, false, !up, 39);
     }
     setScene(up ? "floor" : "bed");
   }
   async function floor() {
-    if (scene === "fridge") await jump(false);
+    if (perched()) await jump(false);
     if (scene === "bed") await rise(true);
   }
   async function returnHome() {
     if (scene === "bed") return;
-    if (scene === "fridge") await jump(false);
+    if (perched()) await jump(false);
     if (distance(pos, bed) > 2) await walk(bed);
     if (!pending) {
       place(bed);
@@ -600,7 +768,7 @@
   }
   const stepFrame = (travel) => Math.floor((12 * travel) / (width * 0.79)) % 12;
   async function walk(destination, following = false) {
-    await load("unfold", "gait", "seated");
+    await loadSprite("seated");
     const first = following ? prey() : destination;
     let right = first.x > pos.x,
       travel = 0,
@@ -608,6 +776,8 @@
       elapsed = 0;
     const active = ["dawn", "dusk", "play"].includes(routine()[1]);
     const canRun = distance(first, pos) > width * 2.6 && Math.random() < (following ? 0.86 : active ? 0.68 : 0.43);
+    if (await videoWalk(first, following, canRun)) return;
+    await load("unfold", "gait");
     if (canRun) await load("dash", "run").catch(() => {});
     await pivot(true, right);
     const walkSpeed = width * 1.32;
@@ -656,6 +826,7 @@
     await pivot(false, right);
   }
   async function strike(right) {
+    if (await playFilm("h3-strike", false, right, 32)) return;
     await loadSprite("catch");
     const ready = pos;
     await animate(890, (_, ms) => {
@@ -669,7 +840,7 @@
   async function chase() {
     const start = { ...pos },
       origin = scene;
-    await load("catch", "gait", "unfold", "seated");
+    await loadSprite("seated");
     await floor();
     if (!pending) await walk(null, true);
     if (!pending) {
@@ -677,71 +848,221 @@
       pose("walk");
       if (origin === "bed") await returnHome();
       else {
-        await walk(origin === "fridge" ? landing : start);
-        if (origin === "fridge" && !pending) await jump(true);
+        if (perched(origin)) await jump(true);
+        else await walk(start);
       }
     }
     quietUntil = clock + 440;
   }
 
-  function positionFridge() {
-    const w = Math.min(width * 0.68, (landing.y - 16) / 2.35);
-    const h = w * 2.35;
-    perch = {
-      x: landing.x + (landing.x + width / 2 > innerWidth / 2 ? -1 : 1) * Math.min(width * 1.04, (innerWidth - width) * 0.44),
-      y: landing.y - h,
-    };
-    Object.assign(fridge.style, { width: w + "px", height: h + "px", left: perch.x + (width - w) / 2 + "px", top: perch.y + height + "px" });
+  // Only the empty side margin may host a ledge. Its height stays fixed from
+  // take-off through landing, even while the reader scrolls.
+  function canJump() {
+    const vw = document.documentElement.clientWidth;
+    return vw >= 1170 && innerHeight >= 520 && (vw - 930) / 2 >= width + 10 && !matchMedia("(pointer: coarse)").matches;
   }
-  function buildFridge() {
-    positionFridge();
-    const g = fridge.getContext("2d");
-    g.clearRect(0, 0, 200, 470);
-    // Only extend the flat door panel. This canvas stays fixed throughout both jumps.
-    g.drawImage(sprites.fridge, 25, 9, 195, 160, 0, 0, 200, 164);
-    g.drawImage(sprites.fridge, 25, 169, 195, 110, 0, 164, 200, 268);
-    g.drawImage(sprites.fridge, 25, 279, 195, 37, 0, 432, 200, 38);
-    fridge.hidden = false;
-    fridge.style.opacity = 1;
+  function station() {
+    const vw = document.documentElement.clientWidth;
+    const side = ledge.left ? 1 : -1;
+    const inset = Math.min((vw - 930) / 4, width * 1.08);
+    const center = ledge.left ? inset : vw - inset;
+    const x = center - width / 2;
+    const floor = innerHeight - 92;
+    const y = Math.min(innerHeight * ledge.level, floor - width * 1.2);
+    const baseY = Math.min(floor, y + width * 1.76);
+    shelf.dataset.side = ledge.left ? "left" : "right";
+    Object.assign(shelf.style, { left: center - width * 0.46 + "px", width: width * 0.92 + "px", top: y + "px" });
+    return { top: { x, y: y - height + width * 0.024 }, base: fit(x + side * width * 1.04, baseY - height) };
+  }
+  function closeShelf() {
+    shelf.removeAttribute("data-open");
+  }
+  // The camera was fixed in the source video. Move the crop along that path,
+  // leaving the shelf anchored to the page. The extra height clears the tail.
+  const jumps = {
+    up: [
+      [0, 0],
+      [0.02767, 0],
+      [0.05731, 0],
+      [0.09091, 0],
+      [0.1166, 0],
+      [0.14427, 0],
+      [0.16798, 0],
+      [0.18775, 0],
+      [0.20356, 0],
+      [0.21937, 0],
+      [0.23913, 0],
+      [0.26285, 0],
+      [0.28854, 0.04144],
+      [0.31621, 0.10811],
+      [0.34387, 0.19279],
+      [0.37154, 0.27748],
+      [0.39723, 0.35856],
+      [0.42095, 0.43964],
+      [0.44664, 0.51171],
+      [0.47036, 0.56937],
+      [0.49605, 0.63063],
+      [0.52372, 0.67748],
+      [0.55138, 0.72252],
+      [0.58498, 0.77117],
+      [0.61067, 0.81261],
+      [0.63439, 0.84865],
+      [0.65415, 0.88108],
+      [0.67194, 0.91171],
+      [0.68972, 0.93874],
+      [0.70553, 0.96577],
+      [0.72332, 0.98559],
+      [0.74506, 1],
+      [0.7668, 1],
+      [0.79249, 1],
+      [0.81621, 1],
+      [0.83992, 1],
+      [0.85573, 1],
+      [0.86957, 1],
+      [0.88142, 1],
+      [0.89921, 1],
+      [0.91304, 1],
+      [0.92292, 1],
+      [0.93281, 1],
+      [0.94862, 1],
+      [0.96443, 1],
+      [0.97826, 1],
+      [0.99012, 1],
+      [1, 1],
+    ],
+    down: [
+      [0, 0],
+      [0.00593, 0],
+      [0.01383, 0],
+      [0.01976, 0],
+      [0.02767, 0],
+      [0.04348, 0],
+      [0.05731, 0],
+      [0.07708, 0],
+      [0.10277, 0],
+      [0.13636, 0],
+      [0.17984, 0.02342],
+      [0.23518, 0.07568],
+      [0.3004, 0.14054],
+      [0.36759, 0.20721],
+      [0.41304, 0.25766],
+      [0.44664, 0.30631],
+      [0.48024, 0.36036],
+      [0.51581, 0.42162],
+      [0.55534, 0.48649],
+      [0.59486, 0.55495],
+      [0.63439, 0.63063],
+      [0.67589, 0.71532],
+      [0.71542, 0.80541],
+      [0.74901, 0.91351],
+      [0.77866, 0.98378],
+      [0.8004, 1],
+      [0.81225, 1],
+      [0.81818, 1],
+      [0.82016, 1],
+      [0.82411, 1],
+      [0.83399, 1],
+      [0.84387, 1],
+      [0.85771, 1],
+      [0.87154, 1],
+      [0.8834, 1],
+      [0.89526, 1],
+      [0.90514, 1],
+      [0.91502, 1],
+      [0.92688, 1],
+      [0.93676, 1],
+      [0.94466, 1],
+      [0.95455, 1],
+      [0.96443, 1],
+      [0.97233, 1],
+      [0.98024, 1],
+      [0.98814, 1],
+      [0.99605, 1],
+      [1, 1],
+    ],
+  };
+  async function leap(up, start, end, right) {
+    if (!chat) panel.hidden = true;
+    const frames = up ? jumps.up : jumps.down;
+    canvas.width = 600;
+    canvas.height = 440;
+    canvas.style.width = "187.5%";
+    canvas.style.bottom = "-4.375%";
+    try {
+      await animate((frames.length * 1000) / 32, (t) => {
+        const i = Math.min(frames.length - 1, Math.floor(t * frames.length));
+        const [x, y] = frames[i];
+        place({ x: start.x + (end.x - start.x) * x, y: start.y + (end.y - start.y) * y });
+        paint(up ? "h3-up" : "h3-down", i, right);
+      });
+    } finally {
+      canvas.width = 480;
+      canvas.height = 352;
+      canvas.style.removeProperty("width");
+      canvas.style.removeProperty("bottom");
+      paint("h3-unfold", 47, right);
+    }
   }
   async function jump(up) {
-    if (up === (scene === "fridge")) return;
-    await load("fridge", "lift", "drop", "unfold", "seated", "gait", "land");
+    if (up === perched() || !canJump()) return;
+    const film = filmReady(up ? "h3-up" : "h3-down");
+    const stance = up ? "h3-judge" : "h3-settle";
+    const prepared = filmReady(stance);
+    await loadSprite("seated");
     if (up) {
-      await floor();
-      const target = fit(pos.x, Math.max(pos.y, width * 1.6 + 18));
-      if (target.y - pos.y > 1) await walk(target);
-      landing = { ...pos };
-      buildFridge();
+      if (!reduce.matches) await floor();
+      if (pending || !canJump()) return;
+      ledge = { left: pos.x + width / 2 < innerWidth / 2, level: Math.random() < 0.5 ? 0.46 : 0.55 };
+      const target = station().base;
+      if (!reduce.matches && distance(pos, target) > 1) await walk(target);
+      if (pending || !canJump()) return;
+      shelf.setAttribute("data-open", "");
     }
     pose(up ? "jump" : "down");
-    const start = up ? landing : perch,
-      end = up ? perch : landing;
+    const { base, top } = station();
+    const start = up ? base : top,
+      end = up ? top : base;
     const right = end.x > start.x;
     if (!reduce.matches) {
       await pivot(true, right);
-      const sheet = up ? "lift" : "drop";
-      const takeoff = up ? 360 : 230,
-        airtime = up ? 475 : 490;
-      const arc = Math.abs(end.y - start.y) * 0.46;
-      await animate(takeoff + airtime + (up ? 225 : 0), (_, ms) => {
-        const t = limit((ms - takeoff) / airtime, 0, 1);
-        const p = between(start, end, t);
-        p.y -= 4 * arc * t * (1 - t);
-        place(p);
-        const launch = up ? 4 : 3;
-        const frame = ms < takeoff ? (launch * ms) / takeoff : t < 1 ? launch + (12 - launch) * t : 12 + (4 * (ms - takeoff - airtime)) / 225;
-        paint(sheet, Math.min(15, Math.floor(frame)), right);
-      });
-      if (!up) await span("land", right, false, 42);
+      if (up && !pending && (await prepared)) await playFilm(stance, false, right, 26);
+      if (up && (!canJump() || pending)) {
+        closeShelf();
+        await pivot(false, right);
+        return;
+      }
+      if (await film) await leap(up, start, end, right);
+      else {
+        await load("lift", "drop", "land");
+        const sheet = up ? "lift" : "drop";
+        const takeoff = up ? 360 : 230,
+          airtime = up ? 475 : 490;
+        const arc = Math.abs(end.y - start.y) * 0.46;
+        await animate(takeoff + airtime + (up ? 225 : 0), (_, ms) => {
+          const t = limit((ms - takeoff) / airtime, 0, 1);
+          const p = between(start, end, t);
+          p.y -= 4 * arc * t * (1 - t);
+          place(p);
+          const launch = up ? 4 : 3;
+          const frame = ms < takeoff ? (launch * ms) / takeoff : t < 1 ? launch + (12 - launch) * t : 12 + (4 * (ms - takeoff - airtime)) / 225;
+          paint(sheet, Math.min(15, Math.floor(frame)), right);
+        });
+        if (!up) await span("land", right, false, 42);
+      }
+      if (!up) {
+        if (!pending && (await prepared)) await playFilm(stance, false, right, 28);
+        closeShelf();
+        setScene("floor");
+      }
       await pivot(false, right);
     }
-    place(end);
-    setScene(up ? "fridge" : "floor");
-    if (!up) {
-      fridge.style.opacity = 0;
-      if (!reduce.matches) await animate(190, () => paint("seated", 12));
-      fridge.hidden = true;
+    if (up && canJump()) {
+      setScene("shelf");
+      place(station().top);
+    } else {
+      setScene("floor");
+      closeShelf();
+      place(canJump() ? station().base : fit(pos.x, pos.y));
     }
   }
 
@@ -753,6 +1074,8 @@
     return { row, flip: x > 0.1 };
   }
   async function swat({ row, flip }) {
+    const response = { 0: "upward", 4: "tap", 8: flip ? "right" : "leftward", 12: "downward" }[row];
+    if (await playFilm("h3-" + response, false, false, 32)) return;
     const sheet = { 0: "high", 4: "tap", 8: "reach", 12: "swat" }[row];
     await loadSprite(sheet);
     if (sheet === "swat")
@@ -796,9 +1119,14 @@
   let animationId;
   function hide() {
     cancelAnimationFrame(animationId);
+    closeShelf();
+    movie = null;
+    for (const name of Object.keys(films)) {
+      delete sprites[name];
+      loads.delete(name);
+    }
     root.hidden = true;
     for (const button of recalls) button.hidden = false;
-    fridge.hidden = true;
     clearTimeout(timer);
     cursor = null;
     armed = false;
@@ -882,7 +1210,6 @@
           draw("exit", 20 + stepFrame((d * width) / 320), false, -d);
         }
         ctx.restore();
-        if (!fridge.hidden) fridge.style.opacity = 1 - limit((t - 1400) / 520, 0, 1);
       });
     } finally {
       hide();
@@ -974,10 +1301,16 @@
   async function toys(action) {
     const tap = action === "peanut",
       sheet = tap ? "bat" : "nudge";
-    await load(sheet, "gait", "unfold", "seated", ...(tap ? ["crouched"] : []));
+    const ready = prepareMovie(tap ? "peanuttap" : "bottletap");
     await floor();
     pose(action);
     const right = pos.x + width / 2 < innerWidth / 2;
+    if (ready) {
+      const image = await ready;
+      if (pending) return;
+      if (image) return sequence(image, h3Frames, right);
+    }
+    await load(sheet, "gait", "unfold", "seated", ...(tap ? ["crouched"] : []));
     if (!tap) {
       await animate(3590, (_, t) => {
         const ms = t - 690;
@@ -1042,11 +1375,17 @@
   async function run(action, aim) {
     if (action === "leave") return leave();
     if (action === "jump" || action === "down") return jump(action === "jump");
+    if (perchClips.includes(action)) {
+      const image = await prepareMovie(action);
+      if (image && perched() && !pending) await sequence(image, h3Frames, false, true);
+      return;
+    }
     if (action === "home") return returnHome();
     if (action === "swat") {
       if (scene === "bed") {
         await swat(aim);
-      } else if (scene === "fridge") {
+      } else if (await playFilm("h3-bat", false, aim.flip, 32)) return;
+      else if (perched()) {
         await loadSprite("groom");
         await sequence(
           "groom",
@@ -1070,16 +1409,26 @@
       await floor();
       if (action === "walk") return walk(destination());
       const right = pos.x < innerWidth / 2 - width / 2;
-      await load("unfold", "catch");
+      await loadSprite("seated");
       await pivot(true, right);
       await strike(right);
       return pivot(false, right);
     }
-    const [sheet, frames] = clips[action];
-    await loadSprite(sheet);
+    const [sheet, frames] = clips[fallback[action] || action];
+    const requestedAt = clock;
+    const ready = prepareMovie(action);
+    if (!ready) await loadSprite(sheet);
     if (["gaze", "bed"].includes(sheet)) await returnHome();
-    else if (sheet !== "groom" || scene !== "fridge") await floor();
+    else if (sheet !== "groom" || !perched()) await floor();
     pose(action);
+    if (ready) {
+      // Start only at frame zero. A slow download can serve a future visit
+      // to this pose, but must never replace a motion already in progress.
+      const image = await Promise.race([ready, new Promise((resolve) => setTimeout(resolve, 1650))]);
+      if (pending || (nearby() && cursor.time > requestedAt)) return;
+      if (image) return sequence(image, h3Frames, false, sheet !== "rest");
+      await loadSprite(sheet);
+    }
     if (sheet === "rest") {
       await loadSprite("lounge");
       await span("lounge", false);
@@ -1092,6 +1441,12 @@
     if (root.hidden || root.dataset.pose === "leave") return;
     if (busy || chat || drag) {
       if (pending?.action !== "leave") pending = { action, aim };
+      // A tap also opens chat. End stationary clips before the clock pauses,
+      // but don't cut a jump short or leave a transition half finished.
+      if (pending?.action === "swat" && track?.canSwat) {
+        track.resolve();
+        track = null;
+      }
       return;
     }
     busy = true;
@@ -1099,8 +1454,15 @@
     armed = false;
     try {
       await run(action, aim);
+      if (chat && pending?.action === "swat") {
+        const tap = pending;
+        pending = null;
+        pose("swat");
+        await run("swat", tap.aim);
+      }
     } catch {
       // Still functional if an optional animation fails to load.
+      if (action === "jump" && !perched()) closeShelf();
       if (action === "leave") hide();
     } finally {
       busy = false;
@@ -1163,7 +1525,39 @@
     get("#taotao-habits strong").textContent = title[period] + " · " + hour(r[0]) + "–" + hour(until);
     get("#taotao-habits span").textContent = window.taotaoReply("habits", { period }).text;
   }
+  const endpoint = root.dataset.chatEndpoint;
+  const aiChoice = get("#taotao-ai");
+  const cloud = get("#taotao-cloud");
+  const hasModel = endpoint === "https://taotao.shihaocheng.com/chat";
+  let conversation = [],
+    inFlight;
+  if (hasModel) {
+    try {
+      aiChoice.checked = localStorage.getItem("taotao.ai") !== "off";
+    } catch {
+      /* Storage can be unavailable. */
+    }
+    aiChoice.addEventListener("change", () => {
+      cancelReply();
+      conversation = [];
+      try {
+        localStorage.setItem("taotao.ai", aiChoice.checked ? "on" : "off");
+      } catch {
+        /* Use the choice for this page. */
+      }
+      say(aiChoice.checked ? "I can answer more questions now!" : "Local replies only. You can still ask me to play!");
+    });
+  }
+  function cancelReply() {
+    inFlight?.abort();
+    inFlight = null;
+  }
   function setChat(open, focus = true) {
+    if (!open) {
+      cancelReply();
+      conversation = [];
+    }
+    if (cloud) cloud.hidden = !open || !hasModel;
     chat = open;
     holding = false;
     catchAt = 0;
@@ -1174,7 +1568,13 @@
     form.hidden = !open;
     if (open) {
       habits();
-      say(focus ? "I’m Taotao. Ask me about Shihao or tell me to jump on the fridge!" : "Gotcha! I’m Taotao, Shihao’s cat.");
+      say(
+        focus
+          ? canJump()
+            ? "I’m Taotao. Ask about Shihao or try “jump up”."
+            : "I’m Taotao. Ask about Shihao or try “stretch”."
+          : "Gotcha! I’m Taotao, Shihao’s cat."
+      );
       if (focus) input.focus({ preventScroll: true });
     } else {
       panel.hidden = true;
@@ -1196,17 +1596,89 @@
   document.addEventListener("pointerdown", (e) => {
     if (chat && !root.contains(e.target)) setChat(false);
   });
+  // Direct commands, greetings, contact and navigation stay instant and local.
+  // Longer questions often contain several keywords that would otherwise mask intent.
+  function wantsModel(message, local) {
+    if (!hasModel || !aiChoice.checked || local.verified || local.action === "leave" || local.action === "jump" || local.action === "down")
+      return false;
+    if (/https?:|@|\b(?:api[ _-]?key|password|secret|token|sk-)|密码|密钥|\d{8}/i.test(message)) return false;
+    if (local.unknown) return true;
+    if (/^(?:link(?: please)?|链接|网址|地址|the (?:first|second) one|第[一二][篇个])[?.!。！？ ]*$/i.test(message)) return false;
+    if (
+      /为什么|怎么做到|如何|能否|介绍一下|讲讲|区别|对比|比较|解释|具体|关系|详细|共同点|除了|哪个|哪些|这篇|这两个|那两个|\b(why|compare|explain|difference|between|relate|connects?|which|elaborate|tell me more|how (?:do|does|would|did|could))\b/i.test(
+        message
+      )
+    )
+      return true;
+    if (local.action) return false;
+    return /[\p{Script=Han}]/u.test(message) ? message.length > 14 : message.length > 44;
+  }
+  function rememberTurn(message, text) {
+    if (!hasModel || !aiChoice.checked || /https?:|@|\b(?:api[ _-]?key|password|secret|token|sk-)|密码|密钥|\d{8}/i.test(message)) return;
+    conversation.push({ role: "user", content: message.slice(0, 256) }, { role: "assistant", content: text.slice(0, 320) });
+    conversation = conversation.slice(-4);
+  }
+  async function ask(message, context, local) {
+    const controller = new AbortController();
+    inFlight = controller;
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    say("Let me think…");
+    let reply = local.action || local.unknown ? { text: "I couldn’t reach my AI just now. I can still show you Shihao’s papers or CV." } : local;
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        mode: "cors",
+        credentials: "omit",
+        cache: "no-store",
+        redirect: "error",
+        referrerPolicy: "no-referrer",
+        signal: controller.signal,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message, history: conversation, ...context }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (
+          typeof data.text === "string" &&
+          data.text.length <= 350 &&
+          /[a-z]/i.test(data.text) &&
+          !/[<>]|https?:|www\.|[^\P{L}\p{Script=Latin}]/iu.test(data.text)
+        ) {
+          const link = typeof data.topic === "string" ? window.taotaoLink(data.topic) : undefined;
+          reply = { text: data.text.trim(), topic: link ? data.topic : undefined, link };
+        }
+      }
+    } catch {
+      /* The local answer remains available offline, on timeout and at the daily limit. */
+    } finally {
+      clearTimeout(timeout);
+    }
+    if (inFlight !== controller || !chat) return;
+    inFlight = null;
+    if (reply.topic) topic = reply.topic;
+    if (reply !== local || !local.unknown) rememberTurn(message, reply.text);
+    say(reply.text, 0, reply.link);
+  }
   form.addEventListener("submit", (e) => {
     e.preventDefault();
-    if (!input.value.trim()) return;
-    const reply = window.taotaoReply(input.value, { scene, pose: root.dataset.pose, period: routine()[1], topic });
+    const message = input.value.trim().slice(0, 512);
+    if (!message) return;
+    cancelReply();
+    const context = { scene, pose: root.dataset.pose, period: routine()[1], topic };
+    const reply = window.taotaoReply(message, { ...context, canJump: canJump() });
     input.value = "";
+    if (wantsModel(message, reply)) {
+      input.focus({ preventScroll: true });
+      ask(message, context, reply);
+      return;
+    }
     if (reply.topic) topic = reply.topic;
     if (reply.action) {
       setChat(false);
-      say(reply.text, 2600);
+      say(reply.text, reply.action === "down" ? 1000 : 2600);
       request(reply.action);
     } else {
+      if (!reply.unknown) rememberTurn(message, reply.text);
       say(reply.text, 0, reply.link);
       input.focus({ preventScroll: true });
     }
@@ -1235,14 +1707,17 @@
   let skipClick = false,
     holding = false;
   function moveBed(p) {
-    if (scene === "bed") bed = p;
+    if (scene === "bed") {
+      customBed = true;
+      bed = p;
+    }
     place(p);
   }
   launcher.addEventListener("pointerdown", (e) => {
     if (e.button || !e.isPrimary) return;
     if (chat) setChat(false);
     skipClick = false;
-    if (busy || scene === "fridge") return;
+    if (busy || perched()) return;
     drag = { id: e.pointerId, dx: pos.x - e.clientX, dy: pos.y - e.clientY, start: pos };
     launcher.setPointerCapture(e.pointerId);
   });
@@ -1265,7 +1740,7 @@
   });
   launcher.addEventListener("keydown", (e) => {
     const delta = { ArrowUp: [0, -22], ArrowDown: [0, 22], ArrowRight: [22, 0], ArrowLeft: [-22, 0] }[e.key];
-    if (!delta || busy || scene === "fridge") return;
+    if (!delta || busy || perched()) return;
     e.preventDefault();
     moveBed(fit(pos.x + delta[0], pos.y + delta[1]));
     schedule();
@@ -1322,7 +1797,13 @@
     // Bound the simulation step to preserve the in-between poses after a slow frame.
     const dt = last ? Math.min(26, now - last) : 0;
     last = now;
-    if (document.hidden || (chat && root.dataset.pose !== "swat") || drag || (holding && root.dataset.pose !== "leave" && !pending)) return;
+    if (
+      document.hidden ||
+      (chat && root.dataset.pose !== "swat" && pending?.action !== "swat") ||
+      drag ||
+      (holding && root.dataset.pose !== "leave" && !pending)
+    )
+      return;
     clock += dt;
     if (track) {
       const t = pending?.action === "leave" ? track.duration : Math.min(clock - track.start, track.duration);
@@ -1352,7 +1833,13 @@
       watch(dt);
       if (cursor && clock - cursor.time > 3800 && !armed) cursor = null;
     }
-    if (clock >= next && !nearby()) play(choose());
+    if (clock >= next - 1600 && !nearby()) {
+      if (!planned) {
+        planned = choose();
+        prepareMovie(["peanut", "bottle"].includes(planned) ? planned + "tap" : planned);
+      }
+      if (clock >= next) play(planned);
+    }
   }
   function measure() {
     const r = launcher.getBoundingClientRect();
@@ -1373,10 +1860,11 @@
     pending = null;
     quietUntil = 0;
     forgetCursor();
-    const r = measure();
+    const initial = measure();
     root.style.right = "auto";
     root.style.bottom = "auto";
-    bed = fit(r.left, r.top);
+    customBed = false;
+    bed = fit(initial.left, initial.top);
     place(bed);
     schedule();
     last = 0;
@@ -1399,15 +1887,17 @@
     }
   }
   function resize() {
-    if (root.hidden || chat) return;
+    if (root.hidden) return;
     const old = width;
     measure();
-    bed = fit(bed.x + old - width, bed.y);
-    if (!fridge.hidden) {
-      landing = fit(landing.x, Math.max(landing.y, width * 1.6 + 18));
-      positionFridge();
+    bed = customBed
+      ? fit(bed.x + old - width, bed.y)
+      : fit(innerWidth - width - (innerWidth < 768 ? 15 : 24), innerHeight - height - (innerWidth < 768 ? 10 : 114));
+    if (!canJump()) {
+      closeShelf();
+      if (perched()) setScene("floor");
     }
-    place(scene === "fridge" ? perch : scene === "bed" ? bed : fit(pos.x, pos.y));
+    place(perched() ? station().top : scene === "bed" ? bed : fit(pos.x, pos.y));
   }
   window.addEventListener("resize", resize);
   window.addEventListener("pageshow", () => {

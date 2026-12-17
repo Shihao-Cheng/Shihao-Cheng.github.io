@@ -62,11 +62,58 @@
   pointer-events: none;
   transform: translateX(-50%);
 }
-#taotao-fridge {
+/* The cat lands on the cover. Reveal only the paper edge, in the free margin. */
+#taotao-perch {
   position: fixed;
   pointer-events: none;
-  filter: drop-shadow(0 3px 3px #1e23281f);
-  max-width: none;
+  box-sizing: border-box;
+  opacity: 0;
+  height: 12px;
+  background: #57769c;
+  border-block: 2px solid #45668d;
+  box-shadow: 0 4px 6px -4px #182d4a52;
+  clip-path: inset(-6px -6px -12px 100%);
+  transition:
+    clip-path 0.36s ease-in-out,
+    opacity 0.22s ease;
+}
+#taotao-perch[data-side="left"] {
+  clip-path: inset(-6px 100% -12px -6px);
+}
+#taotao-perch[data-open] {
+  opacity: 1;
+  clip-path: inset(-6px -6px -12px -6px);
+}
+#taotao-perch::before,
+#taotao-perch::after {
+  content: "";
+  position: absolute;
+}
+#taotao-perch::before {
+  inset: 0 2px 0 5px;
+  background: linear-gradient(#e2e8f0, #fffefa 35%, #d2dbe8 40%, #fffefa 56%, #f4f5f7 80%, #d1dbe5);
+}
+#taotao-perch::after {
+  top: 0;
+  right: 16%;
+  width: 7px;
+  height: 16px;
+  background: #7795b9;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 79%, 0 100%);
+}
+#taotao-perch[data-side="left"]::after {
+  right: auto;
+  left: 16%;
+}
+@media (prefers-reduced-motion: reduce) {
+  #taotao-perch {
+    transition: none;
+  }
+}
+@media (max-width: 1169px), (max-height: 519px), (pointer: coarse) {
+  #taotao-perch {
+    display: none;
+  }
 }
 #taotao #taotao-chat-toggle {
   position: absolute;
@@ -226,17 +273,16 @@
     opacity: 0;
   }
 }
+#taotao:is([data-pose="jump"], [data-pose="down"]):not([data-chat]):not(:focus-within):not(:hover) #taotao-chat-toggle {
+  opacity: 0;
+}
 #taotao[data-pose="leave"] button:not(#taotao-open) {
   visibility: hidden;
 }
 #taotao[data-pose="leave"] #taotao-open {
   pointer-events: none;
 }
-#taotao-fridge {
-  transition: opacity 0.18s ease;
-}
 @media (prefers-reduced-motion: reduce) {
-  #taotao-fridge,
   #taotao #taotao-chat-toggle {
     transition: none;
   }
@@ -264,6 +310,26 @@
 #taotao-links a + a {
   border-left: 1px solid var(--global-theme-border);
 }
+#taotao[data-chat] #taotao-cloud:not([hidden]) {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 9px 0 0;
+  color: var(--global-text-color-light);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.35;
+  cursor: pointer;
+}
+#taotao-ai {
+  position: static;
+  opacity: 1;
+  pointer-events: auto;
+  flex: none;
+  margin: 2px 0;
+  accent-color: var(--global-theme-color);
+}
 #taotao-habits {
   font-size: 12px;
   line-height: 1.38;
@@ -290,9 +356,12 @@
 html body #taotao,
 html body #taotao #taotao-open,
 html body #taotao #taotao-bubble,
-html body #taotao #taotao-open canvas,
-html body #taotao #taotao-fridge {
+html body #taotao #taotao-open canvas {
   transition-property: opacity !important;
+}
+
+html body #taotao #taotao-perch {
+  transition-property: clip-path, opacity !important;
 }
 
 /* No extra gap between search and theme while the paw is hidden. */

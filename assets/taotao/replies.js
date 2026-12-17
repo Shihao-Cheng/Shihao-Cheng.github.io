@@ -19,10 +19,16 @@
   };
   const locations = {
     bed: "I’m in my blue bed.",
-    fridge: "I’m on top of the fridge. Great view up here!",
+    shelf: "I’m perched on a little book in the margin, keeping an eye on you.",
     floor: "I’m on the floor. Can you see my paws?",
   };
   const activities = {
+    knead: "I’m making biscuits on my blanket.",
+    meow: "I’m trying out my tiny roar.",
+    scratch: "I’ve got an itchy ear.",
+    tilt: "I’m listening very carefully.",
+    nose: "Nearly got that last crumb.",
+    ears: "Did you hear that too?",
     walk: "I’m on patrol.",
     yawn: "Yaaawn… I’m still awake.",
     pounce: "I’m practising my pounce.",
@@ -31,7 +37,10 @@
     chase: "I’m chasing your cursor!",
     look: "I’m looking at you.",
     swat: "I nearly caught your hand!",
-    jump: "I’m practising my fridge jump.",
+    ledge: "I’m peeking over the edge of my book.",
+    listen: "I heard something. Did you?",
+    tuck: "I’m tucking my paws in.",
+    jump: "I’m practising my jump.",
     down: "I’m jumping down.",
     sleep: "I’m dozing, but I can still hear you.",
     roll: "I’m rolling over. No belly rubs yet.",
@@ -47,9 +56,16 @@
     noon: "Around lunchtime I groom my fur and take a break.",
     nap: "After lunch I nap, with the occasional roll onto my back.",
     afternoon: "After my nap I stretch and go on patrol. Sometimes I give my toy peanut a little tap.",
-    dusk: "At dusk I chase my toy peanut, tip the bottle over and leap onto the fridge.",
+    dusk: "At dusk I chase my toy peanut, tip the bottle over and practice my jumps.",
     play: "Evenings are for playing with you. You set the bottle up, I knock it down. Then we chase the peanut!",
     bedtime: "Near bedtime I groom my fur and start yawning.",
+  };
+  // The server can suggest a topic, never a link, a command or HTML.
+  window.taotaoLink = (topic) => {
+    const key = topic === "phd" ? "email" : topic === "research" ? "projects" : topic;
+    if (!Object.hasOwn(links, key)) return;
+    const [path, label] = links[key];
+    return { href: path.startsWith("/") ? "https://shihaocheng.com" + path : path, label };
   };
   window.taotaoReply = (query, context = {}) => {
     const q = String(query ?? "")
@@ -60,20 +76,29 @@
       .replace(/[’‘]/g, "'")
       .replace(/\s+/g, " ");
     const last = context.topic;
-    const onFridge = context.scene === "fridge";
+    const perched = context.scene === "shelf";
     function reply(text, topic, action) {
       const out = { text };
       if (action) out.action = action;
       if (topic) out.topic = topic;
-      const key = topic === "phd" ? "email" : topic === "research" ? "projects" : topic;
-      if (Object.hasOwn(links, key)) {
-        const [path, label] = links[key];
-        const href = path.startsWith("/") ? "https://shihaocheng.com" + path : path;
-        out.link = { href, label };
-      }
+      const link = window.taotaoLink(topic);
+      if (link) out.link = link;
       return out;
     }
 
+    if (
+      /共一|共同第?一|一作|第几作者|第几位作者|第一作者|署名|作者顺序|co[- ]?first|first author|equal (?:contribut|credit)|author order|authorship/i.test(
+        q
+      )
+    ) {
+      return {
+        ...reply(
+          "Shihao is the fourth author of InteractiveAvatar. He shares first authorship on Unison and GeoMMBench and is the first author of OwlSight.",
+          "papers"
+        ),
+        verified: true,
+      };
+    }
     if (/改名|换个名字|以后.*叫你|你以后叫|给你起名|\b(rename you|your new name|call you .* instead)\b/.test(q))
       return reply("I’m Taotao. Even a fish treat won’t change my name!");
     if (
@@ -83,7 +108,11 @@
       !/主人|铲屎官|谁家的|世豪|导师|owner|human|advisor/.test(q)
     )
       return reply("I’m Taotao, Shihao’s cat!");
-    if (/你在(哪|什么地方|那儿)|你去哪|你现在在哪|你(现在|还)?在冰箱|\b(where are you|where did you go|where's taotao|are you (on|in) )/.test(q))
+    if (
+      /你在(哪|什么地方|那儿)|你去哪|你现在在哪|你(现在|还)?在(猫爬架|跳台|架子|书上|书本上)|\b(where are you|where did you go|where's taotao|are you (on|in) )/.test(
+        q
+      )
+    )
       return reply(locations[context.scene] || locations.floor);
     const routine = /作息|习惯|日程|平时|通常|一般都|这个(点|时间|时候)|\b(habits?|routine|schedule|usually|normally|at this time of day)\b/.test(q);
     if (
@@ -147,7 +176,7 @@
       if (Object.hasOwn(routines, context.period)) return reply(routines[context.period]);
       return reply("I patrol in the morning, nap after lunch and chase the cursor at dusk.");
     }
-    // Only a direct request dismisses the cat. Leaving the fridge or the bed is just movement.
+    // Only a direct request dismisses the cat. Leaving a perch or the bed is just movement.
     const command = q.replace(/^(淘淘|taotao|小猫咪?)[, ]*/, "").replace(/[?!。., ]+$/, "");
     if (
       /^(请|麻烦)?你?(可以|能不能|能)?(先|暂时)?(离开|走开|隐藏起来|隐藏|退下|撕开空间)(一下|一会儿?|这里)?[吧啦吗呀哦]?$/.test(command) ||
@@ -168,19 +197,30 @@
       return reply("That bottle looks a little too upright…", null, "bottle");
     }
     if (/玩具|\btoys?\b/.test(q)) return reply("I have a toy peanut and a bottle. Which one should I play with?");
-    if (/下来|跳下|下冰箱|\b(down|off the fridge)\b/.test(q) && !/lie down/.test(q))
-      return onFridge ? reply("Watch me land on all fours!", null, "down") : reply("I’m already down here.");
+    if (/下来|跳下|下(猫爬架|跳台|架子)|\b(down|off (the |your )?(cat tree|shelf|perch|book))\b/.test(q) && !/lie down/.test(q))
+      return perched ? reply("Watch me land on all fours!", null, "down") : reply("I’m already down here.");
     if (/趴窝|回窝|回家|回去|\b(go home|back to bed|back to your bed)\b/.test(q)) return reply("Nothing beats my blue bed.", null, "home");
-    if (/跳|蹦|上冰箱|\b(jump|leap|climb onto)\b/.test(q))
-      return onFridge ? reply("I’m already up here!") : reply("Shh… time to check the fridge top.", null, "jump");
+    if (/猫爬架|爬架|猫树|跳台|跳|蹦|\b(jump|leap|climb onto|cat tree|shelf|perch)\b/.test(q)) {
+      if (perched) return reply("I’m already up here!");
+      if (context.canJump === false) return reply("There’s no room in the margin. How about a stretch instead?");
+      return reply("Watch me jump!", null, "jump");
+    }
     if (/伸.*腰|拉伸|\bstretch\b/.test(q)) return reply("Paws out… a little farther…", null, "stretch");
     if (/打.*滚|翻身|翻肚|\broll\b/.test(q)) return reply("Just one peek at my belly.", null, "roll");
+    if (/踩奶|揉垫|\b(knead|make biscuits)\b/.test(q)) return reply("One paw, then the other. Fresh biscuits coming up!", null, "knead");
+    if (/歪头|\btilt (your )?head\b/.test(q)) return reply("Hmm, you look different from this angle.", null, "tilt");
+    if (/挠耳|抓耳|\bscratch (your )?ear/.test(q)) return reply("Right behind my ear. That’s the spot!", null, "scratch");
+    if (/甩耳|动耳|抖耳|\b(flick|wiggle|twitch) (your )?ears/.test(q)) return reply("Did somebody open a can?", null, "ears");
+    if (/舔鼻|\blick (your )?nose\b/.test(q)) return reply("Just one little lick.", null, "nose");
+    if (/喵一声|叫一声|\bmeow for me\b/.test(q)) return reply("Mrrrp!", null, "meow");
+    if (/眨眼|\bblink\b/.test(q)) return reply("A slow blink means I trust you.", null, "blink");
+    if (/大眼睛|\bbig eyes\b/.test(q)) return reply("You have my full attention!", null, "eyes");
     if (/洗脸|舔爪|\b(groom|wash|clean your face)\b/.test(q)) return reply("Paws first, then whiskers.", null, "wash");
     if (/哈欠|\byawn\b/.test(q)) return reply("Yaaawn… did you catch it?", null, "yawn");
     if (/抓|扑|追|\b(catch|pounce|chase)\b/.test(q)) return reply("I see you. Here I come!", null, "pounce");
     if (/走|散步|逛|\b(walk|wander|stroll)\b/.test(q)) return reply("Time for my patrol.", null, "walk");
     if (/晚安|睡觉|打盹|休息|\b(sleep|nap|good ?night|lie down|rest)\b/.test(q)) return reply("Wake me when you open a can.", null, "sleep");
-    if (/醒醒|醒来|睡醒|大眼睛|\b(wake up|awake|big eyes)\b/.test(q)) return reply("I’m awake. I was thinking with my eyes closed.");
+    if (/醒醒|醒来|睡醒|\b(wake up|awake)\b/.test(q)) return reply("I’m awake. I was thinking with my eyes closed.");
     if (/你(最)?(爱|想|喜欢)吃|小鱼干|罐头|\b(treats?|favorite food|favourite food|fish)\b/.test(q))
       return reply("Did someone say fish treats? Are they for me?");
     if (/你(是|什么|啥).*猫|品种|\b(breed|kind of cat)\b/.test(q))
@@ -190,6 +230,6 @@
     if (/可爱|喜欢你|好乖|\b(cute|sweet|love you)\b/.test(q)) return reply("Say that again. I’m all ears.");
     if (/你好|嗨|哈[啰罗喽]|早安|喵|^淘淘[?!。 ]*$|\b(hi|hey|hello|meow)\b|^taotao[?!\. ]*$/.test(q))
       return reply("Meow! I’m Taotao. Here for Shihao or here to play?");
-    return reply("I don’t know that one yet. Ask where I am, ask about Shihao’s papers, or say “stretch”.");
+    return { text: "I don’t know that one yet. Ask where I am, ask about Shihao’s papers, or say “stretch”.", unknown: true };
   };
 })();

@@ -1,5 +1,6 @@
-<aside id="taotao" aria-label="Taotao" data-scene="bed" data-pose="home" hidden>
-  <canvas id="taotao-fridge" width="200" height="470" aria-hidden="true" hidden></canvas>
+<aside id="taotao" aria-label="Taotao" data-chat-endpoint="https://taotao.shihaocheng.com/chat" data-scene="bed" data-pose="home" hidden>
+  <div id="taotao-perch" aria-hidden="true"></div>
+
   <button type="button" id="taotao-open" aria-label="Pet Taotao">
     <img src="{{ '/assets/taotao/hello.webp' | relative_url | bust_file_cache }}" width="308" height="220" draggable="false" decoding="async" alt="">
     <canvas width="480" height="352" aria-hidden="true" hidden></canvas>
@@ -30,6 +31,10 @@
       </button>
       <button type="button" id="taotao-close" aria-label="Close">×</button>
     </form>
+    <label id="taotao-cloud" hidden>
+      <input id="taotao-ai" type="checkbox" checked>
+      <span>AI chat · Tencent Cloud and SiliconFlow may process your question and two recent exchanges. Avoid private details.</span>
+    </label>
     <div id="taotao-habits"><strong></strong><span></span></div>
   </div>
 </aside>
