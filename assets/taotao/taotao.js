@@ -251,13 +251,25 @@
   }
   const clamp = (n) => Math.min(1, Math.max(0, n));
   const smooth = (n) => clamp(n) ** 2 * (3 - 2 * clamp(n));
+  const jumpHeight = 382;
+  function drawFridge(center, top, floor) {
+    // Make only the blank lower door taller. Preserve the magnets, handles and feet.
+    const fridge = sprites[3];
+    const [left, y, width, height] = [25, 9, 195, 307];
+    const x = Math.round(center) - 50;
+    const upper = Math.round(height * 0.52),
+      lower = Math.round(height * 0.88);
+    ctx.drawImage(fridge, left, y, width, upper, x, top, 100, 82);
+    ctx.drawImage(fridge, left, y + upper, width, lower - upper, x, top + 82, 100, floor - top - 101);
+    ctx.drawImage(fridge, left, y + lower, width, height - lower, x, floor - 19, 100, 19);
+  }
   function jump(t) {
     // Track the landing only after all four feet settle on the refrigerator.
     const pan = 147 * smooth((t - 1670) / 530),
-      floor = 285,
+      floor = jumpHeight - 17,
       top = 130;
     shadow(163 + pan, floor, 68);
-    sprite(ctx, 3, [25, 9, 195, 307], 163 + pan, floor, 99);
+    drawFridge(163 + pan, top, floor);
     let n, x, y, w;
     if (t < 300) [n, x, y, w] = [0, 474, floor, 145];
     else if (t < 560) [n, x, y, w] = [1, 476, floor, 152];
@@ -268,7 +280,7 @@
       n = u < 0.32 ? 3 : u < 0.7 ? 4 : 5;
       w = [0, 0, 0, 155, 175, 161][n];
       x = 447 - 255 * u;
-      const centerY = 207 - 125 * u - 224 * u * (1 - u);
+      const centerY = (floor - 78) * (1 - u) + (top - 48) * u - 320 * u * (1 - u);
       y = centerY + (n === 3 ? 70 : n === 4 ? 51 : 52);
     } else if (t < 1310) [n, x, y, w] = [6, 184, top + 2, 141];
     else if (t < 1470) [n, x, y, w] = [7, 179, top + 2, 131];
@@ -279,7 +291,9 @@
     return t < 2200;
   }
   function draw(action, elapsed) {
-    ctx.clearRect(0, 0, 620, 302);
+    const height = action === "jump" ? jumpHeight : 302;
+    if (ctx.canvas.height !== height) ctx.canvas.height = height;
+    ctx.clearRect(0, 0, 620, height);
     ctx.imageSmoothingQuality = "high";
     const t = reduce.matches ? 6000 : elapsed;
     if (action === "jump") return jump(t);
