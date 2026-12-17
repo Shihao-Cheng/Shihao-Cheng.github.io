@@ -50,6 +50,10 @@
     <!-- Footer -->
     {% include footer.liquid %}
 
+    {% if page.url == '/' %}
+      {% include taotao.liquid %}
+    {% endif %}
+
     <!-- JavaScripts -->
     {% include scripts.liquid %}
   </body>
