@@ -637,6 +637,14 @@ ul.task-list input[type="checkbox"] {
 // Experience / Education / Awards on the about page
 // =============================================================
 .exp-grid {
+  --exp-bg: #fbfaf8;
+  --exp-border: #e1e0dc;
+  --exp-current-border: #d2d8df;
+  --exp-marker: #6785a9;
+  --exp-hover-border: #b7c0ca;
+  --exp-meta: #606b7d;
+  --exp-detail: #465366;
+
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
   gap: 0.875rem;
@@ -651,20 +659,37 @@ ul.task-list input[type="checkbox"] {
   align-content: start;
   gap: 0.25rem 0.875rem;
   padding: 1rem;
-  border: 1px solid;
+  background: var(--exp-bg);
+  border: 1px solid var(--exp-border);
   scroll-margin-top: 72px;
   font-size: 0.9rem;
   line-height: 1.45;
   text-wrap: balance;
 
+  &.exp-current {
+    position: relative;
+    background: var(--global-card-bg-color);
+    border-color: var(--exp-current-border);
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: -1px auto -1px -1px;
+      width: 3px;
+      background: var(--exp-marker);
+    }
+
+    .exp-meta span {
+      color: var(--global-theme-color);
+      font-weight: 500;
+    }
+  }
+
   @media (hover: hover) {
-    transition:
-      border-color 0.16s ease,
-      box-shadow 0.16s ease;
+    transition: border-color 0.16s ease;
 
     &:hover {
       border-color: var(--exp-hover-border);
-      box-shadow: 2px 2px 0 var(--exp-shadow);
     }
   }
 
@@ -675,14 +700,14 @@ ul.task-list input[type="checkbox"] {
   }
 
   .exp-meta {
-    font-size: 0.8rem;
+    font-size: 0.7875rem;
     font-variant-numeric: tabular-nums;
-    color: var(--global-text-color-light);
+    color: var(--exp-meta);
   }
 
   .exp-org {
     margin: 0;
-    font-size: 1.08rem;
+    font-size: 1.0625rem;
     font-weight: 700;
     line-height: 1.3;
 
@@ -692,7 +717,7 @@ ul.task-list input[type="checkbox"] {
   }
 
   .exp-role {
-    color: var(--exp-color);
+    color: var(--global-theme-color);
     font-weight: 500;
 
     a {
@@ -712,37 +737,12 @@ ul.task-list input[type="checkbox"] {
   }
 
   .exp-detail {
-    color: var(--global-text-color);
+    font-size: 0.894rem;
+    color: var(--exp-detail);
 
     strong {
-      font-weight: 700;
+      font-weight: 500;
     }
-  }
-}
-
-.exp-work {
-  --exp-color: var(--global-theme-color);
-  --exp-hover-border: #a3b9d7;
-  --exp-shadow: rgba(54, 93, 145, 0.09);
-  background-color: var(--global-theme-surface);
-  border-color: var(--global-theme-border);
-}
-
-.exp-school {
-  --exp-color: var(--global-accent-color);
-  --exp-hover-border: #d6b4bb;
-  --exp-shadow: rgba(148, 75, 99, 0.08);
-  background-color: var(--global-accent-surface);
-  border-color: var(--global-accent-border);
-}
-
-html[data-theme="dark"] {
-  .exp-work {
-    --exp-hover-border: #506a89;
-  }
-
-  .exp-school {
-    --exp-hover-border: #805664;
   }
 }
 
@@ -753,8 +753,7 @@ html[data-theme="dark"] {
   place-items: center;
   aspect-ratio: 1;
   padding: 5%;
-  background: white;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06);
+  mix-blend-mode: multiply;
 
   img {
     width: 100%;
@@ -766,6 +765,31 @@ html[data-theme="dark"] {
     aspect-ratio: 1543 / 290;
     object-fit: cover;
     object-position: left center;
+  }
+}
+
+html[data-theme="dark"] .exp-grid {
+  --exp-bg: #191f29;
+  --exp-border: var(--global-divider-color);
+  --exp-current-border: #45536a;
+  --exp-marker: #86aada;
+  --exp-hover-border: #63748c;
+  --exp-meta: var(--global-text-color-light);
+  --exp-detail: #d0d8e4;
+
+  .exp-logo {
+    mix-blend-mode: normal;
+  }
+
+  // Render the white-backed JD wordmark in monochrome against the dark card.
+  .exp-jd {
+    filter: grayscale(1) invert(1) brightness(4);
+    mix-blend-mode: screen;
+  }
+
+  .exp-tencent,
+  .exp-hit img {
+    filter: brightness(2);
   }
 }
 
