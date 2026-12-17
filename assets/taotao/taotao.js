@@ -1526,27 +1526,14 @@
     get("#taotao-habits span").textContent = window.taotaoReply("habits", { period }).text;
   }
   const endpoint = root.dataset.chatEndpoint;
-  const aiChoice = get("#taotao-ai");
-  const cloud = get("#taotao-cloud");
   const hasModel = endpoint === "https://taotao.shihaocheng.com/chat";
+  let aiEnabled = hasModel;
   let conversation = [],
     inFlight;
-  if (hasModel) {
-    try {
-      aiChoice.checked = localStorage.getItem("taotao.ai") !== "off";
-    } catch {
-      /* Storage can be unavailable. */
-    }
-    aiChoice.addEventListener("change", () => {
-      cancelReply();
-      conversation = [];
-      try {
-        localStorage.setItem("taotao.ai", aiChoice.checked ? "on" : "off");
-      } catch {
-        /* Use the choice for this page. */
-      }
-      say(aiChoice.checked ? "I can answer more questions now!" : "Local replies only. You can still ask me to play!");
-    });
+  try {
+    if (localStorage.getItem("taotao.ai") === "off") aiEnabled = false;
+  } catch {
+    /* Storage can be unavailable. */
   }
   function cancelReply() {
     inFlight?.abort();
@@ -1557,7 +1544,6 @@
       cancelReply();
       conversation = [];
     }
-    if (cloud) cloud.hidden = !open || !hasModel;
     chat = open;
     holding = false;
     catchAt = 0;
@@ -1599,8 +1585,7 @@
   // Direct commands, greetings, contact and navigation stay instant and local.
   // Longer questions often contain several keywords that would otherwise mask intent.
   function wantsModel(message, local) {
-    if (!hasModel || !aiChoice.checked || local.verified || local.action === "leave" || local.action === "jump" || local.action === "down")
-      return false;
+    if (!aiEnabled || local.verified || local.action === "leave" || local.action === "jump" || local.action === "down") return false;
     if (/https?:|@|\b(?:api[ _-]?key|password|secret|token|sk-)|密码|密钥|\d{8}/i.test(message)) return false;
     if (local.unknown) return true;
     if (/^(?:link(?: please)?|链接|网址|地址|the (?:first|second) one|第[一二][篇个])[?.!。！？ ]*$/i.test(message)) return false;
@@ -1614,7 +1599,7 @@
     return /[\p{Script=Han}]/u.test(message) ? message.length > 14 : message.length > 44;
   }
   function rememberTurn(message, text) {
-    if (!hasModel || !aiChoice.checked || /https?:|@|\b(?:api[ _-]?key|password|secret|token|sk-)|密码|密钥|\d{8}/i.test(message)) return;
+    if (!aiEnabled || /https?:|@|\b(?:api[ _-]?key|password|secret|token|sk-)|密码|密钥|\d{8}/i.test(message)) return;
     conversation.push({ role: "user", content: message.slice(0, 256) }, { role: "assistant", content: text.slice(0, 320) });
     conversation = conversation.slice(-4);
   }
@@ -1664,9 +1649,22 @@
     const message = input.value.trim().slice(0, 512);
     if (!message) return;
     cancelReply();
+    input.value = "";
+    // Keep the former opt-out available without a persistent settings row.
+    const mode = message.match(/^\/ai\s+(on|off)$/i);
+    if (hasModel && mode) {
+      aiEnabled = mode[1].toLowerCase() === "on";
+      conversation = [];
+      try {
+        localStorage.setItem("taotao.ai", aiEnabled ? "on" : "off");
+      } catch {
+        /* The preference still applies until the page reloads. */
+      }
+      say(aiEnabled ? "AI chat is on." : "Local replies only.");
+      return;
+    }
     const context = { scene, pose: root.dataset.pose, period: routine()[1], topic };
     const reply = window.taotaoReply(message, { ...context, canJump: canJump() });
-    input.value = "";
     if (wantsModel(message, reply)) {
       input.focus({ preventScroll: true });
       ask(message, context, reply);

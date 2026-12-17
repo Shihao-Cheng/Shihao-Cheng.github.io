@@ -310,26 +310,6 @@
 #taotao-links a + a {
   border-left: 1px solid var(--global-theme-border);
 }
-#taotao[data-chat] #taotao-cloud:not([hidden]) {
-  display: flex;
-  align-items: flex-start;
-  gap: 7px;
-  margin: 9px 0 0;
-  color: var(--global-text-color-light);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 1.35;
-  cursor: pointer;
-}
-#taotao-ai {
-  position: static;
-  opacity: 1;
-  pointer-events: auto;
-  flex: none;
-  margin: 2px 0;
-  accent-color: var(--global-theme-color);
-}
 #taotao-habits {
   font-size: 12px;
   line-height: 1.38;
