@@ -51,11 +51,21 @@
     <!-- Author -->
     <div class="author">
       {% assign author_array_size = entry.author_array | size %}
-      {% assign co_first_count = entry.co_first_count | default: 0 | plus: 0 %}
-
       {% assign author_array_limit = author_array_size %}
       {% if site.max_author_limit and author_array_size > site.max_author_limit %}
         {% assign author_array_limit = site.max_author_limit %}
+      {% endif %}
+
+      {% comment %}Only annotate shared first authorship when the site owner is part of that group.{% endcomment %}
+      {% assign co_first_count = 0 %}
+      {% assign shared_count = entry.co_first_count | default: 0 | plus: 0 %}
+      {% if shared_count > 1 and shared_count <= author_array_limit %}
+        {% for author in entry.author_array limit: shared_count %}
+          {% if site.scholar.last_name contains author.last and site.scholar.first_name contains author.first %}
+            {% assign co_first_count = shared_count %}
+            {% break %}
+          {% endif %}
+        {% endfor %}
       {% endif %}
 
       {%- for author in entry.author_array limit: author_array_limit -%}

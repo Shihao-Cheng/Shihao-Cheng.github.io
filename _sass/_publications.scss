@@ -134,6 +134,14 @@
           font-size: 0.78rem;
         }
 
+        // Older cached bylines can include a note for other authors only.
+        &:has(.equal-contribution):not(:has(.author-name em + sup)) {
+          .author-name > sup,
+          .equal-contribution {
+            display: none;
+          }
+        }
+
         .more-authors {
           border-bottom: 1px dashed currentColor;
           cursor: pointer;
