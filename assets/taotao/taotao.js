@@ -2,29 +2,21 @@
   const root = document.getElementById("taotao");
   if (!root) return;
   const get = (selector) => root.querySelector(selector);
-  const launcher = get("#taotao-open"),
-    panel = get("#taotao-panel"),
-    closeButton = get("#taotao-close");
-  const stage = get("#taotao-stage"),
-    ctx = get("canvas").getContext("2d"),
-    input = get("input");
-  const poses = [...root.querySelectorAll("[data-pose]")],
-    topics = [...root.querySelectorAll(".taotao-topics button")];
-  const home = get("img"),
-    reduce = matchMedia("(prefers-reduced-motion: reduce)");
-  const sprites = [null, null, home, null];
+  const launcher = get("#taotao-open");
+  const bubble = get("#taotao-text");
+  const canvas = get("canvas");
+  const ctx = canvas.getContext("2d");
+  const home = get("img");
+  const zh = navigator.language.toLowerCase().startsWith("zh");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  root.lang = zh ? "zh-CN" : "en";
+  launcher.setAttribute("aria-label", zh ? "摸摸淘淘，拖动或用方向键挪窝" : "Pet Taotao. Drag or use arrow keys to move.");
+  const sprites = {};
   const loads = new Map();
-  let raf,
-    rest,
-    revision = 0,
-    current = "awake",
-    clicks = 0;
-  let zh = navigator.language.toLowerCase().startsWith("zh");
-
   function loadSprite(index) {
     if (!loads.has(index)) {
       const image = new Image();
-      image.src = new URL(["poses.webp", "jump.webp", null, "fridge.webp"][index], home.src).href;
+      image.src = new URL(index + ".webp", home.src).href;
       loads.set(
         index,
         image
@@ -40,187 +32,7 @@
     }
     return loads.get(index);
   }
-  // This small local vocabulary stays available even when chat is offline.
-  function taotaoReply(text, lang = "zh") {
-    const q = String(text ?? "")
-      .normalize("NFKC")
-      .trim()
-      .toLowerCase()
-      .replace(/[’‘]/g, "'")
-      .replace(/\s+/g, " ");
-    const zh = /\p{Script=Han}/u.test(q.replace(/淘淘/g, "")) || (!/[a-z]/.test(q) && (/淘淘/.test(q) || lang.startsWith("zh")));
-    const home = "https://shihaocheng.com";
-    const email = "shihaocheng@whu.edu.cn";
-    const reply = (action, cn, en, path, cnLabel, enLabel) => {
-      const result = { text: zh ? cn : en, action };
-      if (path) {
-        result.link = {
-          href: path.startsWith("/") ? home + path : path,
-          label: zh ? cnLabel : enLabel,
-        };
-      }
-      return result;
-    };
-
-    // Identity takes precedence over suggested nicknames and scene keywords.
-    if (/改名|换个名字|以后.*叫你|你以后叫|给你起名|\b(rename you|your (new )?name is \w+|call you .+ instead)\b/.test(q)) {
-      return reply("eyes", "我就叫淘淘。拿小鱼干来也不改名！", "I’m Taotao. Even a fish treat won’t change my name!");
-    }
-    const nameZh =
-      /你叫|怎么叫你|你是[谁誰]|你是哪[位只]|你的?(名[字称]|姓名)|你有名字|怎[么麼][称稱]呼你|小猫叫|猫[咪猫]?(的?名字|叫什|叫啥)|自我介绍|介绍.*你自己|(^|[,!。? ])(名字|姓名|叫啥|叫什[么麼])/;
-    const nameEn =
-      /\b(your name|ur name|who (are|r) (you|u)|what are you|what (should|can|do) i call you|you called|introduce yourself|cat'?s name|kitty'?s name|name of (the |this )?cat|are you taotao)\b|^name\b/;
-    if (nameZh.test(q) || nameEn.test(q)) {
-      return reply("eyes", "我叫淘淘，淘气的淘。冰箱顶上是我的地盘！", "I’m Taotao (淘淘), Shihao’s cat. The top of the fridge is mine!");
-    }
-
-    if (/冰箱|跳一跳|跳[上个高下]|蹦|^跳|\b(jump|leap|fridge|refrigerator)\b/.test(q)) {
-      return reply("jump", "嘘，别告诉世豪我又上来了。", "Shh. Don’t tell Shihao I’m up here again.");
-    }
-    if (/伸.*腰|拉伸|\bstretch(ing)?\b/.test(q)) {
-      return reply("stretch", "前爪伸远一点……再远一点。", "Paws out… a liiittle farther…");
-    }
-    if (/大眼|睁眼|卖萌|撒娇|装可爱|眨眼|瞪眼|\b(eyes?|cute|blink)\b/.test(q)) {
-      return reply("eyes", "你手里那袋，是不是小鱼干？", "Is that a bag of treats I hear?");
-    }
-    if (/醒醒|起床|起来|睡醒|\bwake( up)?\b/.test(q)) {
-      return reply("awake", "我醒着呢，刚才只是在闭眼想事。", "I’m awake. I was thinking with my eyes closed.");
-    }
-    if (/睡|困了|晚安|回窝|趴窝|趴下|休息|\b(nap|sleep|bed|good ?night|lie down|rest)\b/.test(q)) {
-      return reply("sleep", "我就眯一会儿。开罐头记得叫我。", "Just a little nap. Wake me when you open a can.");
-    }
-    if (/挥爪|挥手|抬爪|握手|击掌|打个?招呼|\b(wave|paw|high[ -]?five)\b/.test(q)) {
-      return reply("wave", "击掌！这一爪算你赢。", "High five! You caught my paw.");
-    }
-
-    if (/简历|履历|\b(cv|r[eé]sum[eé])(?!\w)/.test(q)) {
-      return reply(
-        "awake",
-        "世豪的简历在这儿，我没踩过。",
-        "Here’s Shihao’s CV. No paw prints, I promise.",
-        "/assets/pdf/Shihao_Cheng_CV.pdf",
-        "查看简历",
-        "View CV"
-      );
-    }
-    if (/联系|邮箱|邮件|电邮|\b(e-?mail|contact|reach him|get in touch)\b/.test(q)) {
-      return reply("wave", `可以给世豪发邮件，地址是 ${email}。`, `You can email Shihao at ${email}.`, "mailto:" + email, "写邮件", "Email Shihao");
-    }
-    if (
-      /申博|读博|申请.*博|博士|博[士导]|找工作|求职|机会|\b(ph\.?\s?d|doctorate|doctoral|job|jobs|hiring|positions?|opportunities|availability|looking for)\b/.test(
-        q
-      )
-    ) {
-      return reply(
-        "awake",
-        "世豪在找 2027 年秋季入学的博士机会。欢迎给他写信！",
-        "Shihao is looking for a PhD position starting in Fall 2027. Feel free to email him!",
-        "mailto:" + email,
-        "联系世豪",
-        "Email Shihao"
-      );
-    }
-    if (/主人|铲屎官|谁养|谁家的|世豪是谁|\b(owner|human|who('s| is) shihao)\b/.test(q)) {
-      return reply(
-        "wave",
-        "我家铲屎官叫程世豪，是武汉大学的硕士生。",
-        "My human is Shihao Cheng, a master’s student at Wuhan University.",
-        "/",
-        "认识世豪",
-        "Meet Shihao"
-      );
-    }
-    if (/未来|具身|物理|sim[- ]?(to|2)[- ]?real|embodied|future/.test(q)) {
-      return reply(
-        "awake",
-        "世豪想研究更符合物理规律的生成模型，帮助具身智能从仿真走向现实。",
-        "Shihao wants to explore how physically plausible generation can help embodied AI transfer from simulation to the real world.",
-        "/",
-        "研究兴趣",
-        "Research interests"
-      );
-    }
-    if (/unison/.test(q)) {
-      return reply(
-        "awake",
-        "Unison 让生成视频里的人物动作、语音和音效对上节奏。",
-        "Unison synchronizes motion, speech and sound effects in generated videos.",
-        "/unison/",
-        "查看 Unison",
-        "Explore Unison"
-      );
-    }
-    if (/interactive[ -]?avatar\b|电信|teleai/.test(q)) {
-      return reply(
-        "awake",
-        "InteractiveAvatar 用视觉记忆保持数字人的外观一致，还能实时响应新指令。",
-        "InteractiveAvatar uses visual memory to keep an avatar’s appearance consistent as it responds to new instructions.",
-        "/projects/#interactive-avatar",
-        "查看项目",
-        "View project"
-      );
-    }
-    if (/论文|文章|发表|出版|\b(papers?|publications?|eccv|cvpr|t-?csvt|geommbench|geommagent|owlsight)\b/.test(q)) {
-      return reply(
-        "awake",
-        "世豪的论文在这儿，点下面就能看。",
-        "Here are Shihao’s papers. You can search by title, author or venue.",
-        "/publications/",
-        "全部论文",
-        "All publications"
-      );
-    }
-    if (/京东|直播|实体状态|数字人|\b(jd|joyai|r2av|avatars?)\b/.test(q)) {
-      return reply(
-        "awake",
-        "世豪团队的数字人能实时回应观众，还能记住哪只手拿着商品。",
-        "Shihao’s team built avatars that respond to viewers in real time and remember which hand holds a product.",
-        "/projects/#jd-live",
-        "京东直播与 JoyAI",
-        "JD Live and JoyAI"
-      );
-    }
-    if (/项目|作品|\b(projects?|demos?|portfolio)\b/.test(q)) {
-      return reply(
-        "awake",
-        "有会聊天的数字人，还有水下机器人。我就留在岸上啦。",
-        "There are interactive avatars and an underwater robot. I’ll stay on dry land.",
-        "/projects/",
-        "查看项目",
-        "Explore projects"
-      );
-    }
-    if (/研究|方向|兴趣|多模态|做什么|\b(research|interests?|study|studies|work on|multimodal)\b/.test(q)) {
-      return reply(
-        "awake",
-        "世豪研究多模态生成与理解，最近专注于实时交互数字人系统。",
-        "Shihao studies multimodal generation and understanding, focusing on real-time interactive avatar systems.",
-        "/",
-        "研究兴趣",
-        "Research interests"
-      );
-    }
-    if (/你好|嗨|哈[啰罗喽]|早安|淘淘|喵|\b(hi|hey|hello|taotao|meow)\b/.test(q)) {
-      return reply("wave", "喵，我叫淘淘。你找世豪，还是来陪我玩的？", "Meow! I’m Taotao. Here for Shihao or here to play?");
-    }
-    return reply(
-      "awake",
-      "这个我还不知道。可以问我世豪的研究，或者叫我跳上冰箱。",
-      "I don’t know that one yet. Ask about Shihao’s research or tell me to jump on the fridge."
-    );
-  }
   // Each drawing is a separate, whole pose. Coordinates include transparent margins.
-  const stills = [
-    [29, 13, 455, 320],
-    [539, 13, 456, 321],
-    [1046, 7, 459, 326],
-    [76, 419, 397, 195],
-    [525, 401, 470, 218],
-    [1034, 341, 474, 282],
-    [178, 659, 193, 351],
-    [649, 655, 233, 355],
-    [1177, 651, 212, 359],
-  ];
   const leap = [
     [32, 81, 366, 291],
     [440, 145, 386, 225],
@@ -254,7 +66,7 @@
   const jumpHeight = 382;
   function drawFridge(center, top, floor) {
     // Make only the blank lower door taller. Preserve the magnets, handles and feet.
-    const fridge = sprites[3];
+    const fridge = sprites.fridge;
     const [left, y, width, height] = [25, 9, 195, 307];
     const x = Math.round(center) - 50;
     const upper = Math.round(height * 0.52),
@@ -287,173 +99,626 @@
     else [n, x, y, w] = [8, 164, top + 4, 124];
     if (n < 3) shadow(456, floor - 1, 62);
     if (n >= 6) shadow(163 + pan, top + 2, 50);
-    sprite(ctx, 1, leap[n], x + pan, y, w);
-    return t < 2200;
+    sprite(ctx, "jump", leap[n], x + pan, y, w);
   }
-  function draw(action, elapsed) {
-    const height = action === "jump" ? jumpHeight : 302;
-    if (ctx.canvas.height !== height) ctx.canvas.height = height;
-    ctx.clearRect(0, 0, 620, height);
-    ctx.imageSmoothingQuality = "high";
-    const t = reduce.matches ? 6000 : elapsed;
-    if (action === "jump") return jump(t);
-    let cell,
-      x = 310,
-      y = 282,
-      w = 346,
-      end = 0;
-    switch (action) {
-      case "eyes":
-        cell = t < 110 ? 1 : t < 850 ? 2 : t < 935 ? 1 : 2;
-        end = 940;
-        break;
-      case "sleep":
-        cell = t < 250 ? 1 : 0;
-        end = 255;
-        break;
-      case "wave": {
-        cell = t < 210 ? 6 : t < 345 ? 7 : t < 680 ? 8 : t < 840 ? 7 : t < 1390 ? 8 : t < 1550 ? 7 : 6;
-        const k = 0.73;
-        w = stills[cell][2] * k;
-        x = cell === 6 ? 310 : cell === 7 ? 298 : 301;
-        end = 1560;
-        break;
-      }
-      case "stretch":
-        cell = t < 230 ? 3 : t < 475 ? 4 : t < 1740 ? 5 : t < 2070 ? 4 : 3;
-        w = stills[cell][2] * 0.96;
-        x = cell === 3 ? 346 : 310;
-        end = 2080;
-        break;
-      default:
-        shadow(x, y - 4, 180);
-        sprite(ctx, 2, [0, 0, sprites[2].naturalWidth, sprites[2].naturalHeight], x, y, w);
-        return false;
+  function jumpDown(t) {
+    // Turn on the fridge, tuck the back legs and reach for the floor front paws first.
+    const floor = jumpHeight - 17,
+      top = 130;
+    const u = clamp((t - 480) / 555);
+    const fridgeX = 310 - 147 * smooth(t / 480);
+    shadow(fridgeX, floor, 68);
+    drawFridge(fridgeX, top, floor);
+    const x = fridgeX + 305 * u;
+    const index = t < 200 ? 8 : t < 480 ? 7 : u < 0.28 ? 4 : u < 1 ? 5 : t < 1140 ? 6 : t < 1310 ? 7 : 8;
+    const y = top + (floor - top) * u - 216 * u * (1 - u);
+    if (!u || u === 1) shadow(x, y, 60);
+    ctx.save();
+    ctx.translate(x, y + 3);
+    ctx.scale(-1, 1);
+    sprite(ctx, "jump", leap[index], 0, 0, index < 6 ? 164 : 128);
+    ctx.restore();
+  }
+  // Each pair is a frame and its exposure time in ms. Long holds and short
+  // anticipation frames give each action its own rhythm.
+  const clips = {
+    eyes: [
+      "bed",
+      [
+        [2, 150],
+        [9, 230],
+        [3, 620],
+        [10, 380],
+        [9, 250],
+        [2, 240],
+      ],
+    ],
+    yawn: [
+      "bed",
+      [
+        [1, 200],
+        [4, 260],
+        [5, 145],
+        [6, 500],
+        [5, 120],
+        [7, 490],
+        [1, 180],
+        [2, 170],
+      ],
+    ],
+    sleep: [
+      "bed",
+      [
+        [12, 280],
+        [13, 390],
+        [14, 220],
+        [15, 2600],
+        [14, 200],
+        [0, 1700],
+        [1, 420],
+        [2, 180],
+      ],
+    ],
+    peek: [
+      "bed",
+      [
+        [1, 300],
+        [8, 360],
+        [9, 240],
+        [10, 300],
+        [11, 560],
+        [10, 300],
+        [9, 280],
+        [2, 200],
+      ],
+    ],
+    wash: [
+      "groom",
+      [
+        [0, 200],
+        [1, 155],
+        [2, 95],
+        [3, 150],
+        [2, 120],
+        [3, 170],
+        [4, 150],
+        [5, 110],
+        [6, 165],
+        [7, 175],
+        [5, 120],
+        [4, 145],
+        [5, 140],
+        [6, 120],
+        [7, 165],
+        [2, 130],
+        [1, 160],
+        [0, 280],
+      ],
+    ],
+    lick: [
+      "groom",
+      [
+        [15, 220],
+        [1, 160],
+        [2, 130],
+        [3, 130],
+        [4, 155],
+        [2, 170],
+        [3, 120],
+        [4, 155],
+        [2, 140],
+        [3, 120],
+        [2, 110],
+        [1, 140],
+        [0, 230],
+      ],
+    ],
+    watch: [
+      "groom",
+      [
+        [0, 180],
+        [8, 240],
+        [9, 300],
+        [12, 420],
+        [13, 650],
+        [12, 330],
+        [9, 250],
+        [8, 260],
+        [15, 250],
+      ],
+    ],
+    stretch: [
+      "rest",
+      [
+        [0, 300],
+        [1, 220],
+        [2, 170],
+        [3, 125],
+        [4, 125],
+        [5, 145],
+        [6, 150],
+        [7, 820],
+        [6, 160],
+        [5, 100],
+        [4, 115],
+        [3, 145],
+        [2, 200],
+        [1, 280],
+      ],
+    ],
+    roll: [
+      "rest",
+      [
+        [8, 300],
+        [9, 180],
+        [10, 140],
+        [11, 120],
+        [12, 145],
+        [13, 120],
+        [14, 155],
+        [15, 560],
+        [14, 170],
+        [13, 170],
+        [14, 150],
+        [15, 300],
+        [14, 140],
+        [13, 110],
+        [12, 130],
+        [11, 145],
+        [10, 150],
+        [9, 190],
+        [8, 250],
+      ],
+    ],
+    sniff: [
+      "walk",
+      [
+        [8, 150],
+        [9, 170],
+        [10, 210],
+        [11, 190],
+        [10, 185],
+        [9, 190],
+        [10, 250],
+        [11, 280],
+        [10, 155],
+        [9, 160],
+        [8, 260],
+      ],
+    ],
+    pounce: [
+      "walk",
+      [
+        [8, 210],
+        [9, 170],
+        [10, 200],
+        [11, 180],
+        [12, 150],
+        [11, 130],
+        [12, 220],
+        [13, 220],
+        [14, 210],
+        [15, 680],
+      ],
+    ],
+  };
+  function exposure(frames, time) {
+    for (const [index, ms] of frames) {
+      if (time < ms) return index;
+      time -= ms;
     }
-    shadow(x, y - 3, w * 0.53);
-    sprite(ctx, 0, stills[cell], x, y, w);
-    return t < end;
+    return frames[frames.length - 1][0];
+  }
+  // All sprites share a baseline. Mirroring happens at draw time so a rightward
+  // swat keeps the same timing and scale as a leftward one.
+  function paint(sheet, index, flipped = false, dx = 0, dy = 0) {
+    const image = sprites[sheet];
+    const sw = image.width / 4;
+    const sh = image.height / (sheet === "swat" || sheet === "strike" ? 3 : 4);
+    const w = sheet === "groom" ? 185 : sheet === "swat" ? 393 : sheet === "strike" ? 449 : 346;
+    const y = 282 + dy + (sheet === "swat" ? 28 : sheet === "strike" ? 6 : 0);
+    ctx.save();
+    if (flipped) {
+      ctx.translate(620, 0);
+      ctx.scale(-1, 1);
+    }
+    sprite(ctx, sheet, [(index % 4) * sw, Math.floor(index / 4) * sh, sw, sh], 310 + dx, y, w);
+    ctx.restore();
   }
 
-  function stop() {
-    ++revision;
-    clearTimeout(rest);
-    cancelAnimationFrame(raf);
+  // Local time changes the odds, and the last two choices get a cooldown.
+  const periods = {
+    morning: { yawn: 6, stretch: 7, wash: 4, walk: 5, peek: 3, eyes: 2, sniff: 2 },
+    noon: { sleep: 7, yawn: 4, roll: 4, lick: 4, walk: 3, eyes: 2, stretch: 2 },
+    afternoon: { walk: 6, wash: 3, pounce: 4, watch: 2, roll: 4, sniff: 4, stretch: 2, jump: 3 },
+    evening: { walk: 5, jump: 6, pounce: 6, watch: 3, sniff: 2, peek: 3, roll: 2 },
+    night: { sleep: 9, yawn: 4, peek: 3, lick: 2, walk: 2, eyes: 2 },
+  };
+  function period() {
+    const h = new Date().getHours();
+    return h < 5 ? "night" : h < 11 ? "morning" : h < 14 ? "noon" : h < 18 ? "afternoon" : h < 23 ? "evening" : "night";
   }
-  async function play(action) {
+  const recent = [];
+  let outings = 0,
+    away = null,
+    sinceWalk = 0,
+    idleCount = 0;
+  function choose() {
+    if (sinceWalk >= (away ? 1 : 2)) return "walk";
+    const choices = Object.entries(periods[period()]).filter(
+      ([pose]) =>
+        !recent.includes(pose) && !(away && clips[pose]?.[0] === "bed") && !(pose === "jump" && launcher.getBoundingClientRect().bottom < 205)
+    );
+    let n = Math.random() * choices.reduce((total, [, w]) => total + w, 0);
+    return choices.find(([, w]) => (n -= w) < 0)?.[0] || "walk";
+  }
+  const limit = (v, min, max) => Math.max(min, Math.min(max, v));
+  function bounds() {
+    const r = launcher.getBoundingClientRect(),
+      vw = document.documentElement.clientWidth,
+      vh = window.innerHeight;
+    return { r, vw, vh, right: vw - r.width - 14, bottom: vh - r.height - 10 };
+  }
+  function fit(x, y) {
+    const { r, vw, vh, right, bottom } = bounds();
+    x = limit(x, 14, right);
+    y = limit(y, 12, bottom);
+    const mobile = vw <= 767;
+    if (x + r.width > vw - 94 && y + r.height > vh - (mobile ? 138 : 110) && y < vh - (mobile ? 82 : 25)) {
+      if (mobile && y > bottom - 28) y = bottom;
+      else x = vw - 94 - r.width;
+    }
+    return { x, y };
+  }
+  function place(x, y) {
+    root.style.left = x + "px";
+    root.style.top = y + "px";
+    root.style.right = "auto";
+    root.style.bottom = "auto";
+  }
+  // Sample the whole viewport, favour clear margins and avoid parking over links.
+  function destination() {
+    const { r, right, bottom, vw, vh } = bounds();
+    const links = [...document.querySelectorAll("a[href], button, input, [role=button]")]
+      .filter((el) => !root.contains(el))
+      .map((el) => el.getBoundingClientRect())
+      .filter((b) => b.width && b.height && b.top < vh && b.bottom > 0);
+    const candidates = [];
+    for (let i = 0; i < 40; i++) {
+      const x = i < 12 ? (i % 2 ? right : 14) : 14 + Math.random() * (right - 14);
+      const y = 65 + Math.random() * Math.max(0, bottom - 115);
+      const p = fit(x, y);
+      const obstructed = links.some((b) => p.x + r.width > b.left && p.x < b.right && p.y + r.height > b.top && p.y < b.bottom);
+      const far = Math.hypot(p.x - r.x, p.y - r.y) > Math.min(220, vw * 0.36);
+      const clear = p.x + r.width < (vw - 900) / 2 || p.x > (vw + 900) / 2;
+      candidates.push({ ...p, score: Math.random() + (far ? 1 : 0) + (clear ? 0.7 : 0) - (obstructed ? 5 : 0) });
+    }
+    return candidates.sort((a, b) => b.score - a.score)[0];
+  }
+  function route() {
+    const r = launcher.getBoundingClientRect();
+    const returning = away && (outings >= 2 || Math.random() < 0.55);
+    if (!away) away = { x: r.left, y: r.top };
+    const end = returning ? fit(away.x, away.y) : destination();
+    const dx = end.x - r.x,
+      dy = end.y - r.y;
+    const distance = Math.hypot(dx, dy);
+    const duration = limit((distance / (r.width * 1.35)) * 1000, 1100, 7300);
+    return { r, dx, dy, distance, duration, returning };
+  }
+  function step(path, elapsed) {
+    const u = clamp(elapsed / path.duration);
+    // Gradual acceleration, a steady gait, then braking over the last few steps.
+    const t = u < 0.15 ? (u * u) / 0.255 : u > 0.85 ? 1 - (1 - u) ** 2 / 0.255 : (u - 0.075) / 0.85;
+    const stride = (t * path.distance) / (path.r.width * 0.84);
+    place(path.r.x + path.dx * t, path.r.y + path.dy * t);
+    paint("walk", Math.floor(stride * 8) % 8, path.dx > 0, 0, -2 * Math.sin(4 * Math.PI * stride));
+  }
+  function layout() {
+    const r = launcher.getBoundingClientRect();
+    const center = r.left + r.width / 2;
+    const view = document.documentElement.clientWidth;
+    let x = center,
+      top = r.top;
+    if (root.dataset.pose === "jump") {
+      const direction = center >= view / 2 ? 1 : -1;
+      const width = Math.min(370, r.width * 3.25, Math.max(center, view - center) * 1.56, (r.bottom - 6) * 1.61);
+      const offset = direction * width * (164 / 620);
+      root.style.setProperty("--scene-width", width + "px");
+      root.style.setProperty("--direction", direction);
+      root.style.setProperty("--landing-x", r.width / 2 - offset + "px");
+      root.style.setProperty("--landing-y", (width * 231) / 620 - r.height * 0.08 + "px");
+      x -= offset;
+      top = r.bottom - width * 0.59;
+    }
+    if (!bubble.textContent) return;
+    const b = bubble.getBoundingClientRect();
+    const left = Math.max(8, Math.min(view - b.width - 8, x - b.width / 2));
+    const below = top < b.height + 22;
+    bubble.toggleAttribute("data-below", below);
+    bubble.style.left = left + "px";
+    bubble.style.top = (below ? r.bottom + 12 : top - b.height - 14) + "px";
+    bubble.style.setProperty("--tail", Math.min(b.width - 24, Math.max(14, x - left - 5)) + "px");
+  }
+  let version = 0,
+    raf,
+    idleTimer,
+    endTimer,
+    textTimer,
+    hoverTimer;
+  let hovered = false,
+    drag = null,
+    moved = false,
+    taps = 0;
+  let gaze = { row: 4, flip: false };
+  function target(event) {
+    const r = launcher.getBoundingClientRect();
+    const x = (event.clientX - r.left) / r.width - 0.5,
+      y = (event.clientY - r.top) / r.height - 0.5;
+    const row = y < -0.2 ? 0 : y > 0.18 ? 12 : Math.abs(x) < 0.2 ? 4 : 8;
+    return { row, flip: x > 0.1 };
+  }
+  function swipe({ row, flip }) {
+    const down = row === 12;
+    const frames = down
+      ? [
+          [0, 75],
+          [1, 60],
+          [2, 75],
+          [3, 80],
+          [4, 60],
+          [5, 55],
+          [6, 120],
+          [7, 100],
+        ]
+      : [
+          [row, 160],
+          [row + 1, 90],
+          [row + 2, 135],
+          [row + 3, 100],
+        ];
+    if (Math.random() < 0.36)
+      frames.push(
+        ...(down
+          ? [
+              [8, 70],
+              [9, 125],
+              [10, 80],
+            ]
+          : [
+              [row + 1, 110],
+              [row + 2, 130],
+              [row + 3, 90],
+            ])
+      );
+    frames.push([down ? 11 : row, 380]);
+    return { sheet: down ? "swat" : "strike", frames, flip };
+  }
+  function stop() {
+    ++version;
+    cancelAnimationFrame(raf);
+    clearTimeout(endTimer);
+    clearTimeout(idleTimer);
+    clearTimeout(hoverTimer);
+  }
+  function clear() {
+    clearTimeout(textTimer);
+    bubble.textContent = "";
+  }
+  function say(line) {
+    clear();
+    bubble.textContent = line;
+    layout();
+    textTimer = setTimeout(clear, 3900);
+  }
+  function startCanvas(pose) {
+    canvas.hidden = false;
+    canvas.height = pose === "jump" ? jumpHeight : 302;
+    ctx.imageSmoothingQuality = "high";
+    root.dataset.pose = pose;
+    layout();
+  }
+  function schedule(first = false) {
+    clearTimeout(idleTimer);
+    if (reduce.matches || document.hidden || drag || hovered || root.hidden) return;
+    const delay = first ? 4500 : (period() === "night" ? 9000 : 5200) + Math.random() * 4800;
+    idleTimer = setTimeout(() => {
+      if (drag || hovered || document.hidden || reduce.matches) return;
+      if (document.querySelector("dialog[open],.modal.show,input:focus,textarea:focus") || window.getSelection()?.isCollapsed === false) {
+        schedule();
+        return;
+      }
+      const pose = choose();
+      recent.unshift(pose);
+      recent.length = Math.min(2, recent.length);
+      sinceWalk = pose === "walk" ? 0 : sinceWalk + 1;
+      if (pose !== "walk" && idleCount++ === 0 && taps < 2)
+        say(zh ? "世豪在找 2027 年秋季入学的博士机会。" : "Shihao is looking for a PhD position for Fall 2027.");
+      play(pose);
+    }, delay);
+  }
+  function settle() {
     stop();
-    const version = revision;
-    current = action;
-    for (const b of poses) b.setAttribute("aria-pressed", String(b.dataset.pose === action));
+    if (away && sprites.walk) {
+      startCanvas("loaf");
+      paint("walk", 15);
+    } else {
+      root.dataset.pose = "home";
+      canvas.hidden = true;
+      layout();
+    }
+    schedule();
+  }
+  function look() {
+    if (!hovered || drag || root.dataset.pose === "swat" || root.dataset.pose === "jump") return;
+    play("look");
+  }
+  async function play(pose, aim = gaze) {
+    stop();
+    const id = version;
+    const clip = clips[pose];
+    const paw = pose === "swat" ? swipe(aim) : null;
+    const sheet = paw?.sheet || clip?.[0] || (pose === "look" ? (aim.row === 12 ? "swat" : "strike") : pose);
     try {
-      if (action === "jump") await Promise.all([loadSprite(1), loadSprite(3)]);
-      else if (action !== "awake") await loadSprite(0);
+      if (pose === "jump") await Promise.all([loadSprite(sheet), loadSprite("fridge")]);
+      else await loadSprite(sheet);
     } catch {
-      if (version === revision) play("awake");
+      if (id === version) settle();
       return;
     }
-    if (version !== revision) return;
+    if (id !== version) return;
+    if (pose === "look" && !hovered) return settle();
+    startCanvas(pose);
+    if (pose === "look") {
+      paint(sheet, aim.row === 12 ? 2 : aim.row, aim.flip);
+      return;
+    }
+    const path = pose === "walk" ? route() : null;
+    if (path) clear();
+    const frames = paw?.frames || clip?.[1];
+    const duration = path?.duration ?? (pose === "jump" ? 5100 : frames.reduce((t, [, ms]) => t + ms, 0));
     const start = performance.now();
+    let last = -1;
     function frame(now) {
-      if (draw(action, now - start)) raf = requestAnimationFrame(frame);
+      const t = Math.min(duration, now - start);
+      if (path) {
+        ctx.clearRect(0, 0, 620, 302);
+        step(path, t);
+      } else if (pose === "jump") {
+        // Let all four paws settle before the return leap.
+        ctx.clearRect(0, 0, 620, jumpHeight);
+        if (t < 3550) jump(t);
+        else jumpDown(t - 3550);
+      } else {
+        const index = exposure(frames, reduce.matches ? (paw?.sheet === "swat" ? 410 : 280) : t);
+        if (index !== last) {
+          ctx.clearRect(0, 0, 620, 302);
+          const hop = pose === "pounce" && index === 13;
+          paint(sheet, index, paw?.flip, hop ? -16 : 0, hop ? -28 : 0);
+          last = index;
+        }
+      }
+      if (t < duration && !reduce.matches) raf = requestAnimationFrame(frame);
+      else if (!reduce.matches) finish();
+    }
+    function finish() {
+      if (id !== version) return;
+      if (path) {
+        if (path.returning) {
+          away = null;
+          outings = 0;
+        } else outings++;
+      }
+      settle();
+      if (hovered) look();
     }
     frame(start);
-    if (action !== "sleep" && action !== "awake") rest = setTimeout(() => play("awake"), action === "jump" ? 6500 : 4400);
+    if (reduce.matches) endTimer = setTimeout(finish, 850);
   }
-  function answer({ text, action, link }) {
-    const a = get("#taotao-link");
-    get("#taotao-text").textContent = text;
-    a.hidden = !link;
-    if (link) {
-      a.href = link.href;
-      a.textContent = link.label + " ↗";
-    } else {
-      a.removeAttribute("href");
-      a.textContent = "";
+
+  launcher.addEventListener("pointerenter", (e) => {
+    if (e.pointerType !== "mouse" || drag) return;
+    hovered = true;
+    gaze = target(e);
+    clearTimeout(idleTimer);
+    if (root.dataset.pose === "walk") settle();
+    hoverTimer = setTimeout(look, 75);
+  });
+  launcher.addEventListener("pointerleave", () => {
+    if (!hovered) return;
+    hovered = false;
+    clearTimeout(hoverTimer);
+    if (root.dataset.pose === "look") settle();
+    else if (["home", "loaf"].includes(root.dataset.pose)) schedule();
+  });
+  launcher.addEventListener("pointerdown", (e) => {
+    if (!e.isPrimary || e.button !== 0) return;
+    clearTimeout(idleTimer);
+    const r = launcher.getBoundingClientRect();
+    gaze = target(e);
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, left: r.left, top: r.top };
+    moved = false;
+    launcher.setPointerCapture(e.pointerId);
+  });
+  launcher.addEventListener("pointermove", (e) => {
+    if (!drag) {
+      if (e.pointerType !== "mouse") return;
+      const next = target(e);
+      if (next.row === gaze.row && next.flip === gaze.flip) return;
+      gaze = next;
+      if (root.dataset.pose === "look") look();
+      return;
     }
-    play(action);
-  }
-  function ask(q) {
-    if (q.trim()) answer(taotaoReply(q, root.lang));
-  }
-  function localize() {
-    root.lang = zh ? "zh-CN" : "en";
-    get("#taotao-lang").textContent = zh ? "EN" : "中文";
-    launcher.title = zh ? "和淘淘聊聊" : "Meet Taotao";
-    launcher.setAttribute("aria-label", launcher.title);
-    closeButton.setAttribute("aria-label", zh ? "收起" : "Close");
-    stage.setAttribute("aria-label", zh ? "摸摸淘淘" : "Pet Taotao");
-    input.placeholder = zh ? "问问淘淘，或让它做个动作…" : "Ask Taotao…";
-    input.setAttribute("aria-label", input.placeholder);
-    get('button[type="submit"]').setAttribute("aria-label", zh ? "发送" : "Send");
-    const actions = zh ? ["趴窝", "大眼睛", "伸懒腰", "击掌", "跳冰箱"] : ["Nap", "Big eyes", "Stretch", "High five", "Fridge"];
-    const prompts = zh ? ["你叫什么？", "申博", "研究方向", "论文", "简历"] : ["Your name?", "PhD", "Research", "Papers", "CV"];
-    poses.forEach((b, i) => {
-      b.textContent = actions[i];
-    });
-    topics.forEach((b, i) => {
-      b.textContent = prompts[i];
-    });
-  }
-  function greet() {
-    answer({
-      action: "eyes",
-      text: zh
-        ? "我叫淘淘，淘气的淘。世豪在找 2027 年秋季入学的博士机会。想看看他的研究吗？"
-        : "I’m Taotao, Shihao’s cat. He’s looking for a PhD position starting in Fall 2027. Want to see his research?",
-    });
-  }
-  function close(focus) {
-    if (panel.hidden) return;
-    stop();
-    panel.hidden = true;
-    launcher.hidden = false;
-    launcher.setAttribute("aria-expanded", "false");
-    input.value = "";
-    if (focus) launcher.focus({ preventScroll: true });
-  }
-  launcher.addEventListener("click", () => {
-    launcher.hidden = true;
-    launcher.setAttribute("aria-expanded", "true");
-    panel.hidden = false;
-    draw("awake", 0);
-    greet();
-    closeButton.focus({ preventScroll: true });
-    panel.scrollTop = 0;
-  });
-  get("#taotao-lang").addEventListener("click", () => {
-    zh = !zh;
-    localize();
-    greet();
-  });
-  closeButton.addEventListener("click", () => close(true));
-  root.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !panel.hidden) {
-      e.stopPropagation();
-      close(true);
+    if (e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x,
+      dy = e.clientY - drag.y;
+    if (!moved && Math.hypot(dx, dy) < 6) return;
+    if (!moved) {
+      clear();
+      away = null;
+      outings = 0;
+      settle();
     }
+    moved = true;
+    const p = fit(drag.left + dx, drag.top + dy);
+    place(p.x, p.y);
   });
-  document.addEventListener("pointerdown", (e) => {
-    if (!root.contains(e.target)) close(false);
+  function release(e) {
+    if (e.pointerId !== drag?.id) return;
+    drag = null;
+    schedule();
+  }
+  launcher.addEventListener("pointerup", release);
+  launcher.addEventListener("lostpointercapture", release);
+  launcher.addEventListener("pointercancel", release);
+  launcher.addEventListener("click", (e) => {
+    if (moved && e.detail) return;
+    const replies = zh
+      ? ["我叫淘淘，淘气的淘！", "世豪在找 2027 年秋季入学的博士机会。", "抓到你啦！", "再来，刚才不算！", "嘘，别告诉世豪。"]
+      : ["I’m Taotao. Gotcha!", "Shihao is looking for a PhD position for Fall 2027.", "Caught you!", "One more round?", "Shh… don’t tell Shihao."];
+    const i = taps < 2 ? taps : 2 + Math.floor(Math.random() * 3);
+    taps++;
+    say(replies[i]);
+    play("swat", e.detail ? gaze : { row: 4, flip: false });
   });
-  document.addEventListener("focusin", (e) => {
-    if (!root.contains(e.target)) close(false);
-  });
-  stage.addEventListener("click", () => {
-    const next = zh ? ["大眼睛", "击掌", "伸懒腰", "跳冰箱"] : ["Big eyes", "High five", "Stretch", "Fridge"];
-    ask(current === "sleep" ? (zh ? "醒醒" : "Wake up") : next[clicks++ % next.length]);
-  });
-  for (const b of [...poses, ...topics]) b.addEventListener("click", () => ask(b.textContent));
-  get("form").addEventListener("submit", (e) => {
+  launcher.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      clear();
+      settle();
+      return;
+    }
+    const delta = { ArrowUp: [0, -24], ArrowDown: [0, 24], ArrowLeft: [-24, 0], ArrowRight: [24, 0] }[e.key];
+    if (!delta) return;
     e.preventDefault();
-    ask(input.value);
-    input.value = "";
+    clear();
+    away = null;
+    outings = 0;
+    settle();
+    const r = launcher.getBoundingClientRect(),
+      p = fit(r.left + delta[0], r.top + delta[1]);
+    place(p.x, p.y);
   });
-  localize();
+  window.addEventListener("resize", () => {
+    if (root.style.left) {
+      const r = launcher.getBoundingClientRect(),
+        p = fit(r.left, r.top);
+      place(p.x, p.y);
+    }
+    if (root.dataset.pose === "walk") settle();
+    layout();
+  });
+  function reset() {
+    hovered = false;
+    clear();
+    settle();
+  }
+  document.addEventListener("visibilitychange", reset);
+  reduce.addEventListener("change", reset);
   home
     .decode()
     .then(() => {
       root.hidden = false;
+      schedule(true);
     })
     .catch(() => {});
 })();

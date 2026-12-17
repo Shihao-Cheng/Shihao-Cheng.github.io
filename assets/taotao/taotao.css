@@ -3,179 +3,117 @@
   z-index: 100;
   right: 22px;
   bottom: 114px;
-  color: var(--global-text-color);
+  pointer-events: none;
+}
+#taotao[hidden],
+#taotao [hidden],
+#taotao-text:empty {
+  display: none !important;
+}
+#taotao-open {
+  position: relative;
+  display: block;
+  width: clamp(100px, calc(50vw - 480px), 154px);
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#taotao-open:active {
+  cursor: grabbing;
+}
+#taotao-open:focus-visible {
+  outline: 2px solid var(--global-theme-color);
+  outline-offset: 2px;
+}
+#taotao-open img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 3px rgb(30 35 40 / 12%));
+}
+#taotao:not([data-pose="home"]) img {
+  visibility: hidden;
+}
+#taotao-open canvas {
+  display: block;
+  position: absolute;
+  pointer-events: none;
+  width: 179%;
+  height: auto;
+  max-width: none;
+  bottom: -8%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+#taotao[data-pose="jump"] canvas {
+  width: var(--scene-width);
+  transform: translateX(-50%) scaleX(var(--direction)) translateX(-26.45%);
+}
+/* Keep the cat clickable on top of the fridge without covering the empty space around it. */
+#taotao[data-pose="jump"] button::after {
+  content: "";
+  position: absolute;
+  left: var(--landing-x);
+  bottom: var(--landing-y);
+  width: 78%;
+  height: 85%;
+  transform: translateX(-50%);
+}
+#taotao-text {
+  position: fixed;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(218px, 75vw);
+  padding: 8px 12px;
   font:
-    400 14px/1.5 Roboto,
+    500 13px/1.5 Roboto,
     -apple-system,
     BlinkMacSystemFont,
     "Segoe UI",
     sans-serif;
-}
-#taotao[hidden],
-#taotao [hidden] {
-  display: none !important;
-}
-#taotao button {
-  display: block;
-  border: none;
-  padding: 0;
-  margin: 0;
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-  background: none;
-  touch-action: manipulation;
-}
-#taotao button:focus-visible,
-#taotao a:focus-visible {
-  outline: 2px solid var(--global-theme-color);
-  outline-offset: 2px;
-}
-#taotao button:hover {
-  color: var(--global-hover-color);
-}
-#taotao-open img {
-  display: block;
-  width: clamp(70px, calc(50vw - 495px), 112px);
-  height: auto;
-  filter: drop-shadow(0 3px 3px rgb(30 35 40 / 12%));
-}
-#taotao-panel {
+  color: var(--global-text-color);
   background: var(--global-card-bg-color);
   border: 1px solid var(--global-theme-border);
-  box-shadow: 0 10px 36px #141f3521;
-  width: min(348px, calc(100vw - 28px));
-  padding: 12px 15px 9px;
-  max-height: calc(100vh - 182px);
-  max-height: calc(100dvh - 182px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  border-radius: 13px;
+  box-shadow: 0 3px 14px rgb(30 42 65 / 10%);
+  text-wrap: pretty;
 }
-#taotao .taotao-header,
-#taotao form,
-#taotao .taotao-actions,
-#taotao .taotao-topics {
-  display: flex;
-  align-items: center;
-  gap: 5px;
+#taotao-text::after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  left: var(--tail);
+  background: inherit;
+  border: solid var(--global-theme-border);
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+  width: 9px;
+  height: 9px;
 }
-#taotao-name {
-  font-size: 16px;
-  margin-right: auto;
-}
-#taotao-name span {
-  color: var(--global-theme-color);
-  font-size: 14px;
-}
-#taotao #taotao-lang,
-#taotao #taotao-close {
-  min-height: 32px;
-  min-width: 32px;
-  color: var(--global-theme-color);
-  font-size: 13px;
-}
-#taotao #taotao-close {
-  font-size: 22px;
-}
-#taotao .taotao-answer {
-  overflow-wrap: anywhere;
-  padding-top: 4px;
-}
-#taotao-link {
-  display: block;
-  width: fit-content;
-  font-weight: 600;
-  margin-top: 3px;
-}
-#taotao #taotao-stage {
-  width: min(246px, 100%);
-  margin: 2px auto 8px;
-}
-#taotao canvas {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-#taotao .taotao-actions button {
-  border: 1px solid var(--global-theme-border);
-  padding: 6px 1px;
-  flex: 1 0 auto;
-  font-size: 12px;
-}
-#taotao .taotao-actions button:hover,
-#taotao .taotao-actions button[aria-pressed="true"] {
-  background: var(--global-theme-tag);
-  color: var(--global-theme-color);
-}
-#taotao form {
-  margin: 12px 0 4px;
-  border: 1px solid var(--global-theme-border);
-  padding: 4px 4px 4px 10px;
-}
-#taotao form:focus-within {
-  border-color: var(--global-theme-color);
-}
-#taotao input {
-  flex: 1;
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  outline: none;
-  background: none;
-  color: var(--global-text-color);
-  font-size: 16px;
-}
-#taotao input::placeholder {
-  color: var(--global-text-color-light);
-}
-#taotao form button {
-  width: 34px;
-  height: 34px;
-  background: var(--global-theme-color);
-  color: var(--global-card-bg-color);
-  display: grid;
-  place-items: center;
-}
-#taotao form button:hover {
-  background: var(--global-hover-color);
-}
-#taotao .taotao-topics {
-  justify-content: space-between;
-  flex-wrap: wrap;
-}
-#taotao .taotao-topics button {
-  color: var(--global-theme-color);
-  font-size: 13px;
-  padding: 7px 2px;
-}
-#taotao .taotao-topics button:hover {
-  text-decoration: underline;
+#taotao-text[data-below]::after {
+  top: -5px;
+  bottom: auto;
+  transform: rotate(225deg);
 }
 @media (max-width: 767px) {
   #taotao {
     right: 14px;
     bottom: 10px;
   }
-  #taotao-open img {
-    width: 68px;
+  #taotao-open {
+    width: 94px;
   }
   /* The scroll script sets an inline bottom offset based on the footer alone. */
   #taotao ~ #back-to-top:not(.hidden) {
-    bottom: 70px !important;
-    right: 28px;
-  }
-  #taotao-panel {
-    max-height: calc(100dvh - 88px);
-  }
-}
-@media (max-height: 570px) {
-  #taotao:has(#taotao-open[hidden]) {
-    bottom: 8px;
-  }
-  #taotao-panel {
-    max-height: calc(100dvh - 20px);
-  }
-  #taotao #taotao-stage {
-    width: 154px;
+    bottom: 90px !important;
+    right: 41px;
   }
 }

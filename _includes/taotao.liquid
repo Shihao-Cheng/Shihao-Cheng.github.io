@@ -1,52 +1,16 @@
-<aside id="taotao" aria-label="Taotao" hidden>
-  <button type="button" id="taotao-open" aria-controls="taotao-panel" aria-expanded="false" aria-label="Meet Taotao">
-    <img src="{{ '/assets/taotao/home.webp' | relative_url | bust_file_cache }}" width="430" height="294" fetchpriority="low" decoding="async" alt="">
+<aside id="taotao" aria-label="Taotao" data-pose="home" hidden>
+  <button type="button" id="taotao-open" aria-label="Pet Taotao">
+    <img
+      src="{{ '/assets/taotao/nest.webp' | relative_url | bust_file_cache }}"
+      width="308"
+      height="220"
+      fetchpriority="low"
+      draggable="false"
+      decoding="async"
+      alt=""
+    >
+    <canvas width="620" height="302" aria-hidden="true" hidden></canvas>
   </button>
-  <div id="taotao-panel" role="dialog" aria-labelledby="taotao-name" hidden>
-    <div class="taotao-header">
-      <strong id="taotao-name">Taotao <span lang="zh">淘淘</span></strong>
-      <button id="taotao-lang" type="button">中文</button>
-      <button id="taotao-close" type="button" aria-label="Close">×</button>
-    </div>
-    <div class="taotao-answer" aria-live="polite" aria-atomic="true">
-      <span id="taotao-text"></span>
-      <a id="taotao-link" hidden></a>
-    </div>
-    <button id="taotao-stage" type="button" aria-label="Pet Taotao">
-      <canvas width="620" height="302" aria-hidden="true"></canvas>
-    </button>
-    <div class="taotao-actions">
-      <button type="button" data-pose="sleep">Nap</button>
-      <button type="button" data-pose="eyes">Big eyes</button>
-      <button type="button" data-pose="stretch">Stretch</button>
-      <button type="button" data-pose="wave">High five</button>
-      <button type="button" data-pose="jump">Fridge</button>
-    </div>
-    <form autocomplete="off">
-      <input type="text" aria-label="Ask Taotao" placeholder="Ask Taotao…" maxlength="250" enterkeyhint="send" required>
-      <button type="submit" aria-label="Send">
-        <svg
-          width="20"
-          height="20"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          stroke-width="2"
-          fill="none"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M12 20V4m-7 7 7-7 7 7"></path>
-        </svg>
-      </button>
-    </form>
-    <div class="taotao-topics">
-      <button type="button">Your name?</button>
-      <button type="button">PhD</button>
-      <button type="button">Research</button>
-      <button type="button">Papers</button>
-      <button type="button">CV</button>
-    </div>
-  </div>
+  <span id="taotao-text" role="status" aria-live="polite" aria-atomic="true"></span>
 </aside>
 <script defer src="{{ '/assets/taotao/taotao.js' | relative_url | bust_file_cache }}"></script>
