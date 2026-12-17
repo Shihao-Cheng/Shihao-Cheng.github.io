@@ -1,16 +1,37 @@
-<aside id="taotao" aria-label="Taotao" data-pose="home" hidden>
+<aside id="taotao" aria-label="Taotao" data-scene="bed" data-pose="home" hidden>
+  <canvas id="taotao-fridge" width="200" height="470" aria-hidden="true" hidden></canvas>
   <button type="button" id="taotao-open" aria-label="Pet Taotao">
-    <img
-      src="{{ '/assets/taotao/nest.webp' | relative_url | bust_file_cache }}"
-      width="308"
-      height="220"
-      fetchpriority="low"
-      draggable="false"
-      decoding="async"
-      alt=""
-    >
-    <canvas width="620" height="302" aria-hidden="true" hidden></canvas>
+    <img src="{{ '/assets/taotao/hello.webp' | relative_url | bust_file_cache }}" width="308" height="220" draggable="false" decoding="async" alt="">
+    <canvas width="480" height="352" aria-hidden="true" hidden></canvas>
   </button>
-  <span id="taotao-text" role="status" aria-live="polite" aria-atomic="true"></span>
+  <button type="button" id="taotao-chat-toggle" aria-label="Chat with Taotao" aria-controls="taotao-chat" aria-expanded="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+      <path d="M21 11.1c0 4.6-4 8.1-9 8.1a11 11 0 0 1-3.1-.45L3.8 21l1-5A7.6 7.6 0 0 1 3 11.1C3 6.5 7 3 12 3s9 3.5 9 8.1Z"/>
+      <path d="M8.3 11.2h.1m3.55 0h.1m3.55 0h.1" stroke-width="2.4" stroke-linecap="round"/>
+    </svg>
+  </button>
+  <button type="button" id="taotao-leave" title="Hide Taotao" aria-label="Hide Taotao">×</button>
+  <div id="taotao-bubble" hidden>
+    <div role="status" aria-live="polite" aria-atomic="true">
+      <span id="taotao-text"></span>
+      <a id="taotao-link" hidden></a>
+    </div>
+    <nav id="taotao-links" aria-label="Shihao’s profile">
+      <a href="{{ '/assets/pdf/Shihao_Cheng_CV.pdf' | relative_url }}">CV</a>
+      <a href="{{ '/publications/' | relative_url }}">Publications</a>
+      <a href="{{ '/projects/' | relative_url }}">Projects</a>
+    </nav>
+    <form id="taotao-chat" autocomplete="off" hidden>
+      <input type="text" maxlength="512" aria-label="Ask Taotao" placeholder="Ask Taotao…" enterkeyhint="send" required>
+      <button type="submit" aria-label="Send">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 16V4m-5 5 5-5 5 5"/>
+        </svg>
+      </button>
+      <button type="button" id="taotao-close" aria-label="Close">×</button>
+    </form>
+    <div id="taotao-habits"><strong></strong><span></span></div>
+  </div>
 </aside>
+<script defer src="{{ '/assets/taotao/replies.js' | relative_url | bust_file_cache }}"></script>
 <script defer src="{{ '/assets/taotao/taotao.js' | relative_url | bust_file_cache }}"></script>

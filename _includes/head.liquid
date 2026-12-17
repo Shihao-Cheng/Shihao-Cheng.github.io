@@ -75,7 +75,7 @@
   <link rel="shortcut icon" href="{{ site.icon | prepend: '/assets/img/' | relative_url | bust_file_cache}}">
 {% endif %}
 <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}?v={{ site.time | date: '%s' }}">
-{% if page.url == '/' %}
+{% if show_taotao %}
   <link rel="stylesheet" href="{{ '/assets/taotao/taotao.css' | relative_url | bust_file_cache }}">
 {% endif %}
 <link rel="canonical" href="{{ page.url | replace:'index.html','' | absolute_url }}">

@@ -12,6 +12,9 @@
       {% endif %}
       <meta http-equiv="refresh" content="3; url={{ redirect }}">
     {% endif %}
+    {% if page.url == '/' or page.url == '/publications/' or page.url == '/projects/' %}
+      {% assign show_taotao = true %}
+    {% endif %}
     {% include head.liquid %}
   </head>
 
@@ -50,7 +53,7 @@
     <!-- Footer -->
     {% include footer.liquid %}
 
-    {% if page.url == '/' %}
+    {% if show_taotao %}
       {% include taotao.liquid %}
     {% endif %}
 

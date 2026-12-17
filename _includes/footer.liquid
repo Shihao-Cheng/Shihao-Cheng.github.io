@@ -9,6 +9,9 @@
   {% if site.last_updated %}
     Last updated: {{ 'now' | date: '%B %d, %Y' }}.
   {% endif %}
+  {% if show_taotao %}
+    <button id="taotao-return" type="button" hidden>Bring Taotao back</button>
+  {% endif %}
 {% endcapture %}
 
 {% if site.footer_fixed %}

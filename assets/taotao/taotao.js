@@ -4,13 +4,12 @@
   const get = (selector) => root.querySelector(selector);
   const launcher = get("#taotao-open");
   const bubble = get("#taotao-text");
-  const canvas = get("canvas");
+  const canvas = get("#taotao-open canvas");
   const ctx = canvas.getContext("2d");
   const home = get("img");
-  const zh = navigator.language.toLowerCase().startsWith("zh");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-  root.lang = zh ? "zh-CN" : "en";
-  launcher.setAttribute("aria-label", zh ? "摸摸淘淘，拖动或用方向键挪窝" : "Pet Taotao. Drag or use arrow keys to move.");
+  root.lang = "en";
+  launcher.setAttribute("aria-label", "Pet Taotao. Drag or use arrow keys to move.");
   const assetVersion = new URL(document.currentScript.src || home.src).search;
   const sprites = {};
   const loads = new Map();
@@ -33,95 +32,6 @@
     }
     return loads.get(index);
   }
-  // Each drawing is a separate, whole pose. Coordinates include transparent margins.
-  const leap = [
-    [32, 81, 366, 291],
-    [440, 145, 386, 225],
-    [866, 48, 378, 332],
-    [23, 441, 376, 351],
-    [424, 474, 401, 250],
-    [860, 485, 380, 250],
-    [29, 921, 369, 259],
-    [425, 947, 395, 234],
-    [852, 886, 372, 297],
-  ];
-
-  function sprite(g, sheet, cell, center, floor, w) {
-    const [sx, sy, sw, sh] = cell,
-      h = (w * sh) / sw;
-    g.drawImage(sprites[sheet], sx, sy, sw, sh, center - w / 2, floor - h, w, h);
-  }
-  function shadow(x, y, radius) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(radius, 11);
-    const soft = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-    soft.addColorStop(0, "rgba(56,43,36,.18)");
-    soft.addColorStop(1, "rgba(56,43,36,0)");
-    ctx.fillStyle = soft;
-    ctx.fillRect(-1, -1, 2, 2);
-    ctx.restore();
-  }
-  const clamp = (n) => Math.min(1, Math.max(0, n));
-  const smooth = (n) => clamp(n) ** 2 * (3 - 2 * clamp(n));
-  const jumpHeight = 382;
-  function drawFridge(center, top, floor) {
-    // Make only the blank lower door taller. Preserve the magnets, handles and feet.
-    const fridge = sprites.fridge;
-    const [left, y, width, height] = [25, 9, 195, 307];
-    const x = Math.round(center) - 50;
-    const upper = Math.round(height * 0.52),
-      lower = Math.round(height * 0.88);
-    ctx.drawImage(fridge, left, y, width, upper, x, top, 100, 82);
-    ctx.drawImage(fridge, left, y + upper, width, lower - upper, x, top + 82, 100, floor - top - 101);
-    ctx.drawImage(fridge, left, y + lower, width, height - lower, x, floor - 19, 100, 19);
-  }
-  function jump(t) {
-    // Track the landing only after all four feet settle on the refrigerator.
-    const pan = 147 * smooth((t - 1670) / 530),
-      floor = jumpHeight - 17,
-      top = 130;
-    shadow(163 + pan, floor, 68);
-    drawFridge(163 + pan, top, floor);
-    let n, x, y, w;
-    if (t < 300) [n, x, y, w] = [0, 474, floor, 145];
-    else if (t < 560) [n, x, y, w] = [1, 476, floor, 152];
-    else if (t < 670) [n, x, y, w] = [2, 466, floor, 151];
-    else if (t < 1210) {
-      // Ballistic centre of mass. Foot position changes with each drawing.
-      const u = (t - 670) / 540;
-      n = u < 0.32 ? 3 : u < 0.7 ? 4 : 5;
-      w = [0, 0, 0, 155, 175, 161][n];
-      x = 447 - 255 * u;
-      const centerY = (floor - 78) * (1 - u) + (top - 48) * u - 320 * u * (1 - u);
-      y = centerY + (n === 3 ? 70 : n === 4 ? 51 : 52);
-    } else if (t < 1310) [n, x, y, w] = [6, 184, top + 2, 141];
-    else if (t < 1470) [n, x, y, w] = [7, 179, top + 2, 131];
-    else [n, x, y, w] = [8, 164, top + 4, 124];
-    if (n < 3) shadow(456, floor - 1, 62);
-    if (n >= 6) shadow(163 + pan, top + 2, 50);
-    sprite(ctx, "jump", leap[n], x + pan, y, w);
-  }
-  function jumpDown(t) {
-    // Turn on the fridge, tuck the back legs and reach for the floor front paws first.
-    const floor = jumpHeight - 17,
-      top = 130;
-    const u = clamp((t - 480) / 555);
-    const fridgeX = 310 - 147 * smooth(t / 480);
-    shadow(fridgeX, floor, 68);
-    drawFridge(fridgeX, top, floor);
-    const x = fridgeX + 305 * u;
-    const index = t < 200 ? 8 : t < 480 ? 7 : u < 0.28 ? 4 : u < 1 ? 5 : t < 1140 ? 6 : t < 1310 ? 7 : 8;
-    const y = top + (floor - top) * u - 216 * u * (1 - u);
-    if (!u || u === 1) shadow(x, y, 60);
-    ctx.save();
-    ctx.translate(x, y + 3);
-    ctx.scale(-1, 1);
-    sprite(ctx, "jump", leap[index], 0, 0, index < 6 ? 164 : 128);
-    ctx.restore();
-  }
-  // Each pair is a frame and its exposure time in ms. Long holds and short
-  // anticipation frames give each action its own rhythm.
   const clips = {
     eyes: [
       "bed",
@@ -271,189 +181,427 @@
         [8, 250],
       ],
     ],
-    sniff: [
-      "walk",
+    blink: [
+      "gaze",
       [
-        [8, 150],
-        [9, 170],
-        [10, 210],
-        [11, 190],
-        [10, 185],
-        [9, 190],
-        [10, 250],
-        [11, 280],
-        [10, 155],
-        [9, 160],
-        [8, 260],
+        [3, 95],
+        [4, 100],
+        [5, 65],
+        [6, 115],
+        [7, 75],
+        [8, 120],
       ],
     ],
-    pounce: [
-      "walk",
+    scan: [
+      "gaze",
       [
-        [8, 210],
-        [9, 170],
-        [10, 200],
-        [11, 180],
-        [12, 150],
-        [11, 130],
-        [12, 220],
-        [13, 220],
-        [14, 210],
-        [15, 680],
+        [0, 175],
+        [1, 85],
+        [2, 70],
+        [3, 140],
+        [8, 100],
+        [9, 120],
+        [10, 100],
+        [11, 340],
+        [10, 90],
+        [9, 95],
+        [12, 170],
+        [13, 100],
+        [14, 80],
+        [15, 380],
+        [14, 100],
+        [13, 90],
+        [12, 130],
       ],
     ],
   };
-  function exposure(frames, time) {
-    for (const [index, ms] of frames) {
-      if (time < ms) return index;
-      time -= ms;
-    }
-    return frames[frames.length - 1][0];
-  }
-  // All sprites share a baseline. Mirroring happens at draw time so a rightward
-  // swat keeps the same timing and scale as a leftward one.
-  function paint(sheet, index, flipped = false, dx = 0, dy = 0) {
-    const image = sprites[sheet];
-    const sw = image.width / 4;
-    const sh = image.height / (sheet === "swat" || sheet === "strike" ? 3 : 4);
-    const w = sheet === "groom" ? 185 : sheet === "swat" ? 393 : sheet === "strike" ? 449 : 346;
-    const y = 282 + dy + (sheet === "swat" ? 28 : sheet === "strike" ? 6 : 0);
-    ctx.save();
-    if (flipped) {
-      ctx.translate(620, 0);
-      ctx.scale(-1, 1);
-    }
-    sprite(ctx, sheet, [(index % 4) * sw, Math.floor(index / 4) * sh, sw, sh], 310 + dx, y, w);
-    ctx.restore();
-  }
 
-  // Local time changes the odds, and the last two choices get a cooldown.
-  const periods = {
-    morning: { yawn: 6, stretch: 7, wash: 4, walk: 5, peek: 3, eyes: 2, sniff: 2 },
-    noon: { sleep: 7, yawn: 4, roll: 4, lick: 4, walk: 3, eyes: 2, stretch: 2 },
-    afternoon: { walk: 6, wash: 3, pounce: 4, watch: 2, roll: 4, sniff: 4, stretch: 2, jump: 3 },
-    evening: { walk: 5, jump: 6, pounce: 6, watch: 3, sniff: 2, peek: 3, roll: 2 },
-    night: { sleep: 9, yawn: 4, peek: 3, lick: 2, walk: 2, eyes: 2 },
-  };
-  function period() {
-    const h = new Date().getHours();
-    return h < 5 ? "night" : h < 11 ? "morning" : h < 14 ? "noon" : h < 18 ? "afternoon" : h < 23 ? "evening" : "night";
+  // Local start hour, routine, mean pause (seconds) and relative weights.
+  // Peaks around dawn and dusk are a design choice, not a fixed feeding schedule.
+  const routines = [
+    [0, "night", 20, { sleep: 14, blink: 4, yawn: 4, lick: 1 }],
+    [5, "wake", 9, { yawn: 5, stretch: 7, blink: 3, peek: 3, walk: 2 }],
+    [6, "dawn", 6, { peanut: 5, bottle: 3, walk: 6, pounce: 6, jump: 4, stretch: 4, eyes: 3, scan: 2 }],
+    [8, "morning", 9, { peanut: 2, walk: 5, wash: 6, lick: 3, peek: 3, scan: 3, eyes: 2 }],
+    [11, "noon", 13, { lick: 6, wash: 4, blink: 4, sleep: 5, yawn: 3 }],
+    [13, "nap", 16, { sleep: 10, roll: 4, yawn: 3, blink: 5, stretch: 1 }],
+    [16, "afternoon", 9, { peanut: 2, stretch: 5, walk: 6, roll: 3, scan: 3, peek: 3, wash: 2 }],
+    [18, "dusk", 5, { peanut: 5, bottle: 3, pounce: 7, jump: 6, walk: 6, eyes: 3, scan: 2, stretch: 2 }],
+    [20, "play", 7, { peanut: 5, bottle: 3, roll: 4, pounce: 5, walk: 4, eyes: 4, peek: 3, jump: 2, wash: 2 }],
+    [22, "bedtime", 13, { lick: 5, yawn: 5, sleep: 8, blink: 4, roll: 2 }],
+  ];
+  function routine() {
+    const hour = new Date().getHours();
+    return routines.findLast((r) => hour >= r[0]);
   }
-  const recent = [];
-  let outings = 0,
-    away = null,
-    sinceWalk = 0,
-    idleCount = 0;
-  function choose() {
-    if (sinceWalk >= (away ? 1 : 2)) return "walk";
-    const choices = Object.entries(periods[period()]).filter(
-      ([pose]) =>
-        !recent.includes(pose) && !(away && clips[pose]?.[0] === "bed") && !(pose === "jump" && launcher.getBoundingClientRect().bottom < 205)
-    );
-    let n = Math.random() * choices.reduce((total, [, w]) => total + w, 0);
-    return choices.find(([, w]) => (n -= w) < 0)?.[0] || "walk";
+  const fridge = get("#taotao-fridge"),
+    toggle = get("#taotao-chat-toggle"),
+    form = get("#taotao-chat"),
+    input = get("input"),
+    panel = get("#taotao-bubble"),
+    link = get("#taotao-link");
+  const recall = document.getElementById("taotao-return");
+  const limit = (x, a, b) => Math.max(a, Math.min(b, x));
+  const ease = (t) => t * t * (3 - 2 * t);
+  const distance = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
+  const between = (p, q, t) => ({ x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t });
+  const load = (...sheets) => Promise.all(sheets.map(loadSprite));
+  let scene = "bed",
+    pos,
+    bed,
+    landing,
+    perch,
+    width,
+    height;
+  let clock = 0,
+    next = 0,
+    timer,
+    last = 0,
+    busy = false,
+    drag = null,
+    chat = false,
+    pending = null;
+  let cursor = null,
+    armed = false,
+    catchAt = 0,
+    quietUntil = 0,
+    previous,
+    topic;
+  function pose(name) {
+    if (root.dataset.pose !== name) root.dataset.pose = name;
   }
-  const limit = (v, min, max) => Math.max(min, Math.min(max, v));
-  function bounds() {
-    const r = launcher.getBoundingClientRect(),
-      vw = document.documentElement.clientWidth,
-      vh = window.innerHeight;
-    // Allow for a fully outstretched paw beyond the edge of the bed.
-    const margin = Math.ceil(r.width * 0.15);
-    return { r, vw, vh, margin, right: vw - r.width - margin, bottom: vh - r.height - Math.ceil(r.width * 0.1) };
+  function setScene(name) {
+    scene = root.dataset.scene = name;
   }
   function fit(x, y) {
-    const { r, vw, vh, margin, right, bottom } = bounds();
-    x = limit(x, margin, right);
-    y = limit(y, 12, bottom);
-    const mobile = vw <= 767;
-    if (x + r.width > vw - 94 && y + r.height > vh - (mobile ? 138 : 110) && y < vh - (mobile ? 82 : 25)) {
-      if (mobile && y > bottom - 28) y = bottom;
-      else x = vw - 94 - r.width;
-    }
-    return { x, y };
+    const margin = width * 0.13;
+    return { x: limit(x, margin, document.documentElement.clientWidth - width - margin), y: limit(y, 12, innerHeight - height - 12) };
   }
-  function place(x, y) {
-    root.style.left = x + "px";
-    root.style.top = y + "px";
-    root.style.right = "auto";
-    root.style.bottom = "auto";
+  function place(p) {
+    pos = p;
+    root.style.left = p.x + "px";
+    root.style.top = p.y + "px";
+    if (!panel.hidden) positionPanel();
   }
-  // Sample the whole viewport, favour clear margins and avoid parking over links.
+  function schedule() {
+    next = clock + (scene === "fridge" ? 7 : routine()[2]) * (720 + 560 * Math.random());
+  }
+  function choose() {
+    if (scene === "fridge") return "down";
+    const weights = routine()[3];
+    const choices = Object.entries(weights).filter(([a]) => a !== previous && (a !== "jump" || innerHeight > height + width + 36));
+    if (scene === "floor") choices.push(["home", 10]);
+    let n = Math.random() * choices.reduce((sum, [, w]) => sum + w, 0);
+    return choices.find(([, w]) => (n -= w) < 0)?.[0] || "home";
+  }
   function destination() {
-    const { r, right, bottom, vw, vh } = bounds();
-    const links = [...document.querySelectorAll("a[href], button, input, [role=button]")]
+    const vw = document.documentElement.clientWidth;
+    const links = [...document.querySelectorAll("a[href],button,input,[role=button]")]
       .filter((el) => !root.contains(el))
       .map((el) => el.getBoundingClientRect())
-      .filter((b) => b.width && b.height && b.top < vh && b.bottom > 0);
-    const candidates = [];
-    for (let i = 0; i < 40; i++) {
-      const x = i < 12 ? (i % 2 ? right : 14) : 14 + Math.random() * (right - 14);
-      const y = 65 + Math.random() * Math.max(0, bottom - 115);
-      const p = fit(x, y);
-      const obstructed = links.some((b) => p.x + r.width > b.left && p.x < b.right && p.y + r.height > b.top && p.y < b.bottom);
-      const far = Math.hypot(p.x - r.x, p.y - r.y) > Math.min(220, vw * 0.36);
-      const clear = p.x + r.width < (vw - 900) / 2 || p.x > (vw + 900) / 2;
-      candidates.push({ ...p, score: Math.random() + (far ? 1 : 0) + (clear ? 0.7 : 0) - (obstructed ? 5 : 0) });
+      .filter((r) => r.width && r.bottom > 0 && r.top < innerHeight);
+    const options = Array.from({ length: 32 }, (_, i) => {
+      const p = fit(i < 12 ? (i % 2 ? vw : 0) : Math.random() * vw, 65 + Math.random() * Math.max(0, innerHeight - height - 145));
+      const blocked = links.some((r) => p.x + width > r.left && p.x < r.right && p.y + height > r.top && p.y < r.bottom);
+      const clear = p.x + width < (vw - 900) / 2 || p.x > (vw + 900) / 2;
+      return { ...p, score: Math.random() + (distance(p, pos) > Math.min(260, 0.36 * vw) ? 1 : 0) + (clear ? 0.8 : 0) - (blocked ? 6 : 0) };
+    });
+    return options.sort((a, b) => b.score - a.score)[0];
+  }
+
+  // One ground anchor across sheets. Use the same scale throughout each stride,
+  // including foreshortened poses. Never stretch a still image to turn its head.
+  const sizes = {
+    orbit: 320,
+    bed: 318,
+    gaze: 320,
+    bat: 260,
+    nudge: 260,
+    rise: 343,
+    run: 322,
+    swat: 360,
+    strike: 420,
+    alert: 125,
+    groom: 143,
+    rest: 302,
+    gait: 305,
+    pivot: 305,
+    catch: 306,
+    lift: 300,
+    drop: 303,
+  };
+  function draw(sheet, i, flip = false, dx = 0, dy = 0) {
+    const img = sprites[sheet];
+    if (!img) return;
+    const cols = sheet === "alert" || sheet === "orbit" ? 5 : 4;
+    const rows = cols === 5 || sheet === "strike" || sheet === "swat" ? 3 : 4;
+    const w = sizes[sheet],
+      sw = img.width / cols,
+      sh = img.height / rows,
+      h = (w * sh) / sw;
+    const feet = 338 + dy + (sheet === "swat" ? 26 : sheet === "strike" ? 6 : 0);
+    ctx.save();
+    ctx.translate(240, feet);
+    if (flip) ctx.scale(-1, 1);
+    ctx.drawImage(img, (i % cols) * sw, Math.floor(i / cols) * sh, sw, sh, dx - w / 2, -h, w, h);
+    ctx.restore();
+  }
+  function clear() {
+    home.hidden = true;
+    canvas.hidden = false;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  function paint(...args) {
+    clear();
+    draw(...args);
+  }
+  // All motion uses a single clock. Opening chat freezes even a mid-air frame.
+  let track;
+  function animate(duration, frame) {
+    return new Promise((resolve) => {
+      track = { duration, frame, resolve, start: clock };
+    });
+  }
+  async function sequence(sheet, frames, flip = false, stopOnTouch = false) {
+    // Preserve deliberate holds, play the transitions at about 20 poses/s.
+    frames = frames.map(([i, ms]) => [i, ms >= 230 ? ms : Math.min(ms, 55)]);
+    const length = frames.reduce((total, [, ms]) => total + ms, 0);
+    await animate(length, (_, t) => {
+      for (const [i, ms] of frames) {
+        if (t < ms) {
+          paint(sheet, i, flip);
+          break;
+        }
+        t -= ms;
+      }
+      if (stopOnTouch && (pending || (nearby() && cursor.time > track.start))) return true;
+    });
+  }
+
+  let gazeX = 0,
+    gazeY = 0,
+    cell = 7;
+  function face() {
+    return { x: pos.x + width * (scene === "bed" ? 0.36 : 0.5), y: pos.y + height * (scene === "bed" ? 0.36 : 0.4) };
+  }
+  function nearby() {
+    return cursor && distance(cursor, face()) < width * 1.55 && clock - cursor.time < 2700;
+  }
+  function watch(dt, force = false) {
+    const sheet = scene === "bed" ? "orbit" : "alert";
+    if (!sprites[sheet]) return;
+    const focus = nearby() && clock > quietUntil;
+    const f = face(),
+      d = focus ? Math.max(width * 0.22, distance(cursor, f)) : 1;
+    const rate = 1 - Math.exp(-dt / (focus ? 105 : 220));
+    gazeX += ((focus ? (cursor.x - f.x) / d : 0) - gazeX) * rate;
+    gazeY += ((focus ? (cursor.y - f.y) / d : 0) - gazeY) * rate;
+    // Use a small dead band between adjacent angles so tiny tremors don't flicker.
+    const axis = (v, prior, max) => (Math.abs(v - prior) < 0.59 ? prior : limit(Math.round(v), 0, max));
+    const x = axis(2 + 2 * gazeX, cell % 5, 4),
+      y = axis(1 + gazeY, Math.floor(cell / 5), 2);
+    if (force || cell !== y * 5 + x) {
+      cell = y * 5 + x;
+      paint(sheet, cell);
     }
-    return candidates.sort((a, b) => b.score - a.score)[0];
+    pose(focus ? "look" : scene === "bed" ? "home" : "sit");
   }
-  function route() {
-    const r = launcher.getBoundingClientRect();
-    const returning = away && (outings >= 2 || Math.random() < 0.55);
-    if (!away) away = { x: r.left, y: r.top };
-    const end = returning ? fit(away.x, away.y) : destination();
-    const dx = end.x - r.x,
-      dy = end.y - r.y;
-    const distance = Math.hypot(dx, dy);
-    const duration = limit((distance / (r.width * 1.35)) * 1000, 1100, 7300);
-    return { r, dx, dy, distance, duration, returning };
-  }
-  function step(path, elapsed) {
-    const u = clamp(elapsed / path.duration);
-    // Gradual acceleration, a steady gait, then braking over the last few steps.
-    const t = u < 0.15 ? (u * u) / 0.255 : u > 0.85 ? 1 - (1 - u) ** 2 / 0.255 : (u - 0.075) / 0.85;
-    const stride = (t * path.distance) / (path.r.width * 0.84);
-    place(path.r.x + path.dx * t, path.r.y + path.dy * t);
-    paint("walk", Math.floor(stride * 8) % 8, path.dx > 0, 0, -2 * Math.sin(4 * Math.PI * stride));
-  }
-  function layout() {
-    const r = launcher.getBoundingClientRect();
-    const center = r.left + r.width / 2;
-    const view = document.documentElement.clientWidth;
-    let x = center,
-      top = r.top;
-    if (root.dataset.pose === "jump") {
-      const direction = center >= view / 2 ? 1 : -1;
-      const width = Math.min(370, r.width * 3.25, Math.max(center, view - center) * 1.56, (r.bottom - 6) * 1.61);
-      const offset = direction * width * (164 / 620);
-      root.style.setProperty("--scene-width", width + "px");
-      root.style.setProperty("--direction", direction);
-      root.style.setProperty("--landing-x", r.width / 2 - offset + "px");
-      root.style.setProperty("--landing-y", (width * 231) / 620 - r.height * 0.08 + "px");
-      x -= offset;
-      top = r.bottom - width * 0.59;
+  function rest() {
+    gazeX = gazeY = 0;
+    cell = 7;
+    if (!sprites[scene === "bed" ? "orbit" : "alert"]) {
+      canvas.hidden = true;
+      home.hidden = false;
     }
-    if (!bubble.textContent) return;
-    const b = bubble.getBoundingClientRect();
-    const left = Math.max(8, Math.min(view - b.width - 8, x - b.width / 2));
-    const below = top < b.height + 22;
-    bubble.toggleAttribute("data-below", below);
-    bubble.style.left = left + "px";
-    bubble.style.top = (below ? r.bottom + 12 : top - b.height - 14) + "px";
-    bubble.style.setProperty("--tail", Math.min(b.width - 24, Math.max(14, x - left - 5)) + "px");
+    watch(0, true);
   }
-  let version = 0,
-    raf,
-    idleTimer,
-    endTimer,
-    textTimer,
-    hoverTimer;
-  let hovered = false,
-    drag = null,
-    moved = false,
-    taps = 0;
-  let gaze = { row: 4, flip: false };
+
+  // Keep the shoulders close to the centre as the long tail folds behind the cat.
+  function turn(i, flip) {
+    const offset = 85 * ease(limit((i - 5) / 8, 0, 1));
+    paint("pivot", i, flip, offset);
+  }
+  function pivot(standing, flip) {
+    return animate(620, (t) => turn(Math.round(13 * (standing ? 1 - t : t)), flip));
+  }
+  async function rise(up) {
+    await load("orbit", "rise", "alert");
+    await animate(1000, (_, ms) => {
+      const time = up ? ms : 1000 - ms;
+      // Register the first frame to the cushion and the last to the seated cat.
+      const i = limit(Math.floor((time - 90) / 47), 0, 15);
+      const t = limit((time - 795) / 205, 0, 1),
+        mix = limit(time / 90, 0, 1);
+      clear();
+      if (mix < 1) draw("orbit", 7);
+      ctx.globalAlpha = mix * (1 - t);
+      draw("rise", i, false, 0, -5 * t);
+      ctx.globalAlpha = t;
+      if (t > 0) draw("alert", 7);
+      ctx.globalAlpha = 1;
+    });
+    setScene(up ? "floor" : "bed");
+  }
+  async function floor() {
+    if (scene === "fridge") await jump(false);
+    if (scene === "bed") await rise(true);
+  }
+  async function returnHome() {
+    if (scene === "bed") return;
+    if (scene === "fridge") await jump(false);
+    if (distance(pos, bed) > 2) await walk(bed);
+    if (!pending) place(bed);
+    if (!pending) await rise(false);
+  }
+  function prey() {
+    if (!cursor) return pos;
+    const offset = cursor.x < pos.x + width / 2 ? 0.16 : 0.84;
+    return fit(cursor.x - width * offset, cursor.y - height * 0.8);
+  }
+  const stepFrame = (travel) => Math.floor((12 * travel) / (width * 0.79)) % 12;
+  async function walk(destination, following = false) {
+    await load("pivot", "gait", "alert");
+    const first = following ? prey() : destination;
+    let right = first.x > pos.x,
+      travel = 0,
+      velocity = 0,
+      elapsed = 0;
+    const active = ["dawn", "dusk", "play"].includes(routine()[1]);
+    const canRun = distance(first, pos) > width * 2.6 && Math.random() < (following ? 0.86 : active ? 0.68 : 0.43);
+    if (canRun) await loadSprite("run").catch(() => {});
+    await pivot(true, right);
+    const walkSpeed = width * 1.32;
+    const maxSpeed = canRun && sprites.run ? width * 3.1 : walkSpeed;
+    const accel = width * 5;
+    let sprint = 0,
+      turnTime = 0;
+    await animate(Math.max(14000, 1000 * (distance(first, pos) / walkSpeed + 2)), (_, t) => {
+      const dt = (t - elapsed) / 1000;
+      elapsed = t;
+      const goal = following ? prey() : destination;
+      const left = distance(pos, goal);
+      if (left < 1 || (following && t > 5500) || pending) return true;
+      const turnBack = right ? goal.x < pos.x - width * 0.14 : goal.x > pos.x + width * 0.14;
+      const target = turnBack ? 0 : Math.min(maxSpeed, Math.sqrt(2 * accel * left));
+      velocity += limit(target - velocity, -accel * dt, accel * dt);
+      if (turnBack || turnTime > 0) {
+        turnTime += dt;
+        const f = limit(turnTime / 0.56, 0, 1);
+        if (f < 0.5) turn(Math.round(f * 26), right);
+        else turn(Math.round((1 - f) * 26), !right);
+        if (f === 1) {
+          right = !right;
+          turnTime = 0;
+          velocity = 0;
+        }
+        return;
+      }
+      const ds = Math.min(left, velocity * dt);
+      travel += ds;
+      place(between(pos, goal, ds / left));
+      if (velocity > walkSpeed * 1.18) {
+        sprint += ds;
+        paint("run", Math.floor((sprint / (width * 2.15)) * 16) % 16, right);
+      } else {
+        sprint = 0;
+        paint("gait", stepFrame(travel), right);
+      }
+    });
+    if (following && cursor && !pending && distance(pos, prey()) < width * 0.54) {
+      pose("pounce");
+      await strike(right);
+    }
+    await pivot(false, right);
+  }
+  async function strike(right) {
+    await loadSprite("catch");
+    const ready = pos;
+    await animate(890, (_, ms) => {
+      const frame = limit(Math.floor((ms - limit(ms - 300, 0, 52)) / 52), 0, 15);
+      const reach = ms < 350 ? 0 : ms < 560 ? ease((ms - 350) / 210) : 1 - ease((ms - 560) / 330);
+      place(fit(ready.x + (right ? 1 : -1) * width * 0.12 * reach, ready.y));
+      paint("catch", frame, right);
+    });
+    place(ready);
+  }
+  async function chase() {
+    const start = { ...pos },
+      origin = scene;
+    await load("catch", "gait", "pivot", "alert");
+    await floor();
+    if (!pending) await walk(null, true);
+    if (!pending) {
+      await animate(540, () => paint("alert", 7));
+      pose("walk");
+      if (origin === "bed") await returnHome();
+      else {
+        await walk(origin === "fridge" ? landing : start);
+        if (origin === "fridge" && !pending) await jump(true);
+      }
+    }
+    quietUntil = clock + 440;
+  }
+
+  function positionFridge() {
+    const w = Math.min(width * 0.68, (landing.y - 16) / 2.35);
+    const h = w * 2.35;
+    perch = {
+      x: landing.x + (landing.x + width / 2 > innerWidth / 2 ? -1 : 1) * Math.min(width * 1.04, (innerWidth - width) * 0.44),
+      y: landing.y - h,
+    };
+    Object.assign(fridge.style, { width: w + "px", height: h + "px", left: perch.x + (width - w) / 2 + "px", top: perch.y + height + "px" });
+  }
+  function buildFridge() {
+    positionFridge();
+    const g = fridge.getContext("2d");
+    g.clearRect(0, 0, 200, 470);
+    // Only extend the flat door panel. This canvas stays fixed throughout both jumps.
+    g.drawImage(sprites.fridge, 25, 9, 195, 160, 0, 0, 200, 164);
+    g.drawImage(sprites.fridge, 25, 169, 195, 110, 0, 164, 200, 268);
+    g.drawImage(sprites.fridge, 25, 279, 195, 37, 0, 432, 200, 38);
+    fridge.hidden = false;
+    fridge.style.opacity = 1;
+  }
+  async function jump(up) {
+    if (up === (scene === "fridge")) return;
+    await load("fridge", "lift", "drop", "pivot", "alert", "gait");
+    if (up) {
+      await floor();
+      const target = fit(pos.x, Math.max(pos.y, width * 1.6 + 18));
+      if (target.y - pos.y > 1) await walk(target);
+      landing = { ...pos };
+      buildFridge();
+    }
+    pose(up ? "jump" : "down");
+    const start = up ? landing : perch,
+      end = up ? perch : landing;
+    const right = end.x > start.x;
+    if (!reduce.matches) {
+      await pivot(true, right);
+      const sheet = up ? "lift" : "drop";
+      const takeoff = up ? 360 : 230,
+        airtime = up ? 475 : 490;
+      const arc = Math.abs(end.y - start.y) * 0.46;
+      await animate(takeoff + airtime + 225, (_, ms) => {
+        const t = limit((ms - takeoff) / airtime, 0, 1);
+        const p = between(start, end, t);
+        p.y -= 4 * arc * t * (1 - t);
+        place(p);
+        const launch = up ? 4 : 3;
+        const frame = ms < takeoff ? (launch * ms) / takeoff : t < 1 ? launch + (12 - launch) * t : 12 + (4 * (ms - takeoff - airtime)) / 225;
+        paint(sheet, Math.min(15, Math.floor(frame)), right);
+      });
+      await pivot(false, right);
+    }
+    place(end);
+    setScene(up ? "fridge" : "floor");
+    if (!up) {
+      fridge.style.opacity = 0;
+      if (!reduce.matches) await animate(190, () => paint("alert", 7));
+      fridge.hidden = true;
+    }
+  }
+
   function target(event) {
     const r = launcher.getBoundingClientRect();
     const x = (event.clientX - r.left) / r.width - 0.5,
@@ -497,231 +645,631 @@
     frames.push([down ? 11 : row, 380]);
     return { sheet: down ? "swat" : "strike", frames, flip };
   }
-  function stop() {
-    ++version;
-    cancelAnimationFrame(raf);
-    clearTimeout(endTimer);
-    clearTimeout(idleTimer);
-    clearTimeout(hoverTimer);
-  }
-  function clear() {
-    clearTimeout(textTimer);
-    bubble.textContent = "";
-  }
-  function say(line) {
-    clear();
-    bubble.textContent = line;
-    layout();
-    textTimer = setTimeout(clear, 3900);
-  }
-  function startCanvas(pose) {
-    canvas.hidden = false;
-    canvas.height = pose === "jump" ? jumpHeight : 302;
-    ctx.imageSmoothingQuality = "high";
-    root.dataset.pose = pose;
-    layout();
-  }
-  function schedule(first = false) {
-    clearTimeout(idleTimer);
-    if (reduce.matches || document.hidden || drag || hovered || root.hidden) return;
-    const delay = first ? 4500 : (period() === "night" ? 9000 : 5200) + Math.random() * 4800;
-    idleTimer = setTimeout(() => {
-      if (drag || hovered || document.hidden || reduce.matches) return;
-      if (document.querySelector("dialog[open],.modal.show,input:focus,textarea:focus") || window.getSelection()?.isCollapsed === false) {
-        schedule();
-        return;
-      }
-      const pose = choose();
-      recent.unshift(pose);
-      recent.length = Math.min(2, recent.length);
-      sinceWalk = pose === "walk" ? 0 : sinceWalk + 1;
-      if (pose !== "walk" && idleCount++ === 0 && taps < 2)
-        say(zh ? "世豪在找 2027 年秋季入学的博士机会。" : "Shihao is looking for a PhD position for Fall 2027.");
-      play(pose);
-    }, delay);
-  }
-  function settle() {
-    stop();
-    if (away && sprites.walk) {
-      startCanvas("loaf");
-      paint("walk", 15);
-    } else {
-      root.dataset.pose = "home";
-      canvas.hidden = true;
-      layout();
-    }
-    schedule();
-  }
-  function look() {
-    if (!hovered || drag || root.dataset.pose === "swat" || root.dataset.pose === "jump") return;
-    play("look");
-  }
-  async function play(pose, aim = gaze) {
-    stop();
-    const id = version;
-    const clip = clips[pose];
-    const paw = pose === "swat" ? swipe(aim) : null;
-    const sheet = paw?.sheet || clip?.[0] || (pose === "look" ? (aim.row === 12 ? "swat" : "strike") : pose);
+  const preference = "taotao.hidden";
+  function isHidden() {
     try {
-      if (pose === "jump") await Promise.all([loadSprite(sheet), loadSprite("fridge")]);
-      else await loadSprite(sheet);
+      return localStorage.getItem(preference) === "yes";
     } catch {
-      if (id === version) settle();
-      return;
+      return false;
     }
-    if (id !== version) return;
-    if (pose === "look" && !hovered) return settle();
-    startCanvas(pose);
-    if (pose === "look") {
-      paint(sheet, aim.row === 12 ? 2 : aim.row, aim.flip);
-      return;
+  }
+  function remember(hidden) {
+    try {
+      if (hidden) localStorage.setItem(preference, "yes");
+      else localStorage.removeItem(preference);
+    } catch {
+      /* Private storage may be disabled. */
     }
-    const path = pose === "walk" ? route() : null;
-    if (path) clear();
-    const frames = paw?.frames || clip?.[1];
-    const duration = path?.duration ?? (pose === "jump" ? 5100 : frames.reduce((t, [, ms]) => t + ms, 0));
-    const start = performance.now();
-    let last = -1;
-    function frame(now) {
-      const t = Math.min(duration, now - start);
-      if (path) {
-        ctx.clearRect(0, 0, 620, 302);
-        step(path, t);
-      } else if (pose === "jump") {
-        // Let all four paws settle before the return leap.
-        ctx.clearRect(0, 0, 620, jumpHeight);
-        if (t < 3550) jump(t);
-        else jumpDown(t - 3550);
-      } else {
-        const index = exposure(frames, reduce.matches ? (paw?.sheet === "swat" ? 410 : 280) : t);
-        if (index !== last) {
-          ctx.clearRect(0, 0, 620, 302);
-          const hop = pose === "pounce" && index === 13;
-          paint(sheet, index, paw?.flip, hop ? -16 : 0, hop ? -28 : 0);
-          last = index;
-        }
-      }
-      if (t < duration && !reduce.matches) raf = requestAnimationFrame(frame);
-      else if (!reduce.matches) finish();
-    }
-    function finish() {
-      if (id !== version) return;
-      if (path) {
-        if (path.returning) {
-          away = null;
-          outings = 0;
-        } else outings++;
-      }
-      settle();
-      if (hovered) look();
-    }
-    frame(start);
-    if (reduce.matches) endTimer = setTimeout(finish, 850);
+  }
+  function hide() {
+    root.hidden = true;
+    if (recall) recall.hidden = false;
+    fridge.hidden = true;
+    clearTimeout(timer);
+    cursor = null;
+    armed = false;
   }
 
-  launcher.addEventListener("pointerenter", (e) => {
-    if (e.pointerType !== "mouse" || drag) return;
-    hovered = true;
-    gaze = target(e);
-    clearTimeout(idleTimer);
-    if (root.dataset.pose === "walk") settle();
-    hoverTimer = setTimeout(look, 75);
+  // A slit opens at the raised paw. Clip the walk at its edge, tail last.
+  async function leave() {
+    remember(true);
+    if (reduce.matches) {
+      hide();
+      return;
+    }
+    pose("leave");
+    say("See you! Call me back from the footer.", 1200);
+    const right = pos.x < innerWidth / 2 - width / 2;
+    try {
+      await Promise.race([load("groom", "gait", "pivot"), new Promise((r) => setTimeout(r, 850))]);
+      if (!sprites.groom || !sprites.gait || !sprites.pivot) return;
+      const original = document.createElement("canvas");
+      original.width = canvas.width;
+      original.height = canvas.height;
+      if (home.hidden) original.getContext("2d").drawImage(canvas, 0, 0);
+      else if (home.naturalWidth) original.getContext("2d").drawImage(home, 80, 110, 320, 228);
+      await animate(1980, (_, t) => {
+        clear();
+        if (t < 200) {
+          ctx.globalAlpha = 1 - t / 200;
+          ctx.drawImage(original, 0, 0);
+          ctx.globalAlpha = 1;
+        }
+        ctx.save();
+        if (right) {
+          ctx.translate(480, 0);
+          ctx.scale(-1, 1);
+        }
+        const open = ease(limit((t - 260) / 510, 0, 1)) * ease(limit((1980 - t) / 330, 0, 1));
+        const x = 104,
+          y = 230;
+        if (open > 0) {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.scale(open, open);
+          ctx.beginPath();
+          ctx.moveTo(0, -112);
+          ctx.bezierCurveTo(-38, -58, -6, -10, -28, 24);
+          ctx.quadraticCurveTo(-37, 74, 0, 117);
+          ctx.bezierCurveTo(27, 55, 3, 0, 17, -40);
+          ctx.quadraticCurveTo(19, -88, 0, -112);
+          const glow = ctx.createLinearGradient(-24, 0, 16, 0);
+          glow.addColorStop(0, "#7fcbec");
+          glow.addColorStop(0.43, "#192742");
+          glow.addColorStop(1, "#486397");
+          ctx.fillStyle = glow;
+          ctx.shadowBlur = 10;
+          ctx.shadowColor = "#69c6ff";
+          ctx.fill();
+          ctx.strokeStyle = "#c6f3ff";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          for (let i = 0; i < 9; i++) {
+            const a = i * 2.4 + t * 0.001,
+              r = 2 + Math.sin(a * 3);
+            ctx.fillStyle = i % 2 ? "#81c9ec" : "#eaf6ff";
+            ctx.fillRect(Math.cos(a) * 40, Math.sin(a) * 116, r, r);
+          }
+          ctx.restore();
+        }
+        ctx.beginPath();
+        ctx.rect(x, 0, 480 - x, 352);
+        ctx.clip();
+        if (t < 480) {
+          ctx.globalAlpha = limit(t / 160, 0, 1);
+          draw("groom", [0, 8, 9, 12, 13, 12, 11, 10][Math.floor(t / 60)], false, -t * 0.12);
+        } else if (t < 870) {
+          const f = (t - 480) / 390;
+          draw("pivot", Math.round(12 * (1 - f)), false, 4 * (1 - f));
+        } else {
+          const d = 310 * limit((t - 870) / 825, 0, 1);
+          draw("gait", stepFrame((d * width) / 320), false, -d);
+        }
+        ctx.restore();
+        if (!fridge.hidden) fridge.style.opacity = 1 - limit((t - 1400) / 520, 0, 1);
+      });
+    } finally {
+      hide();
+    }
+  }
+  // Toys share the cat's canvas and ground plane. Their trajectories start
+  // at paw contact; only the cat moves once the toy has come to rest.
+  function bottle(t) {
+    const a = limit((t - 528) / 465, 0, 1);
+    const bounce = limit((t - 993) / 340, 0, 1);
+    ctx.save();
+    ctx.fillStyle = "#ab8062";
+    ctx.beginPath();
+    ctx.roundRect(22, 336, 383, 12, 5);
+    ctx.fill();
+    ctx.fillStyle = "#e2bd8e";
+    ctx.fillRect(22, 336, 383, 4);
+    ctx.translate(145, 336);
+    ctx.rotate((-Math.PI / 2) * (0.32 * a + 0.68 * a * a) + 0.15 * Math.abs(Math.sin(2 * Math.PI * bounce)) * (1 - bounce));
+    const glass = ctx.createLinearGradient(0, 0, 51, 0);
+    glass.addColorStop(0, "#599bbb");
+    glass.addColorStop(0.26, "#e6faff");
+    glass.addColorStop(0.57, "#8bcde2");
+    glass.addColorStop(1, "#4296b9");
+    ctx.fillStyle = glass;
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "#3a7893";
+    ctx.beginPath();
+    ctx.moveTo(6, -1);
+    ctx.quadraticCurveTo(0, -1, 0, -8);
+    ctx.lineTo(0, -76);
+    ctx.bezierCurveTo(0, -88, 14, -88, 14, -102);
+    ctx.lineTo(14, -111);
+    ctx.lineTo(37, -111);
+    ctx.bezierCurveTo(37, -85, 51, -92, 51, -76);
+    ctx.lineTo(51, -8);
+    ctx.quadraticCurveTo(51, -1, 45, -1);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#26609a";
+    ctx.beginPath();
+    ctx.roundRect(10, -118, 31, 14, 4);
+    ctx.fill();
+    ctx.fillStyle = "#fffbec";
+    ctx.fillRect(1, -70, 49, 40);
+    ctx.fillStyle = "#366797";
+    for (const [x, y, r] of [
+      [25, -44, 8],
+      [14, -54, 3],
+      [23, -59, 3],
+      [32, -58, 3],
+      [38, -51, 3],
+    ]) {
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, 2 * Math.PI);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  function peanut(x, t) {
+    const b = limit(t / 490, 0, 1);
+    ctx.save();
+    ctx.translate(x, 323 - 24 * Math.abs(Math.sin(2 * Math.PI * b)) * (1 - b));
+    ctx.rotate(-0.2 - 2 * Math.PI * (1 - (1 - b) ** 2));
+    const gold = ctx.createLinearGradient(0, -13, 0, 12);
+    gold.addColorStop(0, "#ffe1a0");
+    gold.addColorStop(0.47, "#eda844");
+    gold.addColorStop(1, "#ae5b16");
+    ctx.fillStyle = gold;
+    ctx.strokeStyle = "#8f561e";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(0, -8);
+    ctx.bezierCurveTo(-32, -27, -36, 26, 0, 9);
+    ctx.bezierCurveTo(31, 28, 35, -28, 0, -8);
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = "#aa631a";
+    ctx.lineWidth = 1.8;
+    for (const u of [-16, -8, 9, 16]) {
+      ctx.beginPath();
+      ctx.moveTo(u, -8);
+      ctx.lineTo(u - 2, 8);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  async function toys(action) {
+    const tap = action === "peanut",
+      sheet = tap ? "bat" : "nudge";
+    await load(sheet, "gait", "pivot", "alert");
+    await floor();
+    pose(action);
+    const right = pos.x + width / 2 < innerWidth / 2;
+    if (!tap) {
+      await animate(3590, (_, t) => {
+        const ms = t - 690;
+        if (ms < 0) {
+          clear();
+          draw("alert", ms < -400 ? 7 : ms < -300 ? 6 : ms < -200 ? 5 : 10, right);
+          return;
+        }
+        if (ms > 2450) {
+          paint("alert", ms < 2670 ? 10 : ms < 2760 ? 11 : ms < 2830 ? 12 : 7, right);
+          return;
+        }
+        const i = limit(Math.floor((ms - 270) / 54), 0, 15);
+        clear();
+        ctx.save();
+        if (right) {
+          ctx.translate(480, 0);
+          ctx.scale(-1, 1);
+        }
+        ctx.globalAlpha = limit(Math.min(ms, 2450 - ms) / 145, 0, 1);
+        bottle(ms);
+        const presence = ctx.globalAlpha;
+        ctx.globalAlpha = 1 - presence;
+        if (presence < 1) draw("alert", 10, false, 40 * presence);
+        ctx.globalAlpha = presence;
+        draw("nudge", i, false, -6);
+        ctx.restore();
+      });
+      return;
+    }
+    const advance = (right ? 1 : -1) * width * 0.305;
+    const start = { ...pos },
+      end = fit(pos.x + advance, pos.y);
+    const hop = (Math.abs(end.x - start.x) * 320) / width;
+    await pivot(true, right);
+    await animate(3020, (_, ms) => {
+      const travel = ease(limit((ms - 1150) / 615, 0, 1));
+      place(between(start, end, travel));
+      const second = ms > 1640;
+      const phase = second ? ms - 1640 : ms;
+      const t = Math.max(0, phase - 565);
+      // Exponential drag slows the toy between the first tap and the catch.
+      const slide = (1 - (1 - limit(t / 615, 0, 1)) ** 3) * (second ? 80 : hop);
+      const x = 133 + (second ? -hop : 0) + hop * travel - slide;
+      clear();
+      ctx.save();
+      if (right) {
+        ctx.translate(480, 0);
+        ctx.scale(-1, 1);
+      }
+      ctx.globalAlpha = limit(Math.min(ms, 3020 - ms) / 190, 0, 1);
+      peanut(x, t);
+      ctx.globalAlpha = 1;
+      if (travel > 0 && travel < 1) draw("gait", stepFrame(travel * Math.abs(end.x - start.x)));
+      else draw("bat", limit(Math.floor((phase - 210) / 51), 0, 15), false, 7);
+      ctx.restore();
+    });
+    await pivot(false, right);
+  }
+  async function run(action, aim) {
+    if (action === "leave") return leave();
+    if (action === "jump" || action === "down") return jump(action === "jump");
+    if (action === "home") return returnHome();
+    if (action === "swat") {
+      if (scene === "bed") {
+        const { sheet, frames, flip } = swipe(aim);
+        await loadSprite(sheet);
+        await sequence(sheet, frames, flip);
+      } else if (scene === "fridge") {
+        await loadSprite("groom");
+        await sequence(
+          "groom",
+          [
+            [8, 95],
+            [9, 80],
+            [12, 85],
+            [13, 64],
+            [11, 55],
+            [10, 70],
+            [8, 150],
+          ],
+          !aim.flip
+        );
+      } else await strike(aim.flip);
+      return;
+    }
+    if (action === "peanut" || action === "bottle") return toys(action);
+    if (action === "chase") return chase();
+    if (action === "walk" || action === "pounce") {
+      await floor();
+      if (action === "walk") return walk(destination());
+      const right = pos.x < innerWidth / 2 - width / 2;
+      await load("pivot", "catch");
+      await pivot(true, right);
+      await strike(right);
+      return pivot(false, right);
+    }
+    const [sheet, frames] = clips[action];
+    await loadSprite(sheet);
+    if (["gaze", "bed"].includes(sheet)) await returnHome();
+    else if (sheet !== "groom" || scene !== "fridge") await floor();
+    pose(action);
+    await sequence(sheet, frames, false, true);
+  }
+
+  async function play(action, aim) {
+    if (root.hidden || root.dataset.pose === "leave") return;
+    if (busy || chat || drag) {
+      if (pending?.action !== "leave") pending = { action, aim };
+      return;
+    }
+    busy = true;
+    pose(action);
+    armed = false;
+    try {
+      await run(action, aim);
+    } catch {
+      // Still functional if an optional animation fails to load.
+      if (action === "leave") hide();
+    } finally {
+      busy = false;
+      if (!root.hidden) {
+        previous = action;
+        rest();
+        schedule();
+      }
+    }
+  }
+  function positionPanel() {
+    const v = window.visualViewport;
+    const left = v?.offsetLeft || 0,
+      top = v?.offsetTop || 0;
+    const right = left + (v?.width || document.documentElement.clientWidth),
+      bottom = top + (v?.height || innerHeight);
+    const cx = pos.x + width / 2,
+      w = panel.offsetWidth,
+      h = panel.offsetHeight;
+    const x = limit(cx - w / 2, left + 7, right - w - 7);
+    const below = pos.y - h - 13 < top && pos.y + height + 13 + h < bottom;
+    const y = below ? pos.y + height + 12 : pos.y - h - 12;
+    panel.style.left = x + "px";
+    panel.style.top = limit(y, top + 6, bottom - h - 6) + "px";
+    panel.style.setProperty("--tail", limit(cx - x, 16, w - 21) + "px");
+    panel.toggleAttribute("data-below", below);
+  }
+  function say(text, ms = 0, url = null) {
+    clearTimeout(timer);
+    bubble.textContent = text;
+    link.hidden = !url;
+    if (url) {
+      link.href = url.href;
+      link.textContent = url.label;
+    }
+    panel.hidden = false;
+    positionPanel();
+    if (ms)
+      timer = setTimeout(() => {
+        if (!chat) panel.hidden = true;
+      }, ms);
+  }
+  function habits() {
+    const r = routine(),
+      period = r[1];
+    const hour = (x) => String(x).padStart(2, "0") + ":00";
+    const until = routines[routines.indexOf(r) + 1]?.[0] ?? 24;
+    const title = {
+      night: "Night",
+      wake: "Waking up",
+      dawn: "Morning hunt",
+      morning: "Morning patrol",
+      noon: "Noon",
+      nap: "Nap time",
+      afternoon: "Afternoon",
+      dusk: "Evening hunt",
+      play: "Playtime",
+      bedtime: "Bedtime",
+    };
+    get("#taotao-habits strong").textContent = title[period] + " · " + hour(r[0]) + "–" + hour(until);
+    get("#taotao-habits span").textContent = window.taotaoReply("habits", { period }).text;
+  }
+  function setChat(open, focus = true) {
+    chat = open;
+    holding = false;
+    catchAt = 0;
+    armed = false;
+    cursor = null;
+    toggle.setAttribute("aria-expanded", String(open));
+    root.toggleAttribute("data-chat", open);
+    form.hidden = !open;
+    if (open) {
+      habits();
+      say(focus ? "I’m Taotao. Ask me about Shihao or tell me to jump on the fridge!" : "Gotcha! I’m Taotao, Shihao’s cat.");
+      if (focus) input.focus({ preventScroll: true });
+    } else {
+      panel.hidden = true;
+      input.blur();
+      if (!busy) schedule();
+    }
+  }
+  toggle.addEventListener("click", () => setChat(!chat));
+  get("#taotao-close").addEventListener("click", () => {
+    setChat(false);
+    toggle.focus({ preventScroll: true });
   });
-  launcher.addEventListener("pointerleave", () => {
-    if (!hovered) return;
-    hovered = false;
-    clearTimeout(hoverTimer);
-    if (root.dataset.pose === "look") settle();
-    else if (["home", "loaf"].includes(root.dataset.pose)) schedule();
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && chat) {
+      setChat(false);
+      toggle.focus({ preventScroll: true });
+    }
   });
+  document.addEventListener("pointerdown", (e) => {
+    if (chat && !root.contains(e.target)) setChat(false);
+  });
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!input.value.trim()) return;
+    const reply = window.taotaoReply(input.value, { scene, pose: root.dataset.pose, period: routine()[1], topic });
+    input.value = "";
+    if (reply.topic) topic = reply.topic;
+    if (reply.action) {
+      setChat(false);
+      say(reply.text, 2600);
+      request(reply.action);
+    } else {
+      say(reply.text, 0, reply.link);
+      input.focus({ preventScroll: true });
+    }
+  });
+  function request(action, aim) {
+    if (action === "leave") {
+      if (chat) setChat(false);
+      remember(true);
+    }
+    play(action, aim);
+  }
+  get("#taotao-leave").addEventListener("click", () => request("leave"));
+  recall?.addEventListener("click", () => {
+    remember(false);
+    show();
+  });
+  window.visualViewport?.addEventListener("resize", () => {
+    if (chat) positionPanel();
+  });
+  window.visualViewport?.addEventListener("scroll", () => {
+    if (chat) positionPanel();
+  });
+
+  let skipClick = false,
+    holding = false;
+  function moveBed(p) {
+    if (scene === "bed") bed = p;
+    place(p);
+  }
   launcher.addEventListener("pointerdown", (e) => {
-    if (!e.isPrimary || e.button !== 0) return;
-    clearTimeout(idleTimer);
-    const r = launcher.getBoundingClientRect();
-    gaze = target(e);
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, left: r.left, top: r.top };
-    moved = false;
+    if (e.button || !e.isPrimary) return;
+    if (chat) setChat(false);
+    skipClick = false;
+    if (busy || scene === "fridge") return;
+    drag = { id: e.pointerId, dx: pos.x - e.clientX, dy: pos.y - e.clientY, start: pos };
     launcher.setPointerCapture(e.pointerId);
   });
-  launcher.addEventListener("pointermove", (e) => {
-    if (!drag) {
-      if (e.pointerType !== "mouse") return;
-      const next = target(e);
-      if (next.row === gaze.row && next.flip === gaze.flip) return;
-      gaze = next;
-      if (root.dataset.pose === "look") look();
-      return;
-    }
-    if (e.pointerId !== drag.id) return;
-    const dx = e.clientX - drag.x,
-      dy = e.clientY - drag.y;
-    if (!moved && Math.hypot(dx, dy) < 6) return;
-    if (!moved) {
-      clear();
-      away = null;
-      outings = 0;
-      settle();
-    }
-    moved = true;
-    const p = fit(drag.left + dx, drag.top + dy);
-    place(p.x, p.y);
-  });
   function release(e) {
-    if (e.pointerId !== drag?.id) return;
-    drag = null;
-    schedule();
+    if (drag?.id === e.pointerId) {
+      drag = null;
+      armed = false;
+      schedule();
+    }
   }
-  launcher.addEventListener("pointerup", release);
   launcher.addEventListener("lostpointercapture", release);
+  launcher.addEventListener("pointerup", release);
   launcher.addEventListener("pointercancel", release);
   launcher.addEventListener("click", (e) => {
-    if (moved && e.detail) return;
-    const replies = zh
-      ? ["我叫淘淘，淘气的淘！", "世豪在找 2027 年秋季入学的博士机会。", "抓到你啦！", "再来，刚才不算！", "嘘，别告诉世豪。"]
-      : ["I’m Taotao. Gotcha!", "Shihao is looking for a PhD position for Fall 2027.", "Caught you!", "One more round?", "Shh… don’t tell Shihao."];
-    const i = taps < 2 ? taps : 2 + Math.floor(Math.random() * 3);
-    taps++;
-    say(replies[i]);
-    play("swat", e.detail ? gaze : { row: 4, flip: false });
+    if (!skipClick || !e.detail) {
+      request("swat", e.detail ? target(e) : { row: 4, flip: false });
+      setChat(true, false);
+    }
+    skipClick = false;
   });
   launcher.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      clear();
-      settle();
+    const delta = { ArrowUp: [0, -22], ArrowDown: [0, 22], ArrowRight: [22, 0], ArrowLeft: [-22, 0] }[e.key];
+    if (!delta || busy || scene === "fridge") return;
+    e.preventDefault();
+    moveBed(fit(pos.x + delta[0], pos.y + delta[1]));
+    schedule();
+  });
+
+  // Let a passing cursor catch the eye first. A chase requires a close approach
+  // followed by a retreat. Circling a stationary cat never moves the bed.
+  window.addEventListener(
+    "pointermove",
+    (e) => {
+      if (chat || root.hidden || !e.isPrimary) return;
+      if (drag?.id === e.pointerId) {
+        const p = fit(e.clientX + drag.dx, e.clientY + drag.dy);
+        if (distance(p, drag.start) > 5) skipClick = true;
+        if (skipClick) moveBed(p);
+        return;
+      }
+      if (e.pointerType === "touch" || reduce.matches) return;
+      holding = !!e.target.closest?.("#taotao-chat-toggle,#taotao-leave");
+      if (holding) {
+        armed = false;
+        catchAt = 0;
+        return;
+      }
+      if (e.buttons) return;
+      cursor = { x: e.clientX, y: e.clientY, time: clock };
+      if (busy || clock < quietUntil) return;
+      const d = distance(face(), cursor);
+      if (d < width * 0.93) {
+        if (!armed) armed = { since: clock };
+        catchAt = 0;
+      } else if (armed && d > width * 1.65 && clock - armed.since > 120) {
+        if (!catchAt) catchAt = clock + 240;
+        if (e.target.closest?.('a,button,input,textarea,select,[role="button"]')) armed = false;
+      }
+    },
+    { passive: true }
+  );
+  function forgetCursor() {
+    cursor = null;
+    holding = false;
+    armed = false;
+    catchAt = 0;
+  }
+  document.documentElement.addEventListener("pointerleave", forgetCursor);
+  window.addEventListener("blur", forgetCursor);
+  document.addEventListener("visibilitychange", () => {
+    last = 0;
+    forgetCursor();
+  });
+  function update(now) {
+    if (root.hidden) return;
+    requestAnimationFrame(update);
+    // Bound the simulation step to preserve the in-between poses after a slow frame.
+    const dt = last ? Math.min(26, now - last) : 0;
+    last = now;
+    if (document.hidden || (chat && root.dataset.pose !== "swat") || drag || (holding && root.dataset.pose !== "leave" && !pending)) return;
+    clock += dt;
+    if (track) {
+      const t = pending?.action === "leave" ? track.duration : Math.min(clock - track.start, track.duration);
+      const done = track.frame(t / track.duration, t);
+      if (done || t >= track.duration) {
+        const completed = track;
+        track = null;
+        completed.resolve();
+      }
       return;
     }
-    const delta = { ArrowUp: [0, -24], ArrowDown: [0, 24], ArrowLeft: [-24, 0], ArrowRight: [24, 0] }[e.key];
-    if (!delta) return;
-    e.preventDefault();
-    clear();
-    away = null;
-    outings = 0;
-    settle();
-    const r = launcher.getBoundingClientRect(),
-      p = fit(r.left + delta[0], r.top + delta[1]);
-    place(p.x, p.y);
-  });
-  window.addEventListener("resize", () => {
-    if (root.style.left) {
-      const r = launcher.getBoundingClientRect(),
-        p = fit(r.left, r.top);
-      place(p.x, p.y);
+    if (busy || chat) return;
+    if (pending) {
+      const job = pending;
+      pending = null;
+      play(job.action, job.aim);
+      return;
     }
-    if (root.dataset.pose === "walk") settle();
-    layout();
-  });
-  function reset() {
-    hovered = false;
-    clear();
-    settle();
+    if (reduce.matches) return;
+    if (armed && clock - cursor.time > 3000) armed = false;
+    if (armed && catchAt && clock >= catchAt && distance(face(), cursor) > width * 1.5) {
+      catchAt = 0;
+      play("chase");
+      return;
+    }
+    if (cursor || cell !== 7) {
+      watch(dt);
+      if (cursor && clock - cursor.time > 3800 && !armed) cursor = null;
+    }
+    if (clock >= next && !nearby()) play(choose());
   }
-  document.addEventListener("visibilitychange", reset);
-  reduce.addEventListener("change", reset);
-  home
-    .decode()
-    .then(() => {
-      root.hidden = false;
-      schedule(true);
-    })
-    .catch(() => {});
+  function measure() {
+    const r = launcher.getBoundingClientRect();
+    width = r.width;
+    height = r.height;
+    return r;
+  }
+  function show() {
+    if (!root.hidden) return;
+    if (recall) recall.hidden = true;
+    root.hidden = false;
+    home.hidden = false;
+    canvas.hidden = true;
+    panel.hidden = true;
+    setScene("bed");
+    pose("home");
+    root.style.cssText = "";
+    pending = null;
+    quietUntil = 0;
+    forgetCursor();
+    const r = measure();
+    root.style.right = "auto";
+    root.style.bottom = "auto";
+    bed = fit(r.left, r.top);
+    place(bed);
+    schedule();
+    last = 0;
+    requestAnimationFrame(update);
+    if (!reduce.matches) {
+      loadSprite("orbit")
+        .then(() => {
+          if (!busy && scene === "bed") rest();
+        })
+        .catch(() => {});
+      let welcome = true;
+      try {
+        welcome = !sessionStorage.getItem("taotao.welcome");
+        sessionStorage.setItem("taotao.welcome", "yes");
+      } catch {
+        /* In-memory only. */
+      }
+      if (welcome) say("I’m Taotao! Shihao is looking for a PhD position for Fall 2027.", 4800);
+    }
+  }
+  function resize() {
+    if (root.hidden || chat) return;
+    const old = width;
+    measure();
+    bed = fit(bed.x + old - width, bed.y);
+    if (!fridge.hidden) {
+      landing = fit(landing.x, Math.max(landing.y, width * 1.6 + 18));
+      positionFridge();
+    }
+    place(scene === "fridge" ? perch : scene === "bed" ? bed : fit(pos.x, pos.y));
+  }
+  window.addEventListener("resize", resize);
+  window.addEventListener("pageshow", () => {
+    if (isHidden()) hide();
+    else show();
+  });
+  if (isHidden()) hide();
+  else show();
 })();
