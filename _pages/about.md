@@ -2,7 +2,7 @@
 layout: about
 title: home
 permalink: /
-subtitle: <span class="hero-tagline">Multimodal Generation · Interactive Avatars · World Models</span>
+subtitle: <span class="hero-tagline">Multimodal Generation and Understanding · Real-Time Interactive Avatars</span>
 
 profile:
   image: prof_pic.png
@@ -33,9 +33,9 @@ latest_posts:
 
 <p class="hero-affiliation">M.S. student in Communication and Information Systems, Wuhan University</p>
 
-I study **multimodal generation and agentic systems**. With _Unison_, we synchronize speech, sound effects, and motion in generated videos. In _InteractiveAvatar_, we use visual memory to preserve a speaker’s appearance as the avatar responds to new instructions in real time.
+I study **multimodal generation and understanding**, with a focus on [real-time interactive avatar systems](/projects/#jd-live). I’d like to explore how generative models that better capture physical dynamics can help bridge the **sim-to-real gap** in embodied AI.
 
-I am a research intern at [JD.com](https://www.jd.com/), where I develop [interactive avatars](/projects/#jd-live) for [JD Live](https://zhibo.jd.com/) and [JoyAI](https://joyai.com/). Previously, I worked on streaming audio-visual generation at [Tencent Hunyuan](https://hunyuan.tencent.com/). My publications include a **CVPR 2026 Highlight**, two **ECCV 2026** papers, and an article in **IEEE T-CSVT**.
+I’m a research intern at [JD.com](https://www.jd.com/), building streaming systems for [JD Live](https://zhibo.jd.com/) and [JoyAI](https://joyai.com/). Previously, I worked on audio-video generation at [Tencent Hunyuan](https://hunyuan.tencent.com/).
 
 I am advised by Prof. [Zhigang Tu](http://tuzhigang.cn) at [Wuhan University](https://www.whu.edu.cn/) and expect to graduate in June 2027. I earned my B.S. from [Harbin Institute of Technology](https://www.hit.edu.cn/) in 2024.
 

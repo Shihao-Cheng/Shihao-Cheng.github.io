@@ -9,11 +9,11 @@ last_name: Cheng
 contact_note: >
   Email is the best way to reach me. I usually reply within a day.
 description: > # the ">" symbol means to ignore newlines until "footer_text:"
-  Shihao Cheng (程世豪) is a master’s student at Wuhan University studying multimodal generation, interactive avatars, and agentic systems.
+  Shihao Cheng (程世豪) studies multimodal generation and understanding at Wuhan University, with a focus on real-time interactive avatar systems.
 footer_text: >
   Powered by <a href="https://jekyllrb.com/" target="_blank">Jekyll</a> with the <a href="https://github.com/alshedivat/al-folio">al-folio</a> theme.
   Hosted by <a href="https://pages.github.com/" target="_blank">GitHub Pages</a>.
-keywords: Shihao Cheng, 程世豪, multimodal generation, audio-video generation, streaming video, world model, Wuhan University, LIESMARS, Tencent Hunyuan, JD.com, interactive avatars, agentic systems
+keywords: Shihao Cheng, 程世豪, multimodal generation, multimodal understanding, audio-video generation, streaming video, Wuhan University, LIESMARS, Tencent Hunyuan, JD.com, interactive avatars, sim-to-real transfer, embodied AI
 lang: en # the language of your site (for example: en, fr, cn, ru, etc.)
 icon: british-shorthair.png # favicon in /assets/img/
 
@@ -317,6 +317,7 @@ filtered_bibtex_keywords:
     award_name,
     bibtex_show,
     blog,
+    co_first_count,
     code,
     dataset,
     dimensions,
@@ -341,7 +342,8 @@ filtered_bibtex_keywords:
   ]
 
 # Maximum number of authors to be shown for each publication (more authors are visible on click)
-max_author_limit: # Keep all names searchable even when the author row is hidden.
+max_author_limit: # List every author.
+publication_full_names: [Jiaxu Zhang, Zhigang Tu] # Keep these names and the site author's name in full on long bylines.
 more_authors_animation_delay: 10 # more authors are revealed on click using animation; smaller delay means faster animation
 
 # Enables publication thumbnails. If disabled, none of the publications will display thumbnails, even if specified in the bib entry.

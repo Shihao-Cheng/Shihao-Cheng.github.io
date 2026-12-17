@@ -8,7 +8,8 @@ document.addEventListener("DOMContentLoaded", function () {
   const selector = "ol.bibliography > li";
   const papers = Array.from(document.querySelectorAll(selector), (element) => ({
     element,
-    text: normalize(element.textContent),
+    // Keep full names searchable even when the visible byline uses initials.
+    text: normalize([element.textContent, ...Array.from(element.querySelectorAll(".author abbr[title]"), (name) => name.title)].join(" ")),
   }));
 
   const filterItems = (value) => {

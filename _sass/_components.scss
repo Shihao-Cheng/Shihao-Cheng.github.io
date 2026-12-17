@@ -356,140 +356,6 @@ ul.task-list input[type="checkbox"] {
   }
 }
 
-// Selected publications and full bibliography
-.publications {
-  .publication-summary {
-    display: none;
-  }
-
-  &.publications-index .publication-summary {
-    display: block;
-    margin: 0.35rem 0 0.45rem;
-    font-size: 0.94rem;
-    line-height: 1.5;
-  }
-
-  ol.bibliography {
-    list-style: none;
-    padding-left: 0;
-
-    > li {
-      margin: 0 -15px;
-      padding: 1.2rem 15px;
-      border-bottom: 1px solid var(--global-divider-color);
-      transition: background-color 0.16s ease;
-
-      .title {
-        display: inline-block;
-      }
-
-      @media (hover: hover) {
-        &:hover {
-          background-color: var(--global-theme-surface);
-        }
-      }
-
-      &:last-child {
-        border-bottom: none;
-      }
-    }
-  }
-
-  // Left column: thumbnail + venue badge stacked vertically
-  .col.col-sm-2.abbr {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.6rem;
-    text-align: center;
-
-    figure {
-      margin: 0;
-      width: 100%;
-      order: 1;
-    }
-
-    abbr.badge {
-      order: 2;
-      width: auto !important;
-      display: inline-block;
-      background-color: var(--global-theme-tag) !important;
-      color: var(--global-theme-color) !important;
-      padding: 0.3em 0.85em;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      box-shadow: none;
-
-      a,
-      div {
-        color: var(--global-theme-color) !important;
-        text-decoration: none;
-      }
-    }
-  }
-
-  // Title slightly larger and tighter
-  .title {
-    font-size: 1.05rem;
-    font-weight: 600;
-    line-height: 1.35;
-    margin-bottom: 0.35rem;
-
-    a {
-      color: inherit;
-
-      &:hover {
-        color: var(--global-theme-color);
-      }
-    }
-  }
-
-  // Highlight self-author (al-folio wraps the matched author in <em>)
-  .author em {
-    color: var(--global-theme-color);
-    font-style: normal;
-    font-weight: 700;
-  }
-
-  .links .btn {
-    border-radius: 999px;
-    padding: 0.18rem 0.85rem;
-    margin: 0.2rem 0.25rem 0.2rem 0;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    background: transparent !important;
-    color: var(--global-theme-color) !important;
-    transition: background-color 0.16s ease;
-
-    &:hover {
-      background: var(--global-theme-tag) !important;
-      color: var(--global-hover-color) !important;
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--global-theme-color);
-      outline-offset: 2px;
-    }
-
-    &.repo-stars {
-      padding-inline: 0.5rem !important;
-    }
-
-    .fa-star {
-      color: #e9a913;
-    }
-
-    .repo-stars-count {
-      color: inherit;
-    }
-  }
-}
-
 // =============================================================
 // Hero / About header
 // =============================================================
@@ -968,28 +834,6 @@ html[data-theme="dark"] .exp-grid {
 }
 
 // =============================================================
-// Publications: hide noisy "Cheng, Shihao and others" author row,
-// show a clean authorship role tag instead.
-// =============================================================
-.publications .author {
-  display: none !important;
-}
-
-.publications .author-role {
-  display: inline-block;
-  margin: 0.1rem 0 0.5rem;
-  padding: 0.15rem 0.55rem;
-  background: var(--global-accent-tag);
-  color: var(--global-accent-color);
-  border-radius: 4px;
-  font-family: monospace;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-// =============================================================
 // Visitor map block at the bottom of the about page
 // =============================================================
 .visitor-map {
@@ -1068,28 +912,6 @@ html[data-theme="dark"] .page-footer-note {
 
   .post h2 {
     font-size: 1.45rem;
-  }
-
-  .publications {
-    margin-top: 1rem;
-
-    h2.bibliography {
-      padding-top: 0.6rem;
-      margin: 1rem 0 0.2rem;
-    }
-
-    ol.bibliography > li {
-      padding-block: 1rem;
-    }
-
-    .col.col-sm-2.abbr figure {
-      max-width: 13rem;
-    }
-
-    ol.bibliography li .links .btn {
-      min-height: 36px;
-      padding: 0.45rem 0.75rem;
-    }
   }
 
   .news table td.news-content {
