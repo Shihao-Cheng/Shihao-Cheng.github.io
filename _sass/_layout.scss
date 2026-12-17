@@ -116,11 +116,6 @@ body.sticky-bottom-footer {
     background: #101318;
   }
 
-  .hunyuan-mark img {
-    width: 5rem;
-    margin: auto;
-  }
-
   &:target .project-org {
     border-left: 3px solid var(--global-theme-color);
     padding-left: 0.55rem;
@@ -135,10 +130,6 @@ body.sticky-bottom-footer {
   @media (max-width: 767px) {
     grid-template-columns: minmax(0, 1fr);
     padding: 1.25rem 0;
-
-    .hunyuan-mark {
-      display: none;
-    }
 
     h2 {
       font-size: 1.25rem;

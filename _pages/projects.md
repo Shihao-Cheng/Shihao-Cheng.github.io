@@ -20,18 +20,6 @@ nav_order: 3
   </figure>
 </section>
 
-<section class="project-entry" id="tencent-hunyuan">
-  <div>
-    <div class="project-org"><a href="https://hunyuan.tencent.com/">Tencent Hunyuan</a> <time datetime="2026">2026</time></div>
-    <h2>Streaming audio and video for real-time avatars</h2>
-    <p>I adapted LTX-2.3 to generate synchronized audio and video from multiple reference images. I also extended R2AV to stream an avatar’s speech and motion in real time.</p>
-    <p>In a separate project, I worked on multi-shot video generation.</p>
-  </div>
-  <figure class="hunyuan-mark">
-    <img src="{{ '/assets/img/publication_preview/hunyuan.png' | relative_url }}" width="200" height="198" loading="lazy" alt="Tencent Hunyuan" />
-  </figure>
-</section>
-
 <section class="project-entry" id="interactive-avatar">
   <div>
     <div class="project-org">China Telecom · TeleAI <time datetime="2026">2026</time></div>
