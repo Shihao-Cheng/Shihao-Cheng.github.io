@@ -215,10 +215,6 @@
       padding: 0.78rem 0.1rem;
     }
 
-    .nav-item.active .nav-link {
-      color: #1169bf;
-    }
-
     #search-toggle .nav-link {
       font-size: 0;
       padding: 0;
@@ -233,9 +229,5 @@
       min-width: 2.25rem;
       min-height: 44px;
     }
-  }
-
-  html[data-theme="dark"] #navbar .nav-item.active .nav-link {
-    color: #82beff;
   }
 }

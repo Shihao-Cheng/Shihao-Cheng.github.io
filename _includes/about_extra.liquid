@@ -4,11 +4,13 @@
 <ul class="exp-grid">
   <li class="exp-card exp-work">
     <div class="exp-logo">
-      <img class="exp-jd" src="{{ '/assets/img/logos/jd-company.png' | relative_url }}" alt="">
+      <img src="{{ '/assets/img/logos/jd-company.png' | relative_url | bust_file_cache }}" alt="">
     </div>
     <div class="exp-meta">Sep 2026 – Present · Beijing</div>
     <h3 class="exp-org"><a href="https://www.jd.com/">JD.com</a></h3>
-    <div class="exp-role">Research Intern, TGT</div>
+    <div class="exp-role">
+      Research Intern, <a href="{{ '/projects/#jd-live' | relative_url }}" aria-label="TGT project at JD.com">TGT<span aria-hidden="true">↗︎</span></a>
+    </div>
     <div class="exp-detail">Working on streaming systems for real-time interactive avatars.</div>
   </li>
 
@@ -17,14 +19,19 @@
       <img class="exp-tencent" src="{{ '/assets/img/logos/tencent.png' | relative_url }}" alt="">
     </div>
     <div class="exp-meta">Apr 2026 – Sep 2026 · Shenzhen</div>
-    <h3 class="exp-org"><a href="https://www.tencent.com/">Tencent</a></h3>
-    <div class="exp-role">Research Intern, <a href="https://hunyuan.tencent.com/">Hunyuan</a></div>
+    <h3 class="exp-org"><a href="https://hunyuan.tencent.com/" aria-label="Tencent Hunyuan">Tencent</a></h3>
+    <div class="exp-role">
+      Research Intern,
+      <a href="{{ '/projects/#tencent-hunyuan' | relative_url }}" aria-label="Talent Program project at Tencent"
+        >Talent Program<span aria-hidden="true">↗︎</span></a
+      >
+    </div>
     <div class="exp-detail">Working on streaming models for joint audio-video generation.</div>
   </li>
 
   <li class="exp-card exp-school" id="education">
     <div class="exp-logo">
-      <img src="{{ '/assets/img/logos/whu.png' | relative_url }}" alt="">
+      <img src="{{ '/assets/img/logos/whu.png' | relative_url | bust_file_cache }}" alt="">
     </div>
     <div class="exp-meta">Sep 2024 – Jun 2027 (Expected) · Wuhan</div>
     <h3 class="exp-org"><a href="https://www.whu.edu.cn/">Wuhan University</a></h3>
@@ -33,8 +40,8 @@
   </li>
 
   <li class="exp-card exp-school">
-    <div class="exp-logo">
-      <img src="{{ '/assets/img/logos/hit.png' | relative_url }}" alt="">
+    <div class="exp-logo exp-hit">
+      <img src="{{ '/assets/img/logos/hit.png' | relative_url | bust_file_cache }}" alt="">
     </div>
     <div class="exp-meta">Sep 2020 – Jun 2024 · Harbin</div>
     <h3 class="exp-org"><a href="https://www.hit.edu.cn/">Harbin Institute of Technology</a></h3>
@@ -64,7 +71,7 @@
 <div class="mt-4 text-center">
   <a href="https://visitorbadge.io/status?path=https%3A%2F%2Fshihao-cheng.github.io%2F" target="_blank" rel="noopener">
     <img
-      src="https://api.visitorbadge.io/api/combined?path=https%3A%2F%2Fshihao-cheng.github.io%2F&amp;countColor=%23eaf2fb&amp;labelColor=%231772d0&amp;label=Visitors&amp;style=flat"
+      src="https://api.visitorbadge.io/api/combined?path=https%3A%2F%2Fshihao-cheng.github.io%2F&amp;countColor=%23eaf0f8&amp;labelColor=%2337527c&amp;label=Visitors&amp;style=flat"
       alt="Visitors today and in total"
       height="20"
     >

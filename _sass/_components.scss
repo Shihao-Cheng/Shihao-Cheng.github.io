@@ -260,7 +260,7 @@ ul.task-list input[type="checkbox"] {
   position: relative;
 }
 
-// News — pink pill date + highlighted paper names
+// News dates and highlighted paper names
 .news {
   [data-news-rows] {
     max-height: 15rem;
@@ -277,12 +277,12 @@ ul.task-list input[type="checkbox"] {
     }
 
     &::-webkit-scrollbar-thumb {
-      background: rgba(23, 114, 208, 0.45);
+      background: var(--global-text-color-light);
       border-radius: 1rem;
     }
 
     &::-webkit-scrollbar-track {
-      background: rgba(23, 114, 208, 0.08);
+      background: var(--global-theme-tag);
       border-radius: 1rem;
     }
   }
@@ -298,8 +298,8 @@ ul.task-list input[type="checkbox"] {
     display: inline-block;
     padding: 0.12em 0.6em;
     border-radius: 999px;
-    background-color: #f8c8d5;
-    color: #b03a64;
+    background-color: var(--global-accent-tag);
+    color: var(--global-accent-color);
     font-family: monospace;
     font-size: 0.72rem;
     font-weight: 700;
@@ -312,40 +312,30 @@ ul.task-list input[type="checkbox"] {
     font-size: 1rem;
     padding-left: 0.6rem;
 
+    a,
     em,
     strong {
-      color: #d9588a;
+      color: var(--global-theme-color);
       font-style: normal;
       font-weight: 700;
     }
   }
 }
 
-// About-page section headings (News, Selected Publications, Experience, ...) — bolder + smaller, animated hover underline
+// About-page section headings
 .post > article > h2 {
   clear: both;
-  position: relative;
-  display: block;
-  width: fit-content;
-  max-width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
   font-size: 1.5rem;
   font-weight: 700;
 
   &::after {
     content: "";
-    position: absolute;
-    left: 0;
-    bottom: -3px;
-    width: 100%;
-    height: 2px;
-    background: #1772d0;
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 0.3s ease;
-  }
-
-  &:hover::after {
-    transform: scaleX(1);
+    flex: 1;
+    height: 1px;
+    background: var(--global-divider-color);
   }
 }
 
@@ -366,7 +356,7 @@ ul.task-list input[type="checkbox"] {
   }
 }
 
-// Selected Publications — pink-pill venue badge under thumbnail, highlighted self-author, pill link buttons
+// Selected publications and full bibliography
 .publications {
   .publication-summary {
     display: none;
@@ -386,33 +376,16 @@ ul.task-list input[type="checkbox"] {
     > li {
       margin: 0 -15px;
       padding: 1.2rem 15px;
-      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-      border-radius: 12px;
-      transition:
-        background-color 0.2s ease,
-        box-shadow 0.2s ease;
-
-      .preview {
-        transition: transform 0.25s ease;
-      }
+      border-bottom: 1px solid var(--global-divider-color);
+      transition: background-color 0.16s ease;
 
       .title {
         display: inline-block;
-        transform-origin: left center;
-        transition: transform 0.25s ease;
       }
 
-      &:hover {
-        background-color: rgba(23, 114, 208, 0.05);
-        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
-        border-bottom-color: transparent;
-
-        .preview {
-          transform: scale(1.06);
-        }
-
-        .title {
-          transform: scale(1.03);
+      @media (hover: hover) {
+        &:hover {
+          background-color: var(--global-theme-surface);
         }
       }
 
@@ -440,8 +413,8 @@ ul.task-list input[type="checkbox"] {
       order: 2;
       width: auto !important;
       display: inline-block;
-      background-color: #f8c8d5 !important;
-      color: #b03a64 !important;
+      background-color: var(--global-theme-tag) !important;
+      color: var(--global-theme-color) !important;
       padding: 0.3em 0.85em;
       border-radius: 999px;
       font-size: 0.78rem;
@@ -452,7 +425,7 @@ ul.task-list input[type="checkbox"] {
 
       a,
       div {
-        color: #b03a64 !important;
+        color: var(--global-theme-color) !important;
         text-decoration: none;
       }
     }
@@ -469,21 +442,19 @@ ul.task-list input[type="checkbox"] {
       color: inherit;
 
       &:hover {
-        color: #1772d0;
+        color: var(--global-theme-color);
       }
     }
   }
 
   // Highlight self-author (al-folio wraps the matched author in <em>)
   .author em {
-    color: #d9588a;
+    color: var(--global-theme-color);
     font-style: normal;
     font-weight: 700;
   }
 
-  // Link buttons → pill outline style
   .links .btn {
-    border: 1px solid var(--global-divider-color, #d0d0d0);
     border-radius: 999px;
     padding: 0.18rem 0.85rem;
     margin: 0.2rem 0.25rem 0.2rem 0;
@@ -492,19 +463,35 @@ ul.task-list input[type="checkbox"] {
     letter-spacing: 0.06em;
     text-transform: uppercase;
     background: transparent !important;
-    color: var(--global-text-color, #333) !important;
-    transition: background 0.18s ease;
+    color: var(--global-theme-color) !important;
+    transition: background-color 0.16s ease;
 
     &:hover {
-      background: var(--global-hover-color, rgba(217, 88, 138, 0.08)) !important;
-      border-color: #d9588a;
-      color: #d9588a !important;
+      background: var(--global-theme-tag) !important;
+      color: var(--global-hover-color) !important;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--global-theme-color);
+      outline-offset: 2px;
+    }
+
+    &.repo-stars {
+      padding-inline: 0.5rem !important;
+    }
+
+    .fa-star {
+      color: #e9a913;
+    }
+
+    .repo-stars-count {
+      color: inherit;
     }
   }
 }
 
 // =============================================================
-// Hero / About header — pink-accent landing block
+// Hero / About header
 // =============================================================
 .post .post-header .desc .hero-tagline {
   display: block;
@@ -512,17 +499,18 @@ ul.task-list input[type="checkbox"] {
   font-size: 0.78rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  opacity: 0.7;
+  color: var(--global-theme-color);
+  opacity: 0.85;
   margin-bottom: 0.4rem;
 }
 
 .hero-name {
-  color: #d9588a;
+  color: var(--global-theme-color);
   font-weight: 800;
 }
 
 .hero-zh {
-  color: #d9588a;
+  color: var(--global-theme-color);
   font-weight: 600;
   font-size: 0.65em;
   margin-left: 0.2em;
@@ -557,9 +545,8 @@ ul.task-list input[type="checkbox"] {
   }
 
   .hero-card {
-    background: rgba(23, 114, 208, 0.05);
-    border: 1px solid rgba(23, 114, 208, 0.18);
-    border-radius: 10px;
+    background: var(--global-theme-surface);
+    border: 1px solid var(--global-theme-border);
     padding: 0.55rem 0.65rem;
     line-height: 1.4;
   }
@@ -567,7 +554,7 @@ ul.task-list input[type="checkbox"] {
   .hero-card-label {
     font-size: 0.65rem;
     letter-spacing: 0.1em;
-    color: #1169bf;
+    color: var(--global-theme-color);
     font-weight: 700;
   }
 
@@ -665,16 +652,32 @@ ul.task-list input[type="checkbox"] {
   gap: 0.25rem 0.875rem;
   padding: 1rem;
   border: 1px solid;
-  border-radius: 10px;
   scroll-margin-top: 72px;
   font-size: 0.9rem;
   line-height: 1.45;
   text-wrap: balance;
 
+  @media (hover: hover) {
+    transition:
+      border-color 0.16s ease,
+      box-shadow 0.16s ease;
+
+    &:hover {
+      border-color: var(--exp-hover-border);
+      box-shadow: 2px 2px 0 var(--exp-shadow);
+    }
+  }
+
+  .post & a:is(:hover, :focus-visible) {
+    color: var(--global-theme-color);
+    text-decoration: underline;
+    text-underline-offset: 0.16em;
+  }
+
   .exp-meta {
     font-size: 0.8rem;
     font-variant-numeric: tabular-nums;
-    color: #52647a;
+    color: var(--global-text-color-light);
   }
 
   .exp-org {
@@ -683,18 +686,33 @@ ul.task-list input[type="checkbox"] {
     font-weight: 700;
     line-height: 1.3;
 
-    a:not(:hover, :focus) {
+    a {
       color: inherit;
     }
   }
 
   .exp-role {
-    color: var(--global-theme-color);
+    color: var(--exp-color);
     font-weight: 500;
+
+    a {
+      white-space: nowrap;
+      text-decoration: underline;
+      text-decoration-color: var(--global-theme-border);
+      text-underline-offset: 0.16em;
+    }
+
+    span {
+      display: inline-block;
+      margin-left: 0.18em;
+      color: inherit;
+      font-family: system-ui, sans-serif;
+      line-height: 1;
+    }
   }
 
   .exp-detail {
-    color: #364354;
+    color: var(--global-text-color);
 
     strong {
       font-weight: 700;
@@ -703,32 +721,28 @@ ul.task-list input[type="checkbox"] {
 }
 
 .exp-work {
-  background-color: #f1f6ff;
-  border-color: #cddff7;
+  --exp-color: var(--global-theme-color);
+  --exp-hover-border: #a3b9d7;
+  --exp-shadow: rgba(54, 93, 145, 0.09);
+  background-color: var(--global-theme-surface);
+  border-color: var(--global-theme-border);
 }
 
 .exp-school {
-  background-color: #effaf5;
-  border-color: #c8e8da;
+  --exp-color: var(--global-accent-color);
+  --exp-hover-border: #d6b4bb;
+  --exp-shadow: rgba(148, 75, 99, 0.08);
+  background-color: var(--global-accent-surface);
+  border-color: var(--global-accent-border);
 }
 
 html[data-theme="dark"] {
   .exp-work {
-    background-color: #1d2b3c;
-    border-color: #354c67;
+    --exp-hover-border: #506a89;
   }
 
   .exp-school {
-    background-color: #1a302c;
-    border-color: #32564d;
-  }
-
-  .exp-meta {
-    color: #b3c3d3;
-  }
-
-  .exp-detail {
-    color: #d4deea;
+    --exp-hover-border: #805664;
   }
 }
 
@@ -738,25 +752,29 @@ html[data-theme="dark"] {
   display: grid;
   place-items: center;
   aspect-ratio: 1;
-  padding: 0.35rem;
+  padding: 5%;
   background: white;
-  border-radius: 8px;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06);
 
   img {
     width: 100%;
     height: auto;
+  }
+
+  // Only the English wordmark from the bilingual file.
+  .exp-tencent {
+    aspect-ratio: 1543 / 290;
     object-fit: cover;
     object-position: left center;
   }
+}
 
-  // The leftmost 108px and 1543px contain JOY and the English Tencent wordmark.
-  .exp-jd {
-    aspect-ratio: 108 / 84;
-  }
+// The HIT crest is wider than the round WHU seal. Give both the same visible height.
+.exp-school .exp-logo {
+  padding: 12%;
 
-  .exp-tencent {
-    aspect-ratio: 1543 / 290;
+  &.exp-hit {
+    padding: 6%;
   }
 }
 
@@ -794,21 +812,19 @@ html[data-theme="dark"] {
   li {
     padding: 0.4rem 0.8rem;
     margin: 0 -0.8rem;
-    border-radius: 8px;
     font-size: 0.94rem;
     line-height: 1.55;
-    border-bottom: 1px dashed rgba(217, 88, 138, 0.15);
-    transition:
-      background-color 0.2s ease,
-      transform 0.2s ease;
+    border-bottom: 1px dashed var(--global-divider-color);
+    transition: background-color 0.16s ease;
 
     &:last-child {
       border-bottom: none;
     }
 
-    &:hover {
-      background-color: rgba(128, 128, 128, 0.12);
-      transform: translateX(6px);
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--global-theme-surface);
+      }
     }
 
     .awards-year {
@@ -817,165 +833,53 @@ html[data-theme="dark"] {
       font-family: monospace;
       font-size: 0.85rem;
       letter-spacing: 0.04em;
-      color: #d9588a;
+      color: var(--global-accent-color);
       font-weight: 700;
       margin-right: 0.3rem;
     }
 
     strong {
-      color: #d9588a;
+      font-weight: 700;
     }
   }
 }
 
 // =============================================================
-// Kebii-style theme override — replace pink accents with blue/orange
-// (https://kebii.github.io/, link #1772d0, hover #f09228, highlight #ffffd0)
+// Shared links and primary action
 // =============================================================
-$kebii-link: var(--global-theme-color);
-$kebii-hover: #f09228;
-$kebii-highlight: #ffffd0;
-$kebii-text: var(--global-text-color);
-
-// Global links
 .post,
 .publications,
-.news,
-.awards-list {
+.news {
   a {
-    color: $kebii-link;
+    color: var(--global-theme-color);
     text-decoration: none;
   }
 
   a:hover,
   a:focus {
-    color: $kebii-hover;
+    color: var(--global-hover-color);
     text-decoration: none;
   }
 }
 
-// Hero name
-.hero-name {
-  color: $kebii-link !important;
-}
-.hero-zh {
-  color: $kebii-link !important;
-}
-
-// Hero tagline (top monospace line)
-.post .post-header .desc .hero-tagline {
-  color: $kebii-link;
-  opacity: 0.85;
-}
-
-// Only Publications uses a filled button.
 .post .hero-btn:not(.hero-btn-primary) {
   &:hover,
-  &:focus {
+  &:focus-visible {
     border-color: currentColor;
-    color: $kebii-link;
+    background: var(--global-theme-surface);
   }
 }
 
 .post .hero-btn-primary {
-  background: #176fc5;
-  border-color: #176fc5;
+  background: #365d91;
+  border-color: #365d91;
   color: #fff;
 
   &:hover,
   &:focus {
-    background: #11599c;
-    border-color: #11599c;
+    background: #294d7f;
+    border-color: #294d7f;
     color: #fff;
-  }
-}
-
-// News pills + emphasized words
-.news .news-date {
-  background-color: rgba(23, 114, 208, 0.12) !important;
-  color: $kebii-link !important;
-}
-
-.news td.news-content em,
-.news td.news-content strong {
-  color: $kebii-link !important;
-  font-weight: 700;
-}
-
-.news td.news-content a {
-  color: $kebii-link !important;
-  font-weight: 700;
-}
-
-// Publications — venue badge, self-author, link buttons
-.publications {
-  .col.col-sm-2.abbr {
-    abbr.badge {
-      background-color: rgba(23, 114, 208, 0.12) !important;
-      color: $kebii-link !important;
-
-      a,
-      div {
-        color: $kebii-link !important;
-      }
-    }
-  }
-
-  .author em {
-    color: $kebii-link !important;
-    font-weight: 700;
-  }
-
-  .links .btn {
-    border-color: $kebii-link !important;
-    color: $kebii-link !important;
-    background: transparent !important;
-
-    &:focus-visible {
-      outline: 2px solid var(--global-theme-color);
-      outline-offset: 2px;
-    }
-
-    // Yellow star for the GitHub-stars badge
-    .fa-star {
-      color: #f5b400;
-    }
-
-    .repo-stars-count {
-      color: inherit;
-    }
-
-    // Compact pill for the star-count badge
-    &.repo-stars {
-      padding-left: 0.5rem !important;
-      padding-right: 0.5rem !important;
-    }
-
-    // Hover → color inversion (filled blue, light text)
-    &:hover {
-      border-color: $kebii-link !important;
-      color: #fff !important;
-      background: #176fc5 !important;
-
-      .fa-star {
-        color: #ffd54a;
-      }
-    }
-  }
-}
-
-// Awards
-.awards-list {
-  li {
-    border-bottom: 1px dashed rgba(23, 114, 208, 0.18) !important;
-
-    .awards-year {
-      color: $kebii-link !important;
-    }
-    strong {
-      color: $kebii-text !important;
-      font-weight: 700;
-    }
   }
 }
 
@@ -1027,9 +931,9 @@ $kebii-text: var(--global-text-color);
   &:hover,
   &:focus,
   &:focus-within {
-    color: #f09228 !important;
-    border-color: #f09228 !important;
-    background: rgba(240, 146, 40, 0.08) !important;
+    color: var(--global-hover-color) !important;
+    border-color: var(--global-hover-color) !important;
+    background: var(--global-theme-surface) !important;
 
     .hero-btn-wechat-pop {
       opacity: 1;
@@ -1051,8 +955,8 @@ $kebii-text: var(--global-text-color);
   display: inline-block;
   margin: 0.1rem 0 0.5rem;
   padding: 0.15rem 0.55rem;
-  background: rgba(23, 114, 208, 0.12);
-  color: var(--global-theme-color);
+  background: var(--global-accent-tag);
+  color: var(--global-accent-color);
   border-radius: 4px;
   font-family: monospace;
   font-size: 0.72rem;
@@ -1083,10 +987,10 @@ $kebii-text: var(--global-text-color);
     margin: 0;
 
     a {
-      color: #f09228;
+      color: var(--global-hover-color);
 
       &:hover {
-        color: #1772d0;
+        color: var(--global-theme-color);
       }
     }
   }
@@ -1107,10 +1011,10 @@ html[data-theme="dark"] .visitor-map .visitor-map-note {
   color: rgba(0, 0, 0, 0.6);
 
   a {
-    color: #f09228;
+    color: var(--global-hover-color);
 
     &:hover {
-      color: #1772d0;
+      color: var(--global-theme-color);
     }
   }
 }
@@ -1134,10 +1038,6 @@ html[data-theme="dark"] .page-footer-note {
     font-size: 0.8rem;
   }
 
-  .awards-list li:hover {
-    transform: none;
-  }
-
   .post-title {
     font-size: 2rem;
   }
@@ -1156,11 +1056,6 @@ html[data-theme="dark"] .page-footer-note {
 
     ol.bibliography > li {
       padding-block: 1rem;
-
-      &:hover .title,
-      &:hover .preview {
-        transform: none;
-      }
     }
 
     .col.col-sm-2.abbr figure {
@@ -1177,13 +1072,6 @@ html[data-theme="dark"] .page-footer-note {
     font-size: 0.94rem;
     padding-right: 0;
     line-height: 1.45;
-  }
-}
-
-html[data-theme="dark"] .about-intro {
-  .hero-card-label,
-  a:not(.hero-btn-primary) {
-    color: #82beff;
   }
 }
 

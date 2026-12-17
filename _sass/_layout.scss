@@ -68,7 +68,7 @@ body.sticky-bottom-footer {
   }
 
   .project-org {
-    color: #1169bf;
+    color: var(--global-theme-color);
     font-size: 0.88rem;
     font-weight: 600;
     margin-bottom: 0.25rem;
@@ -79,9 +79,8 @@ body.sticky-bottom-footer {
     margin-left: 0.45rem;
     border-left: 1px solid var(--global-divider-color);
     padding-left: 0.7rem;
-    color: var(--global-text-color);
-    opacity: 0.7;
-    font-weight: 400;
+    color: var(--global-accent-color);
+    font-weight: 500;
     line-height: 1.1;
   }
 
@@ -117,6 +116,16 @@ body.sticky-bottom-footer {
     background: #101318;
   }
 
+  .hunyuan-mark img {
+    width: 5rem;
+    margin: auto;
+  }
+
+  &:target .project-org {
+    border-left: 3px solid var(--global-theme-color);
+    padding-left: 0.55rem;
+  }
+
   figcaption {
     font-size: 0.82rem;
     text-align: center;
@@ -127,6 +136,10 @@ body.sticky-bottom-footer {
     grid-template-columns: minmax(0, 1fr);
     padding: 1.25rem 0;
 
+    .hunyuan-mark {
+      display: none;
+    }
+
     h2 {
       font-size: 1.25rem;
     }
@@ -135,13 +148,6 @@ body.sticky-bottom-footer {
       width: min(100%, 340px);
       justify-self: center;
     }
-  }
-}
-
-html[data-theme="dark"] .project-entry {
-  .project-org,
-  a {
-    color: #82beff;
   }
 }
 
@@ -169,6 +175,7 @@ body:has(.owl-paper) {
   }
 
   .owl-venue {
+    color: var(--global-accent-color);
     font-size: 0.86rem;
     font-weight: 600;
     margin-bottom: 0.3rem;
