@@ -5,4 +5,4 @@ inline: true
 related_posts: false
 ---
 
-🎉 [**OwlSight**](/owlsight/) was accepted for publication in **IEEE T-CSVT** (2025 JIF 10.8).
+🎉 [**OwlSight**](/owlsight/) was accepted by **IEEE T-CSVT** (2025 JIF 10.8)!
