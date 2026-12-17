@@ -1,7 +1,7 @@
 #taotao {
   position: fixed;
   z-index: 100;
-  right: 22px;
+  right: 24px;
   bottom: 114px;
   pointer-events: none;
 }
@@ -105,7 +105,7 @@
 }
 @media (max-width: 767px) {
   #taotao {
-    right: 14px;
+    right: 15px;
     bottom: 10px;
   }
   #taotao-open {

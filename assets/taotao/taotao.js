@@ -11,12 +11,13 @@
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   root.lang = zh ? "zh-CN" : "en";
   launcher.setAttribute("aria-label", zh ? "摸摸淘淘，拖动或用方向键挪窝" : "Pet Taotao. Drag or use arrow keys to move.");
+  const assetVersion = new URL(document.currentScript.src || home.src).search;
   const sprites = {};
   const loads = new Map();
   function loadSprite(index) {
     if (!loads.has(index)) {
       const image = new Image();
-      image.src = new URL(index + ".webp", home.src).href;
+      image.src = new URL(index + ".webp" + assetVersion, home.src).href;
       loads.set(
         index,
         image
@@ -357,11 +358,13 @@
     const r = launcher.getBoundingClientRect(),
       vw = document.documentElement.clientWidth,
       vh = window.innerHeight;
-    return { r, vw, vh, right: vw - r.width - 14, bottom: vh - r.height - 10 };
+    // Allow for a fully outstretched paw beyond the edge of the bed.
+    const margin = Math.ceil(r.width * 0.15);
+    return { r, vw, vh, margin, right: vw - r.width - margin, bottom: vh - r.height - Math.ceil(r.width * 0.1) };
   }
   function fit(x, y) {
-    const { r, vw, vh, right, bottom } = bounds();
-    x = limit(x, 14, right);
+    const { r, vw, vh, margin, right, bottom } = bounds();
+    x = limit(x, margin, right);
     y = limit(y, 12, bottom);
     const mobile = vw <= 767;
     if (x + r.width > vw - 94 && y + r.height > vh - (mobile ? 138 : 110) && y < vh - (mobile ? 82 : 25)) {
