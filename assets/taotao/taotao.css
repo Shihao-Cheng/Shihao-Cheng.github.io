@@ -159,6 +159,11 @@
   #taotao-open img {
     width: 68px;
   }
+  /* The scroll script sets an inline bottom offset based on the footer alone. */
+  #taotao ~ #back-to-top:not(.hidden) {
+    bottom: 70px !important;
+    right: 28px;
+  }
   #taotao-panel {
     max-height: calc(100dvh - 88px);
   }
