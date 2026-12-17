@@ -649,172 +649,139 @@ ul.task-list input[type="checkbox"] {
 // =============================================================
 // Experience / Education / Awards on the about page
 // =============================================================
-.exp-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 1rem;
-  margin: 0.6rem -0.8rem 0.9rem;
-  padding: 0.6rem 0.8rem;
+.exp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 0.875rem;
+  margin: 0.875rem 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.exp-card {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  align-content: start;
+  gap: 0.25rem 0.875rem;
+  padding: 1rem;
+  border: 1px solid;
   border-radius: 10px;
-  transition:
-    background-color 0.2s ease,
-    transform 0.2s ease;
+  scroll-margin-top: 72px;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  text-wrap: balance;
 
-  &:hover {
-    background-color: rgba(128, 128, 128, 0.12);
-    transform: translateX(6px);
-  }
-
-  .exp-logo {
-    flex: 0 0 56px;
-    width: 56px;
-
-    img {
-      width: 100%;
-      height: 56px;
-      object-fit: contain;
-      background: transparent;
-      border-radius: 8px;
-    }
-  }
-
-  .exp-body {
-    flex: 1;
-    line-height: 1.55;
+  .exp-meta {
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    color: #52647a;
   }
 
   .exp-org {
-    font-size: 1rem;
+    margin: 0;
+    font-size: 1.08rem;
     font-weight: 700;
-    margin-bottom: 0.1rem;
+    line-height: 1.3;
 
-    a {
-      color: var(--global-text-color, #222);
-
-      &:hover {
-        color: #d9588a;
-      }
+    a:not(:hover, :focus) {
+      color: inherit;
     }
-  }
-
-  .exp-meta {
-    color: rgba(0, 0, 0, 0.55);
-    font-size: 0.85rem;
-    margin-bottom: 0.25rem;
   }
 
   .exp-role {
-    font-size: 0.92rem;
-    text-wrap: balance;
-
-    strong {
-      color: #d9588a;
-    }
+    color: var(--global-theme-color);
+    font-weight: 500;
   }
 
   .exp-detail {
-    font-size: 0.88rem;
-    text-wrap: pretty;
-    opacity: 0.85;
+    color: #364354;
+
+    strong {
+      font-weight: 700;
+    }
   }
 }
 
-html[data-theme="dark"] .exp-row .exp-meta {
-  color: rgba(255, 255, 255, 0.55);
-}
-
-// Corporate wordmarks are wider than the university seals.
 .exp-work {
-  .exp-brand {
-    flex: 0 0 104px;
-    min-width: 0;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    place-items: center;
-    height: 48px;
+  background-color: #f1f6ff;
+  border-color: #cddff7;
+}
 
-    img {
-      width: 100%;
-      height: auto;
-    }
+.exp-school {
+  background-color: #effaf5;
+  border-color: #c8e8da;
+}
 
-    .exp-brand-jd {
-      width: 78%;
-    }
+html[data-theme="dark"] {
+  .exp-work {
+    background-color: #1d2b3c;
+    border-color: #354c67;
   }
 
-  .exp-org {
-    display: flex;
-    align-items: center;
-    gap: 0.65rem;
+  .exp-school {
+    background-color: #1a302c;
+    border-color: #32564d;
   }
 
-  .exp-team {
-    border-left: 1px solid var(--global-divider-color);
-    padding-left: 0.65rem;
-    font-size: 0.9rem;
-    font-weight: 400;
-    line-height: 1.25;
-    opacity: 0.78;
+  .exp-meta {
+    color: #b3c3d3;
   }
 
-  .exp-focus::before {
-    content: "· ";
+  .exp-detail {
+    color: #d4deea;
   }
 }
 
-html[data-theme="dark"] .exp-brand {
-  background: #fff;
-  padding-inline: 6px;
-  border-radius: 6px;
+.exp-logo {
+  grid-row: 1 / span 4;
+  align-self: start;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 0.35rem;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06);
+
+  img {
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    object-position: left center;
+  }
+
+  // The leftmost 108px and 1543px contain JOY and the English Tencent wordmark.
+  .exp-jd {
+    aspect-ratio: 108 / 84;
+  }
+
+  .exp-tencent {
+    aspect-ratio: 1543 / 290;
+  }
 }
 
-@media (max-width: 575px) {
-  .exp-row.exp-work {
-    display: grid;
-    grid-template-columns: 82px minmax(0, 1fr);
-    gap: 0 0.75rem;
-    line-height: 1.55;
+@media (max-width: 459px) {
+  .exp-grid {
+    gap: 0.75rem;
+  }
 
-    .exp-body {
-      display: contents;
-    }
+  .exp-card {
+    grid-template-columns: 3.125rem minmax(0, 1fr);
+    gap: 0.25rem 0.75rem;
+    padding: 0.875rem;
 
-    .exp-brand {
+    .exp-logo {
+      grid-row: 1 / span 2;
       align-self: center;
-      height: 40px;
     }
 
-    .exp-org {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 0.1rem;
-    }
-
-    .exp-team {
-      padding: 0;
-      border: 0;
-      font-size: 0.84rem;
-    }
-
-    .exp-meta,
     .exp-role,
     .exp-detail {
       grid-column: 1 / -1;
     }
 
-    .exp-meta {
-      margin-top: 0.35rem;
-    }
-  }
-}
-
-@media (max-width: 385px) {
-  .exp-work .exp-focus {
-    display: block;
-
-    &::before {
-      content: none;
+    .exp-role {
+      margin-top: 0.25rem;
     }
   }
 }
@@ -874,7 +841,6 @@ $kebii-text: var(--global-text-color);
 .post,
 .publications,
 .news,
-.exp-row,
 .awards-list {
   a {
     color: $kebii-link;
@@ -998,21 +964,6 @@ $kebii-text: var(--global-text-color);
   }
 }
 
-// Experience / Education
-.exp-row {
-  .exp-org a {
-    color: $kebii-text;
-
-    &:hover {
-      color: $kebii-hover !important;
-    }
-  }
-
-  .exp-role strong {
-    color: $kebii-link !important;
-  }
-}
-
 // Awards
 .awards-list {
   li {
@@ -1111,25 +1062,6 @@ $kebii-text: var(--global-text-color);
 }
 
 // =============================================================
-// Force experience-row logos to a strict, identical visual box
-// =============================================================
-.exp-row .exp-logo {
-  flex: 0 0 64px !important;
-  width: 64px !important;
-  height: 64px !important;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  img {
-    width: 100% !important;
-    height: 100% !important;
-    object-fit: contain !important;
-    border-radius: 6px;
-  }
-}
-
-// =============================================================
 // Visitor map block at the bottom of the about page
 // =============================================================
 .visitor-map {
@@ -1202,17 +1134,6 @@ html[data-theme="dark"] .page-footer-note {
     font-size: 0.8rem;
   }
 
-  .exp-row .exp-logo {
-    flex-basis: 46px !important;
-    width: 46px !important;
-    height: 46px !important;
-  }
-
-  .exp-row {
-    gap: 0.65rem;
-  }
-
-  .exp-row:hover,
   .awards-list li:hover {
     transform: none;
   }
