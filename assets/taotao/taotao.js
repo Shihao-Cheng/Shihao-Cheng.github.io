@@ -9,7 +9,7 @@
   const home = get("#taotao-open img");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   root.lang = "en";
-  launcher.setAttribute("aria-label", "Pet Taotao. Drag or use arrow keys to move.");
+  launcher.setAttribute("aria-label", "Play with Taotao. Drag or use arrow keys to move.");
   const assetVersion = new URL(document.currentScript.src || home.src).search;
   const sprites = {};
   const loads = new Map();
@@ -34,7 +34,17 @@
   }
   // Each H3 sheet holds 107 frames at 24 fps, with the last cell empty.
   // Keep only one of these larger decoded images in memory.
-  const fallback = { knead: "blink", tilt: "peek", ears: "blink", nose: "peek", scratch: "wash", meow: "watch" };
+  const fallback = {
+    midnight: "yawn",
+    doze: "sleep",
+    snuggle: "blink",
+    knead: "blink",
+    tilt: "peek",
+    ears: "blink",
+    nose: "peek",
+    scratch: "wash",
+    meow: "watch",
+  };
   const perchClips = ["ledge", "listen", "tuck"];
   const h3Sheets = [
     ...perchClips,
@@ -50,8 +60,9 @@
     "scan",
     "stretch",
     "roll",
-    "bottletap",
-    "peanuttap",
+    "jdwater",
+    "jdwater-r",
+    "nut",
   ];
   const h3Cols = 9,
     h3Rows = 12;
@@ -70,7 +81,7 @@
     }
     return movie.ready;
   }
-  // Columns, rows and display width on the same 480 x 352 stage.
+  // Columns, rows and display width on the same 600 x 440 stage.
   const films = {
     "h3-emerge": [8, 8, 480],
     "h3-unfold": [8, 6, 480],
@@ -84,8 +95,11 @@
     "h3-stride": [8, 7, 480],
     "h3-judge": [6, 5, 480],
     "h3-settle": [8, 5, 480],
-    "h3-up": [8, 6, 600],
-    "h3-down": [8, 6, 600],
+    "h3-up": [9, 8, 600],
+    "h3-down": [9, 8, 600],
+    "h3-quickbat": [6, 5, 320],
+    "orbit-focus": [10, 8, 320],
+    "orbit-seated": [10, 8, 156],
     "h3-sprint": [11, 5, 480],
   };
   async function filmReady(name) {
@@ -109,70 +123,102 @@
     return true;
   }
 
-  // Distances are measured in bed widths from the planted paw, not elapsed time.
-  // Each cut preserves the contact phase at the join with the deceleration.
+  // Each displacement is measured between two exposures of the supporting
+  // paw. 220 source pixels correspond to one pet width. Join only at matching
+  // phases of the gait, with an optional half-cycle before the final stride.
+  const tracks = {
+    stride: {
+      dx: [
+        4.9, 5.4, 5.6, 5.5, 5.6, 5.7, 5.5, 5.4, 5.7, 5.8, 5.3, 5.5, 6, 5.5, 5.3, 4.3, 5.2, 5.3, 5.1, 5.2, 5.3, 5.1, 5.8, 4.3, 6.3, 5.6, 5.9, 6.1, 4.3,
+        5.6, 5.3, 5.4, 5.3, 4.8, 5.9, 5.1, 5.3, 5.5, 5.7, 5.4, 5.2, 5.3, 5.2, 5, 5.1, 5.2, 5.4, 5.8, 5, 5.9, 5.6, 6, 6.9, 5.5, 2, 0,
+      ],
+      y: [
+        0, 0, 0, 0, 0.1, 0, 0, 0, 0, 0, 0, 0, 0, 0, -0.1, 0, 0, 0, 0.1, 0.1, 0.1, 0.1, 0, 0, 0.1, 0, 0, 0, 0, 0, -0.2, 0.1, 0.1, 0.1, 0, 0, -0.1, 0.1,
+        0, 0.1, 0, -0.1, 0, 0, 0.1, 0.1, 0.3, 0.1, 0.1, 0.4, 0.5, 0.5, 0.7, 0.6, -0.1, 0,
+      ],
+      joins: { "28-41": 4.4, "28-16": 3.6, "15-41": 3.8, "40-16": 5.4 },
+    },
+    sprint: {
+      dx: [
+        0.4, 1.6, 6.7, 14.7, 17.4, 24.6, 25.5, 24.1, 29.2, 29.1, 31.8, 35, 32.3, 29.8, 29.4, 23.2, 27.2, 26, 27.9, 34.7, 33.3, 39, 38.2, 22.1, 30.6,
+        33, 32.3, 32.4, 32.2, 27.3, 32, 33.1, 30, 27.1, 25.3, 35.4, 31.3, 28.2, 30.5, 31.1, 25.2, 21, 30.3, 34.1, 31.5, 25.8, 30, 29, 28.4, 27.7, 20,
+        12.7, 6, 0.8, 0,
+      ],
+      y: [
+        0, -0.1, -0.1, 0, -0.1, -0.2, -0.4, 0.2, 0.6, 0.2, -0.2, 0.7, 0.3, 0.5, -0.3, -0.3, 0.4, -0.3, -0.4, 0.7, 1.2, 1.2, 0.3, 0.8, -0.7, -0.6,
+        -0.4, 0.1, -0.1, -0.1, 0, -0.2, -0.2, -0.9, -0.7, -0.1, 0.8, 0.5, 0.1, -0.5, 0.9, -0.4, -0.6, -0.3, 0.4, 0.1, -0.5, -0.9, -0.4, -0.7, -0.2,
+        -0.3, -0.2, 0, 0,
+      ],
+      joins: { "20-37": 31.2, "18-35": 25.3, "34-11": 44, "18-10": 19.9, "9-43": 29.2, "18-43": 20.3, "25-43": 37.3, "34-43": 19, "42-10": 30.4 },
+    },
+  };
   function gaitPlan(length, running) {
-    const plan = [];
-    let distance = 0;
-    const add = (frame, step) => {
-      plan.push([frame, distance]);
-      distance += step;
-    };
-    if (running) {
-      const start = [0.003, 0.01, 0.03, 0.068, 0.08, 0.11, 0.115, 0.12, 0.11, 0.13];
-      const end = [0.14, 0.14, 0.13, 0.14, 0.13, 0.11, 0.09, 0.085, 0.06, 0.032, 0.01, 0];
-      const desired = Math.max(0, (length - 1.8) / 0.13);
-      const cycles = Math.floor(desired / 33),
-        extra = desired % 33;
-      const tail = [0, 9, 16, 25, 33].reduce((a, b) => (Math.abs(b - extra) < Math.abs(a - extra) ? b : a));
-      start.forEach((step, i) => add(i, step));
-      for (let i = 0; i < cycles * 33 + tail; i++) add(10 + (i % 33), 0.13);
-      end.forEach((step, i) => add(43 + i, step));
-    } else {
-      const cycles = Math.max(0, Math.round((length - 0.7) / 0.606));
-      for (let i = 0; i < 16; i++) add(i, i < 3 ? 0.016 : 0.0245);
-      for (let i = 0; i < cycles * 25; i++) add(16 + (i % 25), 0.606 / 25);
-      for (let i = 0; i < 15; i++) add(41 + i, i >= 14 ? 0 : i > 11 ? 0.016 : 0.0245);
+    const { dx, y, joins } = running ? tracks.sprint : tracks.stride;
+    const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => i + a);
+    const start = running ? range(0, 9) : range(0, 15);
+    const cycle = running ? [...range(10, 20), ...range(37, 42)] : range(16, 40);
+    const half = running ? range(10, 18) : range(16, 28);
+    const end = running ? range(43, 54) : range(41, 55);
+    const target = length * 220;
+    const estimate = Math.max(0, Math.floor((target - (running ? 419 : 161)) / (running ? 500 : 134)));
+    let best,
+      error = Infinity;
+    for (let n = Math.max(0, estimate - 1); n <= estimate + 1; n++) {
+      for (const tail of [[], half]) {
+        const frames = [...start, ...Array(n).fill(cycle).flat(), ...tail, ...end];
+        let stride = 0;
+        const plan = frames.map((frame, index) => {
+          const previous = frames[index - 1];
+          if (index) stride += joins[previous + "-" + frame] ?? dx[previous];
+          return [frame, stride, (y[frame] * 480) / 330];
+        });
+        const offset = Math.abs(stride - target);
+        if (offset < error) {
+          best = plan.map(([i, x, dy]) => [i, x / stride, dy]);
+          error = offset;
+        }
+      }
     }
-    return plan.map(([i, x]) => [i, x / distance]);
+    return best;
   }
 
-  async function videoWalk(destination, following, canRun) {
+  async function videoWalk(destination, following, canRun, startled) {
     const sheet = canRun ? "h3-sprint" : "h3-stride";
     if (!(await Promise.all([filmReady(sheet), filmReady("h3-unfold")])).every(Boolean)) return false;
     let right = destination.x > pos.x;
-    await pivot(true, right);
-    // Recalculate a moving target each frame. Finish a turn from a planted pose.
+    await pivot(true, right, startled);
+    // Commit to a horizontal stretch of ground. If the cursor moves, turn
+    // toward its new position only after the last paw plants.
     for (let leg = 0; leg < (following ? 3 : 1) && !pending; leg++) {
       const goal = following ? prey() : destination;
-      const length = distance(pos, goal) / width;
-      if (length < 0.035) break;
-      if (goal.x > pos.x !== right && Math.abs(goal.x - pos.x) > width * 0.1) {
+      const start = { ...pos };
+      const delta = goal.x - start.x;
+      const length = Math.abs(delta) / width;
+      if (length < 0.04) break;
+      if (delta > 0 !== right) {
         await pivot(false, right);
         right = !right;
         await pivot(true, right);
       }
-      const plan = gaitPlan(length, canRun);
-      const rate = canRun ? 24 : 30;
-      let progress = 0;
-      await animate((1000 * (plan.length - 1)) / rate, (t) => {
-        if (pending) return true;
-        const k = t * (plan.length - 1),
-          i = Math.min(plan.length - 2, Math.floor(k));
-        const fraction = plan[i][1] + (plan[i + 1][1] - plan[i][1]) * (k - i);
-        const next = following ? prey() : destination;
-        const behind = (right ? 1 : -1) * (next.x - pos.x) < -width * 0.16;
-        if (!behind || !following) {
-          const step = (fraction - progress) / Math.max(0.0001, 1 - progress);
-          const cap = following ? (width * length * (fraction - progress) * 1.45) / Math.max(1, distance(pos, next)) : 1;
-          place(between(pos, next, limit(step, 0, cap)));
-        }
-        progress = fraction;
-        paint(sheet, plan[Math.round(k)][0], right);
+      const running = canRun && (length >= 1.55 || (startled && length > 1.2));
+      const take = running ? "h3-sprint" : "h3-stride";
+      if (take !== sheet && !(await filmReady(take))) break;
+      const plan = gaitPlan(length, running);
+      const fps = running ? 25 : 30;
+      let lastFrame = -1;
+      await animate((1000 * plan.length) / fps, (_, ms) => {
+        if (pending?.action === "leave") return true;
+        const index = Math.min(plan.length - 1, Math.floor((ms * fps) / 1000));
+        if (index === lastFrame) return;
+        lastFrame = index;
+        const [frame, progress, dy] = plan[index];
+        place({ x: start.x + delta * progress, y: start.y });
+        paint(take, frame, right, 0, dy);
+        if (pending && index > 1 && (frame === 42 || frame === 40 || frame === 28)) return true;
       });
-      if (!following || distance(pos, prey()) < width * 0.45) break;
+      if (!following || !cursor || Math.abs(pos.x - prey().x) < width * 0.45) break;
     }
-    if (following && cursor && !pending && distance(pos, prey()) < width * 0.54) {
+    if (following && cursor && !pending && Math.abs(pos.x - prey().x) < width * 0.54) {
       pose("pounce");
       await strike(right);
     }
@@ -367,16 +413,21 @@
   // Local start hour, routine, mean pause (seconds) and relative weights.
   // Peaks around dawn and dusk are a design choice, not a fixed feeding schedule.
   const routines = [
-    [0, "night", 20, { knead: 3, ears: 2, sleep: 14, blink: 4, yawn: 4, lick: 1 }],
-    [5, "wake", 9, { knead: 5, nose: 3, yawn: 5, stretch: 7, blink: 3, peek: 3, walk: 2 }],
-    [6, "dawn", 6, { tilt: 3, meow: 4, peanut: 5, bottle: 3, walk: 6, pounce: 6, jump: 4, stretch: 4, eyes: 3, scan: 2 }],
-    [8, "morning", 9, { scratch: 3, nose: 3, ears: 4, peanut: 2, walk: 5, wash: 6, lick: 3, peek: 3, scan: 3, eyes: 2 }],
-    [11, "noon", 13, { scratch: 3, nose: 4, lick: 6, wash: 4, blink: 4, sleep: 5, yawn: 3 }],
-    [13, "nap", 16, { knead: 4, ears: 2, sleep: 10, roll: 4, yawn: 3, blink: 5, stretch: 1 }],
-    [16, "afternoon", 9, { tilt: 5, scratch: 3, peanut: 2, stretch: 5, walk: 6, roll: 3, scan: 3, peek: 3, wash: 2 }],
-    [18, "dusk", 5, { ears: 3, meow: 4, tilt: 3, peanut: 5, bottle: 3, pounce: 7, jump: 6, walk: 6, eyes: 3, scan: 2, stretch: 2 }],
-    [20, "play", 7, { tilt: 5, meow: 3, ears: 4, knead: 2, peanut: 5, bottle: 3, roll: 4, pounce: 5, walk: 4, eyes: 4, peek: 3, jump: 2, wash: 2 }],
-    [22, "bedtime", 13, { knead: 5, nose: 3, lick: 5, yawn: 5, sleep: 8, blink: 4, roll: 2 }],
+    [0, "night", 14, { midnight: 9, doze: 9, snuggle: 6, knead: 3, ears: 1, sleep: 10, blink: 4, yawn: 6 }],
+    [5, "wake", 9, { snuggle: 3, knead: 5, nose: 3, yawn: 5, stretch: 7, blink: 3, peek: 3, walk: 2 }],
+    [6, "dawn", 6, { run: 4, tilt: 3, meow: 4, peanut: 5, bottle: 3, walk: 6, pounce: 6, jump: 4, stretch: 4, eyes: 3, scan: 2 }],
+    [8, "morning", 9, { run: 2, scratch: 3, nose: 3, ears: 4, peanut: 2, walk: 5, wash: 6, lick: 3, peek: 3, scan: 3, eyes: 2 }],
+    [11, "noon", 13, { doze: 4, scratch: 3, nose: 4, lick: 6, wash: 4, blink: 4, sleep: 5, yawn: 3 }],
+    [13, "nap", 16, { snuggle: 4, doze: 4, knead: 4, ears: 2, sleep: 10, roll: 4, yawn: 3, blink: 5, stretch: 1 }],
+    [16, "afternoon", 9, { run: 2, tilt: 5, scratch: 3, peanut: 2, stretch: 5, walk: 6, roll: 3, scan: 3, peek: 3, wash: 2 }],
+    [18, "dusk", 5, { run: 5, ears: 3, meow: 4, tilt: 3, peanut: 5, bottle: 3, pounce: 7, jump: 6, walk: 6, eyes: 3, scan: 2, stretch: 2 }],
+    [
+      20,
+      "play",
+      7,
+      { run: 5, tilt: 5, meow: 3, ears: 4, knead: 2, peanut: 5, bottle: 3, roll: 4, pounce: 5, walk: 4, eyes: 4, peek: 3, jump: 2, wash: 2 },
+    ],
+    [22, "bedtime", 10, { midnight: 7, doze: 6, snuggle: 4, knead: 5, nose: 3, lick: 5, yawn: 5, sleep: 6, blink: 4, roll: 2 }],
   ];
   function routine() {
     const hour = new Date().getHours();
@@ -451,17 +502,19 @@
     let n = Math.random() * choices.reduce((sum, [, w]) => sum + w, 0);
     return choices.find(([, w]) => (n -= w) < 0)?.[0] || "home";
   }
-  function destination() {
+  function destination(direction = 0, running = false) {
     const vw = document.documentElement.clientWidth;
     const links = [...document.querySelectorAll("a[href],button,input,[role=button]")]
       .filter((el) => !root.contains(el))
       .map((el) => el.getBoundingClientRect())
       .filter((r) => r.width && r.bottom > 0 && r.top < innerHeight);
     const options = Array.from({ length: 32 }, (_, i) => {
-      const p = fit(i < 12 ? (i % 2 ? vw : 0) : Math.random() * vw, 65 + Math.random() * Math.max(0, innerHeight - height - 145));
+      const p = fit(i < 2 ? (i ? vw : 0) : Math.random() * vw, pos.y);
       const blocked = links.some((r) => p.x + width > r.left && p.x < r.right && p.y + height > r.top && p.y < r.bottom);
       const clear = p.x + width < (vw - 900) / 2 || p.x > (vw + 900) / 2;
-      return { ...p, score: Math.random() + (distance(p, pos) > Math.min(260, 0.36 * vw) ? 1 : 0) + (clear ? 0.8 : 0) - (blocked ? 6 : 0) };
+      const wrongWay = direction && Math.sign(p.x - pos.x) !== direction;
+      const far = distance(p, pos) > Math.min(width * (running ? 3.3 : 1.9), vw * 0.38);
+      return { ...p, score: Math.random() + (far ? 2 : 0) + (clear ? 0.8 : 0) - (blocked ? 4 : 0) - (wrongWay ? 10 : 0) };
     });
     return options.sort((a, b) => b.score - a.score)[0];
   }
@@ -510,7 +563,7 @@
       h = (w * sh) / sw;
     const feet = (w === 600 ? 440 : w === 480 ? 352 : 338) + dy + (sheet === "swat" ? 26 : 0);
     ctx.save();
-    ctx.translate(canvas.width / 2, feet);
+    ctx.translate(300, feet + (w === 600 ? 0 : 92));
     if (flip) ctx.scale(-1, 1);
     ctx.drawImage(img, (i % cols) * sw, Math.floor(i / cols) * sh, sw, sh, dx - w / 2, -h, w, h);
     ctx.restore();
@@ -518,6 +571,8 @@
   function clear() {
     home.hidden = true;
     canvas.hidden = false;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
   }
   function paint(...args) {
@@ -549,178 +604,69 @@
     return finished;
   }
 
-  // Eye centres in atlas pixels for the 5 x 5 yaw / pitch poses.
-  // Keeping these landmarks aligned lets the eyes lead a slower neck turn.
-  const eyes = {
-    focus: [
-      [56.3, 79.6, 81.1, 80.2],
-      [59.4, 81.7, 85.2, 82.3],
-      [72.5, 79.7, 100, 78.4],
-      [82.9, 79.2, 109, 78.7],
-      [88.1, 79.5, 112.3, 78.4],
-      [60.1, 82, 85.3, 82.8],
-      [63, 83.9, 89.4, 85],
-      [71.8, 84.2, 99.2, 83.2],
-      [80.5, 83.7, 106.3, 83.4],
-      [84.5, 81.5, 109.8, 80.7],
-      [58.8, 88.3, 82.8, 90.9],
-      [64.6, 88.8, 91.2, 90],
-      [71.3, 87.8, 99.2, 88.5],
-      [79.2, 89.4, 105.5, 88.3],
-      [86.9, 89.5, 112.4, 87.9],
-      [56.2, 89.9, 82.6, 93.2],
-      [65.1, 92.3, 91.5, 94.2],
-      [70.6, 92.9, 98.1, 94.2],
-      [77.2, 93.8, 104, 93.9],
-      [80.9, 96.1, 107.3, 96.2],
-      [58.1, 94.5, 82.3, 97.7],
-      [61.8, 94.5, 87.2, 95.9],
-      [70.5, 97.9, 97.9, 99],
-      [79.4, 98.1, 106.1, 97.8],
-      [84.8, 98.6, 109.9, 98.3],
-    ],
-    seated: [
-      [51.8, 45.7, 72.2, 43],
-      [55.9, 44, 78.2, 44.3],
-      [60.9, 44.4, 82.4, 44.2],
-      [67.6, 45.1, 88.8, 43.3],
-      [71.9, 45.4, 92.5, 45],
-      [53.6, 46.6, 74.8, 46.2],
-      [56.5, 48.6, 78.2, 48.6],
-      [61.5, 48.9, 83.7, 49.2],
-      [68, 49.8, 89, 49.6],
-      [69.5, 48.4, 90.2, 47.9],
-      [48.2, 53.9, 69.8, 54.3],
-      [55.1, 54.1, 76.9, 55.3],
-      [61.1, 53.9, 83.6, 54.9],
-      [67.6, 53.5, 89.8, 55.3],
-      [73.2, 53.6, 94.1, 55.5],
-      [48.7, 57.5, 70.2, 57.3],
-      [56.5, 59.1, 77.4, 58.8],
-      [61.8, 58.1, 83.5, 59.1],
-      [67.2, 58.8, 88.5, 60.5],
-      [68.9, 59.9, 90.5, 61.7],
-      [50, 62.3, 71.1, 59.3],
-      [54.4, 60.3, 74.9, 59.4],
-      [62.3, 61.9, 84.2, 63],
-      [69.3, 61.9, 90.5, 63.6],
-      [73.4, 64.1, 92.7, 64.3],
-    ],
-  };
-  const head = document.createElement("canvas");
-  head.width = 320;
-  head.height = 224;
-  const layer = head.getContext("2d");
-  let gazeX = 0,
-    gazeY = 0,
-    eyeX = 0,
-    eyeY = 0;
+  // Rows start at the right and go clockwise. Each column is a real
+  // exposure from the same take, starting at the neutral pose.
+  let angle = 0,
+    reach = 0,
+    lastLook = "",
+    row = 0;
   function face() {
-    return { x: pos.x + width * (scene === "bed" ? 0.266 : 0.502), y: pos.y + height * (scene === "bed" ? 0.394 : 0.259) };
+    return { x: pos.x + width * (scene === "bed" ? 0.266 : 0.502), y: pos.y + height * (scene === "bed" ? 0.406 : 0.235) };
   }
   function nearby() {
-    return cursor && distance(cursor, face()) < width * 1.55 && clock - cursor.time < 2700;
+    return cursor && distance(cursor, face()) < width * 2.25 && clock - cursor.time < 3500;
   }
-  function look(sheet, u, v) {
-    const img = sprites[sheet],
-      sw = img.width / 5,
-      sh = img.height / 5;
-    const bedPose = sheet === "focus";
-    // Interpolate along BOTH axes. Even on a diagonal, neighbouring poses
-    // enter and leave the mix at zero weight, without a dominant-axis switch.
-    const col = Math.min(3, Math.floor(u)),
-      row = Math.min(3, Math.floor(v)),
-      a = ease(u - col),
-      b = ease(v - row),
-      corner = row * 5 + col;
-    const neighbours = [
-      [corner, (1 - a) * (1 - b)],
-      [corner + 1, a * (1 - b)],
-      [corner + 5, (1 - a) * b],
-      [corner + 6, a * b],
-    ];
-    // Register the eye midpoints before blending, so a turn has just one gaze.
-    const centre = [0, 0, 0, 0];
-    for (const [i, weight] of neighbours) {
-      for (let k = 0; k < 4; k++) centre[k] += eyes[sheet][i][k] * weight;
-    }
-    const [lx, ly, rx, ry] = centre;
-    clear();
-    ctx.save();
-    ctx.globalCompositeOperation = "lighter";
-    layer.clearRect(0, 0, head.width, head.height);
-    layer.save();
-    layer.globalCompositeOperation = "lighter";
-    for (const [i, weight] of neighbours) {
-      if (!weight) continue;
-      ctx.globalAlpha = weight;
-      draw(sheet, i);
-      const [x1, y1, x2, y2] = eyes[sheet][i];
-      layer.globalAlpha = weight;
-      layer.drawImage(img, (i % 5) * sw, Math.floor(i / 5) * sh, sw, sh, (lx + rx - x1 - x2) / 2, (ly + ry - y1 - y2) / 2, sw, sh);
-    }
-    ctx.restore();
-    layer.restore();
-    const offsetX = limit(eyeX - 0.36 * gazeX, -1, 1);
-    const offsetY = limit(eyeY - 0.36 * gazeY, -1, 1);
-    const r = bedPose ? 2.2 : 1.7;
-    for (const [x, y] of [
-      [lx, ly],
-      [rx, ry],
-    ]) {
-      const px = x + offsetX * r * 0.56,
-        py = y + offsetY * r * 0.34;
-      layer.beginPath();
-      layer.ellipse(px, py, r * 0.93, r * 1.15, 0, 0, 2 * Math.PI);
-      layer.fillStyle = "#211d1b";
-      layer.fill();
-      layer.beginPath();
-      layer.arc(px - r * 0.37, py - r * 0.47, r * 0.32, 0, 2 * Math.PI);
-      layer.fillStyle = "#fffefaeb";
-      layer.fill();
-    }
-    // Keep registration local to the eyes and muzzle. Ears, paws and the
-    // cushion use their original coordinates and never follow the pupils.
-    const w = sizes[sheet],
-      h = (w * sh) / sw;
-    const x = (lx + rx) / 2,
-      y = (ly + ry) / 2 + 3;
-    const mask = layer.createRadialGradient(x, y, bedPose ? 24 : 19, x, y, bedPose ? 44 : 35);
-    mask.addColorStop(0, "black");
-    mask.addColorStop(1, "transparent");
-    layer.globalCompositeOperation = "destination-in";
-    layer.fillStyle = mask;
-    layer.fillRect(0, 0, sw, sh);
-    layer.globalCompositeOperation = "source-over";
-    ctx.drawImage(head, 0, 0, sw, sh, 240 - w / 2, 338 - h, w, h);
+  function primeGaze(sheet) {
+    if (!reduce.matches && !navigator.connection?.saveData) loadSprite("orbit-" + sheet).catch(() => {});
   }
   function watch(dt, force = false) {
     const sheet = scene === "bed" ? "focus" : "seated";
     if (!sprites[sheet]) return;
-    const focus = nearby() && clock > quietUntil;
+    const name = "orbit-" + sheet;
+    const active = nearby() && clock > quietUntil;
     const f = face(),
-      x = focus ? cursor.x - f.x : 0,
-      y = focus ? cursor.y - f.y : 0;
-    // A finite focus distance avoids a 180-degree snap at the nose.
-    const d = Math.hypot(x, y, width * 0.28);
-    const eyesRate = 1 - Math.exp(-dt / 55),
-      headRate = 1 - Math.exp(-dt / (focus ? 150 : 245));
-    eyeX += (x / d - eyeX) * eyesRate;
-    eyeY += (y / d - eyeY) * eyesRate;
-    const px = gazeX,
-      py = gazeY;
-    gazeX += limit((eyeX * 2 - gazeX) * headRate, -dt * 0.009, dt * 0.009);
-    gazeY += limit((eyeY * 2 - gazeY) * headRate, -dt * 0.009, dt * 0.009);
-    pose(focus ? "look" : scene === "bed" ? "home" : "sit");
-    if (!force && Math.abs(gazeX - px) + Math.abs(gazeY - py) < 0.00015) return;
-    look(sheet, gazeX + 2, gazeY + 2);
+      x = active ? cursor.x - f.x : 0,
+      y = active ? cursor.y - f.y : 0;
+    const radius = Math.hypot(x, y) / width;
+    const tau = Math.PI * 2;
+    const count = 8;
+    const sector = tau / count;
+    const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+    const goal = radius > 0.035 ? Math.atan2(y, x) : angle;
+    const delta = wrap(goal - angle);
+    if (reach < 0.4) angle = goal;
+    else angle = wrap(angle + limit(delta * (1 - Math.exp(-dt / 60)), -dt * 0.012, dt * 0.012));
+    let desired = 9 * ease(limit((radius - 0.025) / 0.33, 0, 1));
+    // Pull back slightly before crossing to an adjacent take. Hysteresis
+    // prevents a stationary pointer on a sector boundary from flickering.
+    const turn = Math.abs(wrap(goal - row * sector)) / sector;
+    const changing = turn > 0.55;
+    const pivotReach = turn < 1.5 ? 6 : 4;
+    if (changing && reach > 0.25) desired = Math.min(desired, pivotReach);
+    reach += limit(desired - reach, -dt * 0.042, dt * 0.046);
+    if (reach <= pivotReach + 0.5 && (changing || reach < 0.5)) row = (Math.round(angle / sector) + count) % count;
+    const frame = Math.round(reach);
+    pose(active ? "look" : scene === "bed" ? "home" : "sit");
+    const atlas = !!sprites[name];
+    const stamp = [sheet, atlas, row, frame].join(":");
+    if (!force && stamp === lastLook) return;
+    lastLook = stamp;
+    if (!frame) paint(sheet, 12);
+    else if (atlas) paint(name, row * 10 + frame);
+    else {
+      const dx = Math.round((Math.cos(row * sector) * frame * 2) / 9);
+      const dy = Math.round((Math.sin(row * sector) * frame * 2) / 9);
+      paint(sheet, 12 + dx + 5 * dy);
+    }
   }
   function rest() {
-    eyeX = eyeY = gazeX = gazeY = 0;
-    if (!sprites[scene === "bed" ? "focus" : "seated"]) {
+    angle = reach = row = 0;
+    const sheet = scene === "bed" ? "focus" : "seated";
+    if (!sprites[sheet]) {
       canvas.hidden = true;
       home.hidden = false;
     }
+    primeGaze(sheet);
     watch(0, true);
   }
 
@@ -731,14 +677,14 @@
       paint(sheet, reverse ? 15 - i : i, flip);
     });
   }
-  async function pivot(standing, flip) {
-    if (await playFilm("h3-unfold", !standing, flip, 32)) return;
+  async function pivot(standing, flip, fast = false) {
+    if (await playFilm("h3-unfold", !standing, flip, fast ? 45 : 32)) return;
     await loadSprite("unfold");
     return span("unfold", flip, !standing);
   }
-  async function rise(up) {
+  async function rise(up, fast = false) {
     await load("focus", "seated");
-    if (await playFilm("h3-emerge", !up, false, 30)) {
+    if (await playFilm("h3-emerge", !up, false, fast ? 45 : 30)) {
       setScene(up ? "floor" : "bed");
       return;
     }
@@ -764,19 +710,23 @@
   function prey() {
     if (!cursor) return pos;
     const offset = cursor.x < pos.x + width / 2 ? 0.16 : 0.84;
-    return fit(cursor.x - width * offset, cursor.y - height * 0.8);
+    return fit(cursor.x - width * offset, pos.y);
   }
   const stepFrame = (travel) => Math.floor((12 * travel) / (width * 0.79)) % 12;
-  async function walk(destination, following = false) {
+  async function walk(destination, following = false, speed = "auto") {
     await loadSprite("seated");
     const first = following ? prey() : destination;
+    if (!following && Math.abs(first.x - pos.x) < 0.04 * width) return;
     let right = first.x > pos.x,
       travel = 0,
       velocity = 0,
       elapsed = 0;
     const active = ["dawn", "dusk", "play"].includes(routine()[1]);
-    const canRun = distance(first, pos) > width * 2.6 && Math.random() < (following ? 0.86 : active ? 0.68 : 0.43);
-    if (await videoWalk(first, following, canRun)) return;
+    const canRun =
+      speed === "run" ||
+      speed === "flee" ||
+      (speed === "auto" && Math.abs(first.x - pos.x) > width * 2.6 && Math.random() < (following ? 0.86 : active ? 0.68 : 0.43));
+    if (await videoWalk(first, following, canRun, speed === "flee")) return;
     await load("unfold", "gait");
     if (canRun) await load("dash", "run").catch(() => {});
     await pivot(true, right);
@@ -789,7 +739,7 @@
       const dt = (t - elapsed) / 1000;
       elapsed = t;
       const goal = following ? prey() : destination;
-      const left = distance(pos, goal);
+      const left = Math.abs(pos.x - goal.x);
       if (left < 1 || (following && t > 5500) || pending) return true;
       const turnBack = right ? goal.x < pos.x - width * 0.14 : goal.x > pos.x + width * 0.14;
       const target = turnBack ? 0 : Math.min(maxSpeed, Math.sqrt(2 * accel * left));
@@ -807,7 +757,7 @@
         return;
       }
       const ds = Math.min(left, velocity * dt);
-      place(between(pos, goal, ds / left));
+      place({ x: pos.x + Math.sign(goal.x - pos.x) * ds, y: pos.y });
       if (maxSpeed > walkSpeed && velocity > walkSpeed * 0.84) {
         runningTime += dt;
         // Match the extension of the first bound to the gallop cycle.
@@ -859,7 +809,13 @@
   // take-off through landing, even while the reader scrolls.
   function canJump() {
     const vw = document.documentElement.clientWidth;
-    return vw >= 1170 && innerHeight >= 520 && (vw - 930) / 2 >= width + 10 && !matchMedia("(pointer: coarse)").matches;
+    return (
+      (perched() ? ledge?.floor : pos.y + height) >= height + 24 + width * 1.35 &&
+      vw >= 1170 &&
+      innerHeight >= 520 &&
+      (vw - 930) / 2 >= width + 10 &&
+      !matchMedia("(pointer: coarse)").matches
+    );
   }
   function station() {
     const vw = document.documentElement.clientWidth;
@@ -867,9 +823,8 @@
     const inset = Math.min((vw - 930) / 4, width * 1.08);
     const center = ledge.left ? inset : vw - inset;
     const x = center - width / 2;
-    const floor = innerHeight - 92;
-    const y = Math.min(innerHeight * ledge.level, floor - width * 1.2);
-    const baseY = Math.min(floor, y + width * 1.76);
+    const baseY = limit(ledge.floor, height + 12, innerHeight - 12);
+    const y = limit(innerHeight * ledge.level, Math.max(height + 24, baseY - 2.25 * width), baseY - width * 1.35);
     shelf.dataset.side = ledge.left ? "left" : "right";
     Object.assign(shelf.style, { left: center - width * 0.46 + "px", width: width * 0.92 + "px", top: y + "px" });
     return { top: { x, y: y - height + width * 0.024 }, base: fit(x + side * width * 1.04, baseY - height) };
@@ -882,126 +837,168 @@
   const jumps = {
     up: [
       [0, 0],
-      [0.02767, 0],
+      [0.01581, 0],
+      [0.03557, 0],
       [0.05731, 0],
-      [0.09091, 0],
+      [0.07905, 0],
+      [0.09881, 0],
       [0.1166, 0],
-      [0.14427, 0],
-      [0.16798, 0],
-      [0.18775, 0],
+      [0.13439, 0],
+      [0.15217, 0],
+      [0.16996, 0],
+      [0.18379, 0],
+      [0.19565, 0],
       [0.20356, 0],
-      [0.21937, 0],
+      [0.20949, 0],
+      [0.21739, 0],
+      [0.22925, 0],
       [0.23913, 0],
+      [0.25099, 0],
       [0.26285, 0],
-      [0.28854, 0.04144],
-      [0.31621, 0.10811],
+      [0.27668, 0.01261],
+      [0.29051, 0.03784],
+      [0.30435, 0.06847],
+      [0.31621, 0.10631],
+      [0.33202, 0.14955],
       [0.34387, 0.19279],
+      [0.35771, 0.23243],
       [0.37154, 0.27748],
+      [0.3834, 0.31532],
       [0.39723, 0.35856],
+      [0.40909, 0.4],
       [0.42095, 0.43964],
-      [0.44664, 0.51171],
-      [0.47036, 0.56937],
+      [0.43281, 0.47568],
+      [0.44664, 0.51351],
+      [0.4585, 0.53874],
+      [0.47036, 0.56757],
+      [0.48221, 0.6018],
       [0.49605, 0.63063],
+      [0.50988, 0.65405],
       [0.52372, 0.67748],
+      [0.53557, 0.7009],
       [0.55138, 0.72252],
-      [0.58498, 0.77117],
+      [0.57115, 0.74955],
+      [0.58696, 0.77297],
+      [0.59881, 0.79279],
       [0.61067, 0.81261],
-      [0.63439, 0.84865],
+      [0.62451, 0.83243],
+      [0.63439, 0.85045],
+      [0.64427, 0.86847],
       [0.65415, 0.88108],
+      [0.66403, 0.8973],
       [0.67194, 0.91171],
+      [0.67984, 0.92432],
       [0.68972, 0.93874],
-      [0.70553, 0.96577],
-      [0.72332, 0.98559],
-      [0.74506, 1],
+      [0.6996, 0.95135],
+      [0.70751, 0.96577],
+      [0.71344, 0.97658],
+      [0.72134, 0.98739],
+      [0.72925, 1],
+      [0.73715, 1],
+      [0.74704, 1],
       [0.7668, 1],
       [0.79249, 1],
       [0.81621, 1],
       [0.83992, 1],
-      [0.85573, 1],
-      [0.86957, 1],
+      [0.86166, 1],
       [0.88142, 1],
-      [0.89921, 1],
-      [0.91304, 1],
+      [0.90514, 1],
       [0.92292, 1],
-      [0.93281, 1],
-      [0.94862, 1],
+      [0.94071, 1],
       [0.96443, 1],
-      [0.97826, 1],
-      [0.99012, 1],
+      [0.98221, 1],
       [1, 1],
     ],
     down: [
       [0, 0],
+      [0, 0],
+      [0, 0],
+      [0, 0],
+      [0.00198, 0],
       [0.00593, 0],
-      [0.01383, 0],
-      [0.01976, 0],
-      [0.02767, 0],
+      [0.01186, 0],
+      [0.01581, 0],
+      [0.01779, 0],
+      [0.02372, 0],
+      [0.03162, 0],
       [0.04348, 0],
-      [0.05731, 0],
+      [0.05534, 0],
+      [0.06719, 0],
       [0.07708, 0],
-      [0.10277, 0],
-      [0.13636, 0],
-      [0.17984, 0.02342],
-      [0.23518, 0.07568],
+      [0.08893, 0],
+      [0.10079, 0],
+      [0.1166, 0],
+      [0.13439, 0],
+      [0.15613, 0.00541],
+      [0.17984, 0.01802],
+      [0.20356, 0.03964],
+      [0.2332, 0.07387],
+      [0.2668, 0.10631],
       [0.3004, 0.14054],
-      [0.36759, 0.20721],
-      [0.41304, 0.25766],
+      [0.33597, 0.17477],
+      [0.37352, 0.21261],
+      [0.41107, 0.25766],
       [0.44664, 0.30631],
-      [0.48024, 0.36036],
+      [0.47826, 0.36036],
       [0.51581, 0.42162],
-      [0.55534, 0.48649],
-      [0.59486, 0.55495],
+      [0.55336, 0.48649],
+      [0.59289, 0.55495],
       [0.63439, 0.63063],
-      [0.67589, 0.71532],
-      [0.71542, 0.80541],
-      [0.74901, 0.91351],
-      [0.77866, 0.98378],
-      [0.8004, 1],
-      [0.81225, 1],
+      [0.67391, 0.71532],
+      [0.71344, 0.80541],
+      [0.74704, 0.91351],
+      [0.77668, 0.98378],
+      [0.79842, 1],
+      [0.81028, 1],
+      [0.81621, 1],
       [0.81818, 1],
-      [0.82016, 1],
+      [0.82213, 1],
       [0.82411, 1],
-      [0.83399, 1],
-      [0.84387, 1],
-      [0.85771, 1],
-      [0.87154, 1],
-      [0.8834, 1],
-      [0.89526, 1],
-      [0.90514, 1],
-      [0.91502, 1],
-      [0.92688, 1],
+      [0.83004, 1],
+      [0.83597, 1],
+      [0.8419, 1],
+      [0.84783, 1],
+      [0.85573, 1],
+      [0.86166, 1],
+      [0.86759, 1],
+      [0.87549, 1],
+      [0.88142, 1],
+      [0.88933, 1],
+      [0.89921, 1],
+      [0.90909, 1],
+      [0.91897, 1],
+      [0.92885, 1],
       [0.93676, 1],
-      [0.94466, 1],
-      [0.95455, 1],
-      [0.96443, 1],
+      [0.94862, 1],
+      [0.9585, 1],
+      [0.9664, 1],
       [0.97233, 1],
-      [0.98024, 1],
+      [0.97826, 1],
+      [0.98419, 1],
       [0.98814, 1],
+      [0.99209, 1],
+      [0.99407, 1],
       [0.99605, 1],
+      [0.99802, 1],
+      [1, 1],
       [1, 1],
     ],
   };
   async function leap(up, start, end, right) {
     if (!chat) panel.hidden = true;
     const frames = up ? jumps.up : jumps.down;
-    canvas.width = 600;
-    canvas.height = 440;
-    canvas.style.width = "187.5%";
-    canvas.style.bottom = "-4.375%";
-    try {
-      await animate((frames.length * 1000) / 32, (t) => {
-        const i = Math.min(frames.length - 1, Math.floor(t * frames.length));
-        const [x, y] = frames[i];
-        place({ x: start.x + (end.x - start.x) * x, y: start.y + (end.y - start.y) * y });
-        paint(up ? "h3-up" : "h3-down", i, right);
-      });
-    } finally {
-      canvas.width = 480;
-      canvas.height = 352;
-      canvas.style.removeProperty("width");
-      canvas.style.removeProperty("bottom");
-      paint("h3-unfold", 47, right);
-    }
+    const sheet = up ? "h3-up" : "h3-down";
+    // Position and paint the same exposure. Keep one backing surface even
+    // at takeoff and touchdown, with room for both the ears and the tail.
+    let previous = -1;
+    await animate((frames.length * 1000) / 38, (_, ms) => {
+      const i = Math.min(frames.length - 1, Math.floor((ms * 38) / 1000));
+      if (previous === i) return;
+      previous = i;
+      const [x, y] = frames[i];
+      place({ x: start.x + (end.x - start.x) * x, y: start.y + (end.y - start.y) * y });
+      paint(sheet, i, right);
+    });
   }
   async function jump(up) {
     if (up === perched() || !canJump()) return;
@@ -1012,7 +1009,7 @@
     if (up) {
       if (!reduce.matches) await floor();
       if (pending || !canJump()) return;
-      ledge = { left: pos.x + width / 2 < innerWidth / 2, level: Math.random() < 0.5 ? 0.46 : 0.55 };
+      ledge = { floor: pos.y + height, left: pos.x + width / 2 < innerWidth / 2, level: Math.random() < 0.5 ? 0.46 : 0.55 };
       const target = station().base;
       if (!reduce.matches && distance(pos, target) > 1) await walk(target);
       if (pending || !canJump()) return;
@@ -1074,7 +1071,7 @@
     return { row, flip: x > 0.1 };
   }
   async function swat({ row, flip }) {
-    const response = { 0: "upward", 4: "tap", 8: flip ? "right" : "leftward", 12: "downward" }[row];
+    const response = { 0: "upward", 4: Math.random() < 0.5 ? "tap" : "quickbat", 8: flip ? "right" : "leftward", 12: "downward" }[row];
     if (await playFilm("h3-" + response, false, false, 32)) return;
     const sheet = { 0: "high", 4: "tap", 8: "reach", 12: "swat" }[row];
     await loadSprite(sheet);
@@ -1149,19 +1146,16 @@
       original.width = canvas.width;
       original.height = canvas.height;
       if (home.hidden) original.getContext("2d").drawImage(canvas, 0, 0);
-      else if (home.naturalWidth) original.getContext("2d").drawImage(home, 80, 110, 320, 228);
+      else if (home.naturalWidth) original.getContext("2d").drawImage(home, 140, 202, 320, 228);
       await animate(1980, (_, t) => {
         clear();
-        if (t < 200) {
-          ctx.globalAlpha = 1 - t / 200;
-          ctx.drawImage(original, 0, 0);
-          ctx.globalAlpha = 1;
-        }
+        if (t < 160) ctx.drawImage(original, 0, 0);
         ctx.save();
         if (right) {
-          ctx.translate(480, 0);
+          ctx.translate(600, 0);
           ctx.scale(-1, 1);
         }
+        ctx.translate(60, 92);
         const open = ease(limit((t - 260) / 510, 0, 1)) * ease(limit((1980 - t) / 330, 0, 1));
         const x = 104,
           y = 230;
@@ -1194,13 +1188,17 @@
           }
           ctx.restore();
         }
+        ctx.translate(-60, -92);
         ctx.beginPath();
-        ctx.rect(x, 0, 480 - x, 352);
+        ctx.rect(x + 60, 0, 540 - x, 440);
         ctx.clip();
+        if (t < 160) {
+          ctx.restore();
+          return;
+        }
         if (!walkOut) {
           ctx.drawImage(original, -390 * ease(limit((t - 560) / 1070, 0, 1)), 0);
         } else if (t < 480) {
-          ctx.globalAlpha = limit(t / 160, 0, 1);
           draw("exit", Math.floor(t / 60), false, -t * 0.12);
         } else if (t < 870) {
           const f = (t - 480) / 390;
@@ -1215,162 +1213,35 @@
       hide();
     }
   }
-  // Toys share the cat's canvas and ground plane. Their trajectories start
-  // at paw contact; only the cat moves once the toy has come to rest.
-  function bottle(t) {
-    const a = limit((t - 528) / 465, 0, 1);
-    const bounce = limit((t - 993) / 340, 0, 1);
-    ctx.save();
-    ctx.fillStyle = "#ab8062";
-    ctx.beginPath();
-    ctx.roundRect(22, 336, 383, 12, 5);
-    ctx.fill();
-    ctx.fillStyle = "#e2bd8e";
-    ctx.fillRect(22, 336, 383, 4);
-    ctx.translate(145, 336);
-    ctx.rotate((-Math.PI / 2) * (0.32 * a + 0.68 * a * a) + 0.15 * Math.abs(Math.sin(2 * Math.PI * bounce)) * (1 - bounce));
-    const glass = ctx.createLinearGradient(0, 0, 51, 0);
-    glass.addColorStop(0, "#599bbb");
-    glass.addColorStop(0.26, "#e6faff");
-    glass.addColorStop(0.57, "#8bcde2");
-    glass.addColorStop(1, "#4296b9");
-    ctx.fillStyle = glass;
-    ctx.lineWidth = 2.5;
-    ctx.strokeStyle = "#3a7893";
-    ctx.beginPath();
-    ctx.moveTo(6, -1);
-    ctx.quadraticCurveTo(0, -1, 0, -8);
-    ctx.lineTo(0, -76);
-    ctx.bezierCurveTo(0, -88, 14, -88, 14, -102);
-    ctx.lineTo(14, -111);
-    ctx.lineTo(37, -111);
-    ctx.bezierCurveTo(37, -85, 51, -92, 51, -76);
-    ctx.lineTo(51, -8);
-    ctx.quadraticCurveTo(51, -1, 45, -1);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = "#26609a";
-    ctx.beginPath();
-    ctx.roundRect(10, -118, 31, 14, 4);
-    ctx.fill();
-    ctx.fillStyle = "#fffbec";
-    ctx.fillRect(1, -70, 49, 40);
-    ctx.fillStyle = "#366797";
-    for (const [x, y, r] of [
-      [25, -44, 8],
-      [14, -54, 3],
-      [23, -59, 3],
-      [32, -58, 3],
-      [38, -51, 3],
-    ]) {
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, 2 * Math.PI);
-      ctx.fill();
-    }
-    ctx.restore();
-  }
-  function peanut(x, t) {
-    const b = limit(t / 490, 0, 1);
-    ctx.save();
-    ctx.translate(x, 323 - 24 * Math.abs(Math.sin(2 * Math.PI * b)) * (1 - b));
-    ctx.rotate(-0.2 - 2 * Math.PI * (1 - (1 - b) ** 2));
-    const gold = ctx.createLinearGradient(0, -13, 0, 12);
-    gold.addColorStop(0, "#ffe1a0");
-    gold.addColorStop(0.47, "#eda844");
-    gold.addColorStop(1, "#ae5b16");
-    ctx.fillStyle = gold;
-    ctx.strokeStyle = "#8f561e";
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.moveTo(0, -8);
-    ctx.bezierCurveTo(-32, -27, -36, 26, 0, 9);
-    ctx.bezierCurveTo(31, 28, 35, -28, 0, -8);
-    ctx.fill();
-    ctx.stroke();
-    ctx.strokeStyle = "#aa631a";
-    ctx.lineWidth = 1.8;
-    for (const u of [-16, -8, 9, 16]) {
-      ctx.beginPath();
-      ctx.moveTo(u, -8);
-      ctx.lineTo(u - 2, 8);
-      ctx.stroke();
-    }
-    ctx.restore();
+  function movieName(action, right = pos.x + width / 2 < innerWidth / 2) {
+    // The mirrored take has the label reversed in the sheet so that it
+    // reads normally when the cat turns to the right.
+    if (action === "bottle") return right ? "jdwater-r" : "jdwater";
+    return action === "peanut" ? "nut" : action;
   }
   async function toys(action) {
-    const tap = action === "peanut",
-      sheet = tap ? "bat" : "nudge";
-    const ready = prepareMovie(tap ? "peanuttap" : "bottletap");
+    const right = pos.x + width / 2 < innerWidth / 2;
+    const ready = prepareMovie(movieName(action, right));
     await floor();
     pose(action);
-    const right = pos.x + width / 2 < innerWidth / 2;
-    if (ready) {
-      const image = await ready;
-      if (pending) return;
-      if (image) return sequence(image, h3Frames, right);
-    }
-    await load(sheet, "gait", "unfold", "seated", ...(tap ? ["crouched"] : []));
-    if (!tap) {
-      await animate(3590, (_, t) => {
-        const ms = t - 690;
-        if (ms < 0) {
-          clear();
-          draw("seated", ms < -400 ? 12 : ms < -300 ? 11 : ms < -200 ? 10 : 15, right);
-          return;
-        }
-        if (ms > 2450) {
-          paint("seated", ms < 2670 ? 15 : ms < 2760 ? 16 : ms < 2830 ? 17 : 12, right);
-          return;
-        }
-        const i = limit(Math.floor((ms - 270) / 54), 0, 15);
-        clear();
-        ctx.save();
-        if (right) {
-          ctx.translate(480, 0);
-          ctx.scale(-1, 1);
-        }
-        ctx.globalAlpha = limit(Math.min(ms, 2450 - ms) / 145, 0, 1);
-        bottle(ms);
-        const presence = ctx.globalAlpha;
-        ctx.globalAlpha = 1 - presence;
-        if (presence < 1) draw("seated", 15, false, 40 * presence);
-        ctx.globalAlpha = presence;
-        draw("nudge", i, false, -6);
-        ctx.restore();
-      });
-      return;
-    }
-    const advance = (right ? 1 : -1) * width * 0.305;
-    const start = { ...pos },
-      end = fit(pos.x + advance, pos.y);
-    const hop = (Math.abs(end.x - start.x) * 320) / width;
-    await pivot(true, right);
-    await span("crouched", right, false, 39);
-    await animate(3020, (_, ms) => {
-      const travel = ease(limit((ms - 1150) / 615, 0, 1));
-      place(between(start, end, travel));
-      const second = ms > 1640;
-      const phase = second ? ms - 1640 : ms;
-      const t = Math.max(0, phase - 565);
-      // Exponential drag slows the toy between the first tap and the catch.
-      const slide = (1 - (1 - limit(t / 615, 0, 1)) ** 3) * (second ? 80 : hop);
-      const x = 133 + (second ? -hop : 0) + hop * travel - slide;
-      clear();
-      ctx.save();
-      if (right) {
-        ctx.translate(480, 0);
-        ctx.scale(-1, 1);
-      }
-      ctx.globalAlpha = limit(Math.min(ms, 3020 - ms) / 190, 0, 1);
-      peanut(x, t);
-      ctx.globalAlpha = 1;
-      if (travel > 0 && travel < 1) draw("gait", stepFrame(travel * Math.abs(end.x - start.x)));
-      else draw("bat", limit(Math.floor((phase - 210) / 51), 0, 15), false, 7);
-      ctx.restore();
-    });
-    await span("crouched", right, true, 39);
-    await pivot(false, right);
+    const image = await ready;
+    if (pending) return;
+    if (image) return sequence(image, h3Frames, right);
+    // Use a single grounded paw motion on data-saving connections.
+    await loadSprite("bat");
+    return span("bat", right);
+  }
+  async function flee(aim) {
+    const vw = document.documentElement.clientWidth;
+    const left = pos.x - width * 0.13,
+      right = vw - width * 1.13 - pos.x;
+    const goRight = left < width * 1.8 || (right > width * 1.8 && !aim.flip);
+    const goal = fit(pos.x + (goRight ? 1 : -1) * width * (2.8 + Math.random() * 1.8), pos.y);
+    forgetCursor();
+    for (const name of ["h3-sprint", "h3-unfold"]) filmReady(name);
+    if (scene === "bed") await rise(true, true);
+    if (!pending) await walk(goal, false, "flee");
+    quietUntil = clock + 600;
   }
   async function run(action, aim) {
     if (action === "leave") return leave();
@@ -1381,7 +1252,8 @@
       return;
     }
     if (action === "home") return returnHome();
-    if (action === "swat") {
+    if (action === "flee" && !perched()) return flee(aim);
+    if (action === "swat" || action === "flee") {
       if (scene === "bed") {
         await swat(aim);
       } else if (await playFilm("h3-bat", false, aim.flip, 32)) return;
@@ -1405,9 +1277,12 @@
     }
     if (action === "peanut" || action === "bottle") return toys(action);
     if (action === "chase") return chase();
-    if (action === "walk" || action === "pounce") {
+    if (action === "walk" || action === "run" || action === "pounce") {
       await floor();
-      if (action === "walk") return walk(destination());
+      if (action !== "pounce") {
+        const goal = destination(aim?.direction, action === "run");
+        return walk(goal, false, action);
+      }
       const right = pos.x < innerWidth / 2 - width / 2;
       await loadSprite("seated");
       await pivot(true, right);
@@ -1441,8 +1316,7 @@
     if (root.hidden || root.dataset.pose === "leave") return;
     if (busy || chat || drag) {
       if (pending?.action !== "leave") pending = { action, aim };
-      // A tap also opens chat. End stationary clips before the clock pauses,
-      // but don't cut a jump short or leave a transition half finished.
+      // A tap may interrupt a stationary clip, never a jump or a transition.
       if (pending?.action === "swat" && track?.canSwat) {
         track.resolve();
         track = null;
@@ -1674,7 +1548,8 @@
     if (reply.action) {
       setChat(false);
       say(reply.text, reply.action === "down" ? 1000 : 2600);
-      request(reply.action);
+      const direction = /往左|向左|左边|\bleft\b/i.test(message) ? -1 : /往右|向右|右边|\bright\b/i.test(message) ? 1 : 0;
+      request(reply.action, { direction });
     } else {
       if (!reply.unknown) rememberTurn(message, reply.text);
       say(reply.text, 0, reply.link);
@@ -1731,8 +1606,13 @@
   launcher.addEventListener("pointercancel", release);
   launcher.addEventListener("click", (e) => {
     if (!skipClick || !e.detail) {
-      request("swat", e.detail ? target(e) : { row: 4, flip: false });
-      setChat(true, false);
+      if (!e.detail) {
+        setChat(true);
+        return;
+      }
+      const aim = target(e);
+      const canFlee = !perched() && !busy && !reduce.matches && innerWidth > width * 2.7;
+      request(canFlee && Math.random() < 0.36 ? "flee" : "swat", aim);
     }
     skipClick = false;
   });
@@ -1758,7 +1638,7 @@
       }
       if (e.pointerType === "touch" || reduce.matches) return;
       holding = !!e.target.closest?.("#taotao-chat-toggle,#taotao-leave");
-      if (holding) {
+      if (holding && busy) {
         armed = false;
         catchAt = 0;
         return;
@@ -1770,7 +1650,7 @@
       if (d < width * 0.93) {
         if (!armed) armed = { since: clock };
         catchAt = 0;
-      } else if (armed && d > width * 1.65 && clock - armed.since > 120) {
+      } else if (armed && d > width * 2.5 && clock - armed.since > 120) {
         if (!catchAt) catchAt = clock + 240;
         if (e.target.closest?.('a,button,input,textarea,select,[role="button"]')) armed = false;
       }
@@ -1799,7 +1679,7 @@
       document.hidden ||
       (chat && root.dataset.pose !== "swat" && pending?.action !== "swat") ||
       drag ||
-      (holding && root.dataset.pose !== "leave" && !pending)
+      (holding && busy && root.dataset.pose !== "leave" && !pending)
     )
       return;
     clock += dt;
@@ -1822,19 +1702,19 @@
     }
     if (reduce.matches) return;
     if (armed && clock - cursor.time > 3000) armed = false;
-    if (armed && catchAt && clock >= catchAt && distance(face(), cursor) > width * 1.5) {
+    if (armed && catchAt && clock >= catchAt && distance(face(), cursor) > width * 2.4) {
       catchAt = 0;
       play("chase");
       return;
     }
-    if (cursor || Math.abs(gazeX) + Math.abs(gazeY) > 0.002) {
+    if (cursor || reach > 0.001) {
       watch(dt);
       if (cursor && clock - cursor.time > 3800 && !armed) cursor = null;
     }
     if (clock >= next - 1600 && !nearby()) {
       if (!planned) {
         planned = choose();
-        prepareMovie(["peanut", "bottle"].includes(planned) ? planned + "tap" : planned);
+        prepareMovie(movieName(planned));
       }
       if (clock >= next) play(planned);
     }

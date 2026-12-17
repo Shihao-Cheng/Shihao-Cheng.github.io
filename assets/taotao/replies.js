@@ -30,6 +30,11 @@
     nose: "Nearly got that last crumb.",
     ears: "Did you hear that too?",
     walk: "I’m on patrol.",
+    run: "I’m racing across the page!",
+    flee: "Catch me if you can!",
+    midnight: "One last yawn before bed.",
+    doze: "I’m trying to keep my eyes open…",
+    snuggle: "Just getting cozy.",
     yawn: "Yaaawn… I’m still awake.",
     pounce: "I’m practising my pounce.",
     peanut: "I’m batting my toy peanut around. It keeps getting away!",
@@ -216,8 +221,9 @@
     if (/眨眼|\bblink\b/.test(q)) return reply("A slow blink means I trust you.", null, "blink");
     if (/大眼睛|\bbig eyes\b/.test(q)) return reply("You have my full attention!", null, "eyes");
     if (/洗脸|舔爪|\b(groom|wash|clean your face)\b/.test(q)) return reply("Paws first, then whiskers.", null, "wash");
-    if (/哈欠|\byawn\b/.test(q)) return reply("Yaaawn… did you catch it?", null, "yawn");
+    if (/哈欠|\byawn\b/.test(q)) return reply("Yaaawn… did you catch it?", null, ["night", "bedtime"].includes(context.period) ? "midnight" : "yawn");
     if (/抓|扑|追|\b(catch|pounce|chase)\b/.test(q)) return reply("I see you. Here I come!", null, "pounce");
+    if (/跑|冲刺|\b(run|sprint|dash|zoomies)\b/.test(q)) return reply("Catch me if you can!", null, "run");
     if (/走|散步|逛|\b(walk|wander|stroll)\b/.test(q)) return reply("Time for my patrol.", null, "walk");
     if (/晚安|睡觉|打盹|休息|\b(sleep|nap|good ?night|lie down|rest)\b/.test(q)) return reply("Wake me when you open a can.", null, "sleep");
     if (/醒醒|醒来|睡醒|\b(wake up|awake)\b/.test(q)) return reply("I’m awake. I was thinking with my eyes closed.");
