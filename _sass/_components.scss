@@ -723,6 +723,102 @@ html[data-theme="dark"] .exp-row .exp-meta {
   color: rgba(255, 255, 255, 0.55);
 }
 
+// Corporate wordmarks are wider than the university seals.
+.exp-work {
+  .exp-brand {
+    flex: 0 0 104px;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    height: 48px;
+
+    img {
+      width: 100%;
+      height: auto;
+    }
+
+    .exp-brand-jd {
+      width: 78%;
+    }
+  }
+
+  .exp-org {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .exp-team {
+    border-left: 1px solid var(--global-divider-color);
+    padding-left: 0.65rem;
+    font-size: 0.9rem;
+    font-weight: 400;
+    line-height: 1.25;
+    opacity: 0.78;
+  }
+
+  .exp-focus::before {
+    content: "· ";
+  }
+}
+
+html[data-theme="dark"] .exp-brand {
+  background: #fff;
+  padding-inline: 6px;
+  border-radius: 6px;
+}
+
+@media (max-width: 575px) {
+  .exp-row.exp-work {
+    display: grid;
+    grid-template-columns: 82px minmax(0, 1fr);
+    gap: 0 0.75rem;
+    line-height: 1.55;
+
+    .exp-body {
+      display: contents;
+    }
+
+    .exp-brand {
+      align-self: center;
+      height: 40px;
+    }
+
+    .exp-org {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.1rem;
+    }
+
+    .exp-team {
+      padding: 0;
+      border: 0;
+      font-size: 0.84rem;
+    }
+
+    .exp-meta,
+    .exp-role,
+    .exp-detail {
+      grid-column: 1 / -1;
+    }
+
+    .exp-meta {
+      margin-top: 0.35rem;
+    }
+  }
+}
+
+@media (max-width: 385px) {
+  .exp-work .exp-focus {
+    display: block;
+
+    &::before {
+      content: none;
+    }
+  }
+}
+
 .awards-list {
   list-style: none;
   padding-left: 0;
