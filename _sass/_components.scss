@@ -626,6 +626,12 @@ ul.task-list input[type="checkbox"] {
     height: auto;
   }
 
+  // Match the visual height of Tencent's wordmark without shifting the text.
+  .exp-jd {
+    width: 130%;
+    max-width: none;
+  }
+
   // Only the English wordmark from the bilingual file.
   .exp-tencent {
     aspect-ratio: 1543 / 290;
@@ -645,12 +651,6 @@ html[data-theme="dark"] .exp-grid {
 
   .exp-logo {
     mix-blend-mode: normal;
-  }
-
-  // Render the white-backed JD wordmark in monochrome against the dark card.
-  .exp-jd {
-    filter: grayscale(1) invert(1) brightness(4);
-    mix-blend-mode: screen;
   }
 
   .exp-tencent,
